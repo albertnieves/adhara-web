@@ -663,7 +663,7 @@ Sin permiso, la respuesta es `answer` con el texto «No tienes permiso para ver 
   - `helpAnswer([])` contiene «No encuentro eso en la guía».
 - [ ] **Step 2: Run**. Expected: FAIL.
 - [ ] **Step 3: Implement** `answers.ts` and `queries.ts` (lecturas copiadas de `tools.ts`).
-- [ ] **Step 4: Run** the tests and `pnpm typecheck`. Expected: PASS. Si `chat.ts` deja de compilar, se borra en la Tarea 13.
+- [ ] **Step 4: Run** the tests and `pnpm typecheck`. Expected: PASS.
 - [ ] **Step 5: Commit** `"Ayudante: consultas con plantillas y permisos"`
 
 ---
