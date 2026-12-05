@@ -198,7 +198,7 @@ El usuario podrá borrar `ANTHROPIC_API_KEY` de Vercel cuando se fusione.
 ## 7. Decisiones mías (el usuario puede corregirlas)
 
 - **Formatos ya rebajados**: se excluyen de una rebaja nueva y se listan aparte, igual que el cambio masivo de precios (`excluded: 'on_sale'`). No se acumulan rebajas.
-- **Redondeo de la rebaja**: por defecto, al céntimo exacto. Si la orden dice «acabado en ,90» o «redondeando», se usa la terminación del cambio masivo (`PriceEnding`).
+- **Redondeo de la rebaja**: por defecto, al céntimo exacto. Si la orden dice «acabado en ,95» o «redondeando a euros» (,00), se usan las terminaciones que ya tiene el cambio masivo (`PriceEnding`: `ends_95`, `ends_00`).
 - **Alcance de la rebaja**: por defecto, solo perfumes **publicados** y formatos activos. Con «incluidos borradores», también los borradores.
 - **Perfumes sin temporada**: no entran en una rebaja por temporada, y la tarjeta dice cuántos publicados se han quedado fuera por no tener perfil.
 - **Deshacer**: solo la última acción propia y durante 30 minutos.
