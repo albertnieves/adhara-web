@@ -42,3 +42,5 @@ export type {
   StockLine,
   StockLineRef,
 } from './domain/commands';
+export { interpret } from './domain/interpret';
+export { EXAMPLES, suggest } from './domain/phrases';
