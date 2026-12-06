@@ -105,13 +105,7 @@ export default async function AssistantPage({
             {canStoreReports() && can('reports.view') && (
               <GenerateReportButton
                 day={day}
-                label={
-                  !isAssistantConfigured()
-                    ? 'Guardar informe'
-                    : stored?.summary
-                      ? 'Actualizar con resumen'
-                      : 'Guardar con resumen'
-                }
+                label={stored ? 'Actualizar informe' : 'Guardar informe'}
               />
             )}
           </div>

@@ -13,6 +13,7 @@ export type {
   DailyTaskKey,
   ReportItem,
 } from './domain/daily-report';
+export { summarizeDailyReport } from './domain/daily-summary';
 export {
   CHAT_SYSTEM,
   DAILY_SUMMARY_SYSTEM,

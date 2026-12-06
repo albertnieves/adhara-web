@@ -9,6 +9,7 @@ import {
   buildDailyReport,
   isReportDay,
   previousDay,
+  summarizeDailyReport,
 } from '@/modules/assistant';
 import type { DailyReportInput } from '@/modules/assistant';
 import { PERMISSIONS } from '@/modules/auth';
@@ -255,6 +256,52 @@ describe('informe diario', () => {
     expect(isReportDay('2026-02-30')).toBe(false);
     expect(isReportDay('2026-10-01')).toBe(true);
     expect(isReportDay(null)).toBe(false);
+  });
+});
+
+describe('resumen con plantilla', () => {
+  const report = buildDailyReport(input());
+  const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
+  it('viñetas: tareas, agotados y la actividad al final', () => {
+    const summary = summarizeDailyReport(report);
+    const lines = summary.split('\n');
+    expect(lines.every((line) => line.startsWith('- '))).toBe(true);
+    expect(summary).toContain('Agotados: 1 (Asad 100 ml (Lattafa))');
+    expect(lines.at(-1)).toMatch(/^- Actividad: 20 recibidas, 4 vendidas/);
+  });
+
+  it('un informe vacío lo dice en dos líneas', () => {
+    const empty = buildDailyReport(
+      input({
+        movements: [],
+        stock: [],
+        findings: [],
+        openOrders: [],
+        catalog: [],
+      }),
+    );
+    expect(summarizeDailyReport(empty)).toBe(
+      '- Sin avisos hoy.\n- Sin movimientos de stock.',
+    );
+  });
+
+  it('nunca pasa de 140 palabras y avisa de lo que no cabe', () => {
+    const many = buildDailyReport(input());
+    const tasks = Array.from({ length: 40 }, (_, i) => ({
+      ...many.tasks[0]!,
+      label: `Tarea de prueba número ${i} con un texto bastante largo`,
+    }));
+    const summary = summarizeDailyReport({ ...many, tasks });
+    expect(words(summary)).toBeLessThanOrEqual(140);
+    expect(summary.split('\n').at(-2)).toMatch(
+      /^- Y \d+ avisos más en el informe\.$/,
+    );
+    expect(words(summarizeDailyReport(report))).toBeLessThanOrEqual(140);
+  });
+
+  it('sin importes', () => {
+    expect(summarizeDailyReport(report)).not.toContain('€');
   });
 });
 
