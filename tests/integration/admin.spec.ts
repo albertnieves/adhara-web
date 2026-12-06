@@ -380,7 +380,10 @@ test('ayudante: informe del día según el rol, sin claves de pago', async ({
   await expect(
     shop.getByRole('link', { name: /Perfumes sin PVP completo/ }),
   ).toBeVisible();
-  await shop.getByRole('button', { name: 'Guardar informe' }).click();
+  // «Actualizar» si otra prueba ya guardó el de hoy en esta base.
+  await shop
+    .getByRole('button', { name: /^(Guardar|Actualizar) informe$/ })
+    .click();
   await expect(shop.getByText('Informe guardado.')).toBeVisible();
   await expect(shop.getByText(/^Guardado el/)).toBeVisible();
   await shop.goto('/admin');

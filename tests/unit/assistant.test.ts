@@ -269,6 +269,11 @@ describe('resumen con plantilla', () => {
     expect(lines.at(-1)).toMatch(/^- Actividad: 20 recibidas, 4 vendidas/);
   });
 
+  it('se lee como texto: sin rutas del panel', () => {
+    // Los enlaces ya están en «Qué hay que hacer», justo debajo.
+    expect(summarizeDailyReport(report)).not.toContain('/admin');
+  });
+
   it('un informe vacío lo dice en dos líneas', () => {
     const empty = buildDailyReport(
       input({

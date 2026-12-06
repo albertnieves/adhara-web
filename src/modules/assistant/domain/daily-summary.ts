@@ -26,7 +26,7 @@ export function summarizeDailyReport(report: DailyReport): string {
   // Agotados y stock bajo van aparte, con nombres.
   for (const task of report.tasks)
     if (task.key !== 'out' && task.key !== 'low')
-      body.push(`- ${task.label}: ${task.count} (${task.href}).`);
+      body.push(`- ${task.label}: ${task.count}.`);
   const { outOfStock, low } = report.stock;
   if (outOfStock.count)
     body.push(

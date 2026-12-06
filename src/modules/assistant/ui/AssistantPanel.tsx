@@ -1,14 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import {
-  Button,
-  Card,
-  Checkbox,
-  Table,
-  Textarea,
-  buttonClass,
-} from '@/components/ui';
+import { Button, Card, Checkbox, Textarea, buttonClass } from '@/components/ui';
 import type {
   ActionPlan,
   AssistantReply,
@@ -119,27 +112,24 @@ function Blocks({ title, blocks }: { title: string; blocks: ReplyBlock[] }) {
               {block.label} →
             </a>
           );
+        // El panel mide 26 rem (columna o Ctrl+K): cada fila es una ficha,
+        // la primera celda encabeza y el resto va como «columna: valor».
         return (
-          <div key={index} className="overflow-x-auto">
-            <Table caption={title} stacked={false} density="compact">
-              <thead>
-                <tr>
-                  {block.columns.map((column) => (
-                    <th key={column}>{column}</th>
+          <ul key={index} aria-label={title} className="divide-border divide-y">
+            {block.rows.map((row, r) => (
+              <li key={r} className="py-2.5">
+                <p className="font-medium">{row[0]}</p>
+                <dl className="text-fg-muted mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs">
+                  {row.slice(1).map((cell, c) => (
+                    <div key={c} className="flex justify-between gap-2">
+                      <dt>{block.columns[c + 1]}</dt>
+                      <dd className="text-fg font-mono tabular-nums">{cell}</dd>
+                    </div>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
-                {block.rows.map((row, r) => (
-                  <tr key={r}>
-                    {row.map((cell, c) => (
-                      <td key={c}>{cell}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
         );
       })}
     </div>
@@ -156,38 +146,25 @@ function PlanLines({ plan }: { plan: ActionPlan }) {
     );
   if (plan.kind === 'prices')
     return (
-      <div className="overflow-x-auto">
-        <Table caption={plan.title} stacked={false} density="compact">
-          <thead>
-            <tr>
-              <th>Formato</th>
-              <th className="text-right">PVP ahora</th>
-              <th className="text-right">PVP nuevo</th>
-              <th className="text-right">Tachado</th>
-            </tr>
-          </thead>
-          <tbody>
-            {plan.rows.map((row) => (
-              <tr key={row.variantId}>
-                <td>{row.label}</td>
-                <td className="text-right tabular-nums">
-                  {euros(row.beforeCents)}
-                </td>
-                <td className="text-right tabular-nums">
-                  {euros(row.afterCents)}
-                </td>
-                <td className="text-right tabular-nums">
-                  {row.compareAtAfterCents === null ? (
-                    'sin tachado'
-                  ) : (
-                    <s>{euros(row.compareAtAfterCents)}</s>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      </div>
+      <ul aria-label={plan.title} className="divide-border divide-y">
+        {plan.rows.map((row) => (
+          <li key={row.variantId} className="py-2.5">
+            <p className="font-medium">{row.label}</p>
+            <p className="mt-1 font-mono text-xs tabular-nums">
+              <span className="text-fg-muted">{euros(row.beforeCents)} → </span>
+              <span>{euros(row.afterCents)}</span>
+              {row.compareAtAfterCents === null ? (
+                <span className="text-fg-muted"> · sin tachado</span>
+              ) : (
+                <>
+                  <span className="text-fg-muted"> · tachado </span>
+                  <s>{euros(row.compareAtAfterCents)}</s>
+                </>
+              )}
+            </p>
+          </li>
+        ))}
+      </ul>
     );
   return (
     <ul className="space-y-1">
@@ -585,7 +562,7 @@ export function AssistantPanel({
             {VOICE_NOTICE}
           </p>
         )}
-        <div className="flex items-end gap-2">
+        <div className="space-y-2">
           <label className="sr-only" htmlFor={inputId}>
             Orden para el ayudante
           </label>
@@ -615,29 +592,31 @@ export function AssistantPanel({
                 void send(draft);
               }
             }}
-            rows={2}
+            rows={3}
             maxLength={500}
             placeholder="Por ejemplo: han entrado 50 de Mandarin Sky"
-            className="flex-1 resize-none!"
+            className="w-full resize-none!"
           />
-          {canDictate && (
+          <div className="flex justify-end gap-2">
+            {canDictate && (
+              <button
+                type="button"
+                onClick={dictate}
+                aria-pressed={listening}
+                title={VOICE_NOTICE}
+                className={buttonClass('outline')}
+              >
+                {listening ? 'Parar' : 'Dictar'}
+              </button>
+            )}
             <button
-              type="button"
-              onClick={dictate}
-              aria-pressed={listening}
-              title={VOICE_NOTICE}
-              className={buttonClass('outline')}
+              type="submit"
+              disabled={!draft.trim() || busy}
+              className={buttonClass('primary')}
             >
-              {listening ? 'Parar' : 'Dictar'}
+              Enviar
             </button>
-          )}
-          <button
-            type="submit"
-            disabled={!draft.trim() || busy}
-            className={buttonClass('primary')}
-          >
-            Enviar
-          </button>
+          </div>
         </div>
       </form>
     </Card>

@@ -60,12 +60,12 @@ export function DailyReportView({
     <div className="space-y-10">
       {summary && (
         <section
-          aria-label="Resumen del asistente"
+          aria-label="Resumen del día"
           data-tone="dark"
           className="border-accent bg-surface text-fg border-l-2 px-6 py-5"
         >
           <p className="text-accent-fg text-2xs tracking-caps font-semibold uppercase">
-            Resumen del asistente
+            Resumen del día
           </p>
           <div className="mt-3 text-sm leading-relaxed whitespace-pre-line">
             {summary}
