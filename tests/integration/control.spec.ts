@@ -224,7 +224,7 @@ test('consola: productos, atención, copias, estado, calidad y asistente', async
   await page.goto('/admin/control/asistente?periodo=7');
   await expect(
     page.getByRole('heading', {
-      name: 'Uso y coste del asistente',
+      name: 'Actividad del ayudante',
       exact: true,
     }),
   ).toBeVisible();

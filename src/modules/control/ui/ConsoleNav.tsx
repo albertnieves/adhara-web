@@ -30,7 +30,7 @@ const CONSOLE_SECTIONS: readonly ConsoleSection[] = [
   { href: '/admin/control/entregas', label: 'Entregas', group: 'Proyecto' },
   { href: '/admin/control/sistema', label: 'Estado', group: 'Sistema' },
   { href: '/admin/control/copias', label: 'Copias', group: 'Sistema' },
-  { href: '/admin/control/asistente', label: 'Asistente', group: 'Sistema' },
+  { href: '/admin/control/asistente', label: 'Ayudante', group: 'Sistema' },
   {
     href: '/admin/control/calidad',
     label: 'Calidad de datos',
