@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { DirectoryVariant } from '@/modules/assistant/domain/directory';
-import { planEndSale, planSale } from '@/modules/assistant/domain/sale-plan';
+import {
+  planEndSale,
+  planRevert,
+  planSale,
+} from '@/modules/assistant/domain/sale-plan';
 import type { PricePeriod } from '@/modules/pricing';
 import { adjustRetailPrice } from '@/modules/pricing';
 import type { StaffContext } from '@/modules/auth/server';
@@ -239,5 +243,60 @@ describe('aplicar precios', () => {
     expect(result.message).toBe(
       '2 de 3 precios cambiados; 1 no se pudo aplicar.',
     );
+  });
+});
+
+describe('deshacer precios', () => {
+  const row = {
+    variantId: ID,
+    label: 'Khamrah 100 ml (Lattafa)',
+    reviewId: '22222222-2222-4222-8222-222222222222',
+    beforeCents: 4500,
+    afterCents: 3825,
+    compareAtBeforeCents: null,
+    compareAtAfterCents: 4500,
+  };
+
+  it('vuelve al precio anterior sin tachado', () => {
+    const plan = planRevert(
+      [row],
+      new Map([
+        [
+          ID,
+          {
+            label: row.label,
+            variant: variant({ retailCents: 3825, compareAtCents: 4500 }),
+          },
+        ],
+      ]),
+      new Map(),
+      new Map(),
+      AT,
+    );
+    expect(plan.rows[0]).toMatchObject({
+      beforeCents: 3825,
+      afterCents: 4500,
+      compareAtAfterCents: null,
+    });
+  });
+
+  it('si el precio cambió después, no se deshace', () => {
+    const plan = planRevert(
+      [row],
+      new Map([
+        [
+          ID,
+          {
+            label: row.label,
+            variant: variant({ retailCents: 3900, compareAtCents: 4500 }),
+          },
+        ],
+      ]),
+      new Map(),
+      new Map(),
+      AT,
+    );
+    expect(plan.rows).toEqual([]);
+    expect(plan.excluded[0]?.why).toBe('Cambió después; no se deshace');
   });
 });

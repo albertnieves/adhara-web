@@ -160,3 +160,49 @@ export function planEndSale(
   }
   return plan;
 }
+
+/**
+ * Deshacer un cambio de precios: cada formato vuelve a su PVP y tachado
+ * anteriores, con las mismas reglas. Si alguien lo cambió después, no se toca.
+ */
+export function planRevert(
+  rows: readonly {
+    variantId: string;
+    label: string;
+    afterCents: number;
+    beforeCents: number;
+    compareAtBeforeCents: number | null;
+    compareAtAfterCents: number | null;
+  }[],
+  current: Map<string, SaleItem>,
+  history: Map<string, PricePeriod[]>,
+  costs: Map<string, number | null>,
+  at: Date,
+): SalePlan {
+  const plan: SalePlan = { rows: [], excluded: [] };
+  for (const row of rows) {
+    const item = current.get(row.variantId);
+    if (
+      !item ||
+      item.variant.retailCents !== row.afterCents ||
+      item.variant.compareAtCents !== row.compareAtAfterCents
+    ) {
+      plan.excluded.push({
+        label: item?.label ?? row.label,
+        why: 'Cambió después; no se deshace',
+      });
+      continue;
+    }
+    const result = review(
+      item,
+      row.beforeCents,
+      row.compareAtBeforeCents,
+      history.get(row.variantId) ?? [],
+      costs,
+      at,
+    );
+    if (result.kind === 'ok') plan.rows.push(result.row);
+    else plan.excluded.push({ label: item.label, why: result.why });
+  }
+  return plan;
+}

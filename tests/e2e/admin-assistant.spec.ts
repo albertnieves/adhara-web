@@ -1,23 +1,38 @@
 import { expect, test } from '@playwright/test';
 
 /*
- * Asistente (A4): sin sesión no se abre la página ni se puede preguntar, y la
- * tarea programada no hace nada sin su secreto.
+ * Ayudante del panel: sin sesión no se abre la página ni se puede escribir,
+ * confirmar ni leer el directorio, y la tarea programada no hace nada sin su
+ * secreto.
  */
 
-test('sin sesión el asistente redirige al acceso', async ({ request }) => {
+test('sin sesión el ayudante redirige al acceso', async ({ request }) => {
   const response = await request.get('/admin/asistente', { maxRedirects: 0 });
   expect(response.status()).toBe(307);
   expect(response.headers().location).toMatch(/\/admin\/acceso$/);
 });
 
-test('sin sesión no se puede preguntar al asistente', async ({ request }) => {
+test('sin sesión no se puede escribir al ayudante', async ({ request }) => {
   const response = await request.post('/admin/asistente/consulta', {
-    data: { messages: [{ role: 'user', content: '¿Qué está agotado?' }] },
+    data: { text: '¿Qué está agotado?' },
     maxRedirects: 0,
   });
   expect(response.status()).toBe(307);
-  expect(response.headers()['content-type'] ?? '').not.toContain('ndjson');
+  expect(response.headers().location).toMatch(/\/admin\/acceso$/);
+});
+
+test('sin sesión no se confirma nada ni se lee el directorio', async ({
+  request,
+}) => {
+  const confirm = await request.post('/admin/asistente/confirmar', {
+    data: { plan: { kind: 'stock' }, confirmed: [] },
+    maxRedirects: 0,
+  });
+  expect(confirm.status()).toBe(307);
+  const names = await request.get('/admin/asistente/directorio', {
+    maxRedirects: 0,
+  });
+  expect(names.status()).toBe(307);
 });
 
 test('la tarea programada exige su secreto', async ({ request }) => {

@@ -1,4 +1,5 @@
 import 'server-only';
+import { z } from 'zod';
 import type { Json } from '@/lib/supabase/database.types';
 import type { StaffContext } from '@/modules/auth/server';
 import type { ActionPlan } from '../domain/commands';
@@ -70,6 +71,84 @@ export async function logCommand(
  * Última acción propia ejecutada en los últimos 30 minutos que no se ha
  * deshecho y que no es a su vez un deshacer.
  */
+type PriceTuple = [
+  variantId: string,
+  label: string,
+  beforeCents: number,
+  afterCents: number,
+  compareAtBeforeCents: number | null,
+  compareAtAfterCents: number | null,
+];
+
+/**
+ * Plan para el historial (máximo 64 KB). Los precios se guardan en tuplas y
+ * sin la lista de excluidos: 300 filas completas no caben. El id de revisión
+ * no se guarda: ya está consumido y deshacer crea revisiones nuevas.
+ */
+export function encodePlan(plan: ActionPlan): Json {
+  if (plan.kind !== 'prices') return { plan };
+  const rows: PriceTuple[] = plan.rows.map((r) => [
+    r.variantId,
+    r.label,
+    r.beforeCents,
+    r.afterCents,
+    r.compareAtBeforeCents,
+    r.compareAtAfterCents,
+  ]);
+  return {
+    prices: {
+      title: plan.title,
+      undoes: plan.undoes,
+      rows,
+    },
+  };
+}
+
+const priceTuple = z.tuple([
+  z.uuid(),
+  z.string(),
+  z.number().int(),
+  z.number().int(),
+  z.number().int().nullable(),
+  z.number().int().nullable(),
+]);
+const pricesPayload = z.object({
+  title: z.string(),
+  undoes: z.number().int().nullable(),
+  rows: z.array(priceTuple),
+});
+
+export function decodePlan(payload: Json): ActionPlan | null {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload))
+    return null;
+  if ('plan' in payload) {
+    const parsed = actionPlanSchema.safeParse(payload.plan);
+    return parsed.success ? parsed.data : null;
+  }
+  const prices = pricesPayload.safeParse(payload.prices);
+  if (!prices.success) return null;
+  const plan = actionPlanSchema.safeParse({
+    kind: 'prices',
+    title: prices.data.title,
+    undoes: prices.data.undoes,
+    excluded: [],
+    confirm: [],
+    rows: prices.data.rows.map(
+      ([variantId, label, before, after, cab, caa]) => ({
+        variantId,
+        label,
+        // Marcador: la revisión original ya se aplicó y no se reutiliza.
+        reviewId: variantId,
+        beforeCents: before,
+        afterCents: after,
+        compareAtBeforeCents: cab,
+        compareAtAfterCents: caa,
+      }),
+    ),
+  });
+  return plan.success ? plan.data : null;
+}
+
 export async function lastUndoable(
   staff: StaffContext,
   now: Date,
@@ -104,13 +183,8 @@ export async function lastUndoable(
 
   for (const row of rows) {
     if (row.undoes_id !== null || undone.has(row.id)) continue;
-    const payload = row.payload;
-    const plan =
-      payload && typeof payload === 'object' && !Array.isArray(payload)
-        ? actionPlanSchema.safeParse(payload.plan)
-        : null;
-    if (plan?.success)
-      return { id: row.id, plan: plan.data, createdAt: row.created_at };
+    const plan = decodePlan(row.payload);
+    if (plan) return { id: row.id, plan, createdAt: row.created_at };
   }
   return null;
 }

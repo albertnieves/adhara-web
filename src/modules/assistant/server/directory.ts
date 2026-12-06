@@ -88,3 +88,13 @@ export async function loadDirectory(supabase: Supabase): Promise<Directory> {
       };
     });
 }
+
+/** «Nombre» y «Casa Nombre» de cada perfume no archivado, sin repetir. */
+export async function assistantNames(staff: StaffContext): Promise<string[]> {
+  const names = new Set<string>();
+  for (const product of await loadDirectory(staff.supabase)) {
+    names.add(product.name);
+    names.add(`${product.brandName} ${product.name}`);
+  }
+  return [...names].sort((a, b) => a.localeCompare(b, 'es'));
+}

@@ -16,10 +16,14 @@ import type {
   PriceRow,
 } from '../domain/commands';
 import { refClarification } from '../domain/clarify';
-import type { Directory, GroupItem } from '../domain/directory';
+import type {
+  Directory,
+  DirectoryVariant,
+  GroupItem,
+} from '../domain/directory';
 import { resolveGroup, variantLabel } from '../domain/directory';
 import type { SaleItem, SalePlan } from '../domain/sale-plan';
-import { planEndSale, planSale } from '../domain/sale-plan';
+import { planEndSale, planRevert, planSale } from '../domain/sale-plan';
 
 /*
  * Rebajas y fin de rebaja desde el ayudante. previewSale calcula el plan y
@@ -94,6 +98,126 @@ async function priceHistory(
   return history;
 }
 
+/** Deja cada fila revisada en SQL con la versión del formato que se ha leído. */
+async function reviewRows(
+  staff: StaffContext,
+  plan: SalePlan,
+  byId: Map<string, { variant: DirectoryVariant }>,
+  costs: Map<string, number | null>,
+): Promise<{
+  rows: PriceRow[];
+  excluded: { label: string; why: string }[];
+  confirm: { code: PriceIssueCode; label: string }[];
+}> {
+  const rows: PriceRow[] = [];
+  const excluded = [...plan.excluded];
+  const confirm = new Set<PriceIssueCode>();
+  for (const row of plan.rows) {
+    const item = byId.get(row.variantId);
+    if (!item) continue;
+    const { data, error: rpcError } = await staff.supabase.rpc(
+      'admin_review_price',
+      {
+        p_variant_id: row.variantId,
+        p_expected: item.variant.updatedAt,
+        p_price: row.afterCents,
+        // La función acepta null (sin tachado); el tipo generado no lo refleja.
+        p_compare_at: row.compareAtAfterCents as number,
+        p_cost: (costs.get(row.variantId) ?? null) as number,
+        p_required: row.confirm,
+      },
+    );
+    if (rpcError) {
+      excluded.push({ label: row.label, why: describeDbError(rpcError) });
+      continue;
+    }
+    for (const code of row.confirm) confirm.add(code);
+    rows.push({
+      variantId: row.variantId,
+      label: row.label,
+      reviewId: data,
+      beforeCents: row.beforeCents,
+      afterCents: row.afterCents,
+      compareAtBeforeCents: item.variant.compareAtCents,
+      compareAtAfterCents: row.compareAtAfterCents,
+    });
+  }
+  return {
+    rows,
+    excluded,
+    confirm: [...confirm].map((code) => ({
+      code,
+      label: PRICE_ISSUE_LABELS[code],
+    })),
+  };
+}
+
+async function readCosts(
+  staff: StaffContext,
+  variantIds: string[],
+): Promise<Map<string, number | null>> {
+  const costs = new Map<string, number | null>();
+  // «Por debajo del coste» ya revela el coste: solo con pricing.view_cost.
+  if (isAllowed({ role: staff.role, aal: 'aal2' }, 'pricing.view_cost'))
+    for (const [id, cost] of await getVariantCosts(staff.supabase, variantIds))
+      costs.set(id, cost.costNetCents);
+  return costs;
+}
+
+/** Deshacer el último cambio de precios propio: vuelve cada formato a como estaba. */
+export async function previewPriceUndo(
+  staff: StaffContext,
+  plan: PricesPlan,
+  commandId: number,
+  directory: Directory,
+  now = new Date(),
+): Promise<AssistantReply> {
+  if (!isAllowed({ role: staff.role, aal: 'aal2' }, 'pricing.edit_retail'))
+    return error('No tienes permiso para cambiar precios.');
+  const byId = new Map<string, SaleItem>();
+  for (const product of directory)
+    for (const variant of product.variants)
+      byId.set(variant.variantId, {
+        label: variantLabel(product, variant),
+        variant,
+      });
+  const ids = plan.rows.map((r) => r.variantId);
+  const costs = await readCosts(staff, ids);
+  // Volver a tachar un precio exige otra vez la regla Ómnibus.
+  const history = await priceHistory(
+    staff.supabase,
+    plan.rows
+      .filter((r) => r.compareAtBeforeCents !== null)
+      .map((r) => r.variantId),
+  );
+  const reverted = planRevert(plan.rows, byId, history, costs, now);
+  const { rows, excluded, confirm } = await reviewRows(
+    staff,
+    reverted,
+    byId,
+    costs,
+  );
+  const title = `Deshacer: ${plan.title}`.slice(0, 200);
+  if (!rows.length)
+    return {
+      kind: 'answer',
+      title,
+      blocks: [
+        { kind: 'text', text: 'No hay ningún precio que devolver.' },
+        {
+          kind: 'table',
+          columns: ['Formato', 'Por qué no'],
+          rows: excluded.slice(0, 30).map((e) => [e.label, e.why]),
+        },
+      ],
+    };
+  return {
+    kind: 'preview',
+    summary: `Devolver ${formats(rows.length)} a su precio anterior.${excluded.length ? ` ${formats(excluded.length)} se ${excluded.length === 1 ? 'queda' : 'quedan'} como están.` : ''}`,
+    plan: { kind: 'prices', title, rows, excluded, confirm, undoes: commandId },
+  };
+}
+
 export async function previewSale(
   staff: StaffContext,
   command: SaleCommand,
@@ -101,9 +225,7 @@ export async function previewSale(
   directory: Directory,
   now = new Date(),
 ): Promise<AssistantReply> {
-  const can = (p: Parameters<typeof isAllowed>[1]) =>
-    isAllowed({ role: staff.role, aal: 'aal2' }, p);
-  if (!can('pricing.edit_retail'))
+  if (!isAllowed({ role: staff.role, aal: 'aal2' }, 'pricing.edit_retail'))
     return error('No tienes permiso para cambiar precios.');
 
   const group = resolveGroup(
@@ -140,11 +262,7 @@ export async function previewSale(
     variant: i.variant,
   }));
   const byId = new Map(items.map((i) => [i.variant.variantId, i]));
-  // «Por debajo del coste» ya revela el coste: solo con pricing.view_cost.
-  const costs = new Map<string, number | null>();
-  if (can('pricing.view_cost'))
-    for (const [id, cost] of await getVariantCosts(supabase, [...byId.keys()]))
-      costs.set(id, cost.costNetCents);
+  const costs = await readCosts(staff, [...byId.keys()]);
 
   let plan: SalePlan;
   if (command.kind === 'sale') {
@@ -164,37 +282,8 @@ export async function previewSale(
     );
   } else plan = planEndSale(saleItems, costs, now);
 
-  // Cada fila queda revisada en SQL con la versión que se ha leído.
-  const rows: PriceRow[] = [];
-  const excluded = [...plan.excluded];
-  const confirm = new Set<PriceIssueCode>();
-  for (const row of plan.rows) {
-    const item = byId.get(row.variantId);
-    if (!item) continue;
-    const { data, error: rpcError } = await supabase.rpc('admin_review_price', {
-      p_variant_id: row.variantId,
-      p_expected: item.variant.updatedAt,
-      p_price: row.afterCents,
-      // La función acepta null (sin tachado); el tipo generado no lo refleja.
-      p_compare_at: row.compareAtAfterCents as number,
-      p_cost: (costs.get(row.variantId) ?? null) as number,
-      p_required: row.confirm,
-    });
-    if (rpcError) {
-      excluded.push({ label: row.label, why: describeDbError(rpcError) });
-      continue;
-    }
-    for (const code of row.confirm) confirm.add(code);
-    rows.push({
-      variantId: row.variantId,
-      label: row.label,
-      reviewId: data,
-      beforeCents: row.beforeCents,
-      afterCents: row.afterCents,
-      compareAtBeforeCents: item.variant.compareAtCents,
-      compareAtAfterCents: row.compareAtAfterCents,
-    });
-  }
+  const reviewed = await reviewRows(staff, plan, byId, costs);
+  const { rows, excluded } = reviewed;
 
   const scope = groupText(command.group, items);
   const title =
@@ -241,10 +330,7 @@ export async function previewSale(
       title,
       rows,
       excluded,
-      confirm: [...confirm].map((code) => ({
-        code,
-        label: PRICE_ISSUE_LABELS[code],
-      })),
+      confirm: reviewed.confirm,
       undoes: null,
     },
   };
@@ -254,8 +340,14 @@ export async function executePrices(
   staff: StaffContext,
   plan: PricesPlan,
   confirmed: PriceIssueCode[],
-): Promise<{ ok: boolean; message: string; failures: string[] }> {
+): Promise<{
+  ok: boolean;
+  message: string;
+  failures: string[];
+  applied: string[];
+}> {
   const failures: string[] = [];
+  const appliedIds: string[] = [];
   let applied = 0;
   for (const row of plan.rows) {
     const { error: rpcError } = await staff.supabase.rpc(
@@ -263,7 +355,10 @@ export async function executePrices(
       { p_review_id: row.reviewId, p_confirmed: confirmed },
     );
     if (rpcError) failures.push(`${row.label}: ${describeDbError(rpcError)}`);
-    else applied++;
+    else {
+      applied++;
+      appliedIds.push(row.variantId);
+    }
   }
   if (applied) {
     revalidatePath('/', 'layout');
@@ -277,5 +372,6 @@ export async function executePrices(
         ? `Hecho: ${applied} ${applied === 1 ? 'precio cambiado' : 'precios cambiados'}.`
         : `${applied} de ${total} precios cambiados; ${failures.length} no se ${failures.length === 1 ? 'pudo' : 'pudieron'} aplicar.`,
     failures,
+    applied: appliedIds,
   };
 }
