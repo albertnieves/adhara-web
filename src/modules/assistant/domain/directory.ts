@@ -200,14 +200,26 @@ function chooseVariant(
   return { kind: 'choose_variant', product, options: active };
 }
 
+/** Una pista puede fijar un formato o, si el usuario eligió perfume, el perfume. */
+function pinnedProduct(
+  directory: Directory,
+  id: string | undefined,
+): DirectoryProduct | null {
+  if (!id) return null;
+  return searchable(directory).find((p) => p.productId === id) ?? null;
+}
+
 /** Un formato concreto a partir de lo que se escribió. */
 export function resolveRef(
   ref: ProductRef,
   directory: Directory,
   pins: Record<string, string>,
 ): RefResolution {
-  const pinned = findPinned(directory, pins[normalize(ref.text)]);
+  const pin = pins[normalize(ref.text)];
+  const pinned = findPinned(directory, pin);
   if (pinned) return { kind: 'ok', ...pinned };
+  const product = pinnedProduct(directory, pin);
+  if (product) return chooseVariant(product, ref.sizeMl);
   const found = resolveProduct(ref.text, directory);
   if (found.kind !== 'ok') return found;
   return chooseVariant(found.product, ref.sizeMl);
@@ -315,12 +327,16 @@ export function resolveGroup(
       }
       const items: GroupItem[] = [];
       for (const ref of group.refs) {
-        const pinned = findPinned(directory, pins[normalize(ref.text)]);
+        const pin = pins[normalize(ref.text)];
+        const pinned = findPinned(directory, pin);
         if (pinned) {
           items.push(pinned);
           continue;
         }
-        const found = resolveProduct(ref.text, directory);
+        const product = pinnedProduct(directory, pin);
+        const found: ProductResolution = product
+          ? { kind: 'ok', product }
+          : resolveProduct(ref.text, directory);
         if (found.kind !== 'ok')
           return { kind: 'unresolved', ref, resolution: found };
         if (ref.sizeMl === null) {

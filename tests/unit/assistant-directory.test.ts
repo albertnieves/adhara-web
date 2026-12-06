@@ -148,6 +148,22 @@ describe('buscar un perfume', () => {
     ).toMatchObject({ kind: 'ok', variant: { variantId: ms50.variantId } });
   });
 
+  it('una pista de perfume fija el perfume y aún pregunta el formato', () => {
+    expect(
+      resolveRef({ text: 'lattafa', sizeMl: null }, dir, {
+        lattafa: mandarinSky.productId,
+      }),
+    ).toMatchObject({
+      kind: 'choose_variant',
+      product: { name: 'Mandarin Sky' },
+    });
+    expect(
+      resolveRef({ text: 'lattafa', sizeMl: null }, dir, {
+        lattafa: khamrah.productId,
+      }),
+    ).toMatchObject({ kind: 'ok', product: { name: 'Khamrah' } });
+  });
+
   it('etiqueta legible', () => {
     expect(variantLabel(khamrah, khamrah.variants[0]!)).toBe(
       'Khamrah 100 ml (Lattafa)',
