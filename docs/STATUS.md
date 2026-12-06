@@ -1,4 +1,16 @@
-# Estado real — 27/11/2026
+# Estado real — 06/12/2026
+
+## Ayudante del panel sin IA de pago (05–06/12)
+
+Rama `claude/festive-volta-nphbp0`. A petición del usuario: el asistente deja de usar Claude (coste por consulta) y pasa a ser un ayudante con reglas y plantillas que entiende órdenes en español y las ejecuta tras confirmarlas. Decisión §201; diseño y plan en `docs/superpowers/`.
+
+- **Órdenes:** entradas («han entrado 50 de Mandarin Sky»), retiradas con motivo, recuentos, avisos de reposición, rebajas a precio tachado («rebaja un 15 % los de otoño») y quitar la rebaja, deshacer la última acción propia (30 minutos), varias líneas a la vez. Todo con vista previa: no escribe nada hasta «Confirmar», con los permisos de quien escribe; los precios pasan por la revisión de siempre (Ómnibus, coste y cambios grandes).
+- **Consultas:** stock, movimientos, ventas, reposición, informe del día, pedidos y pendientes, pendientes del catálogo y ayuda del panel (busca en la guía).
+- **Interfaz:** caja en `/admin/asistente` y en cualquier pantalla con Ctrl+K (⌘+K), sugerencias al escribir, dictado de Chrome/Edge (avisa de que el audio va a Google), historial «Tus últimas órdenes». La consola (Sistema → Ayudante) cuenta mensajes, acciones, deshechas y frases no entendidas para enseñarle más.
+- **Informe diario:** resumen con plantilla (sin Claude ni límite diario).
+- **Retirado:** `@anthropic-ai/sdk`, el chat con Claude y las variables `ANTHROPIC_API_KEY` y `ASSISTANT_DAILY_LIMIT`.
+- **Pendiente (con permiso del usuario):** aplicar `20261205120000_assistant_commands` en `atelier-dev`. Sin ella el ayudante responde y ejecuta, pero sin historial ni deshacer (la consola lo avisa). Tras integrar, quitar `ANTHROPIC_API_KEY` de Vercel.
+- **Comprobado en local** (Node 22, Supabase local con Docker, con la base y las variables de la CI): `pnpm check` correcto (940 unitarias en 88 archivos y build); `format:check` solo avisa de `.superpowers/` (carpeta ignorada); `scan:secrets` correcto; pgTAP 1196 pruebas en 29 archivos, correcto; `check-db-types` correcto; tienda pública (`test:e2e` con la base de la CI) 311 correctas y 79 omitidas; integración del ayudante 6/6. Repetición final en curso.
 
 ## Revisión de lo que falta para abrir el lunes 30/11 (27/11)
 
