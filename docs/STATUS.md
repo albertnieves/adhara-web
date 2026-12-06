@@ -10,7 +10,8 @@ Rama `claude/festive-volta-nphbp0`. A petición del usuario: el asistente deja d
 - **Informe diario:** resumen con plantilla (sin Claude ni límite diario).
 - **Retirado:** `@anthropic-ai/sdk`, el chat con Claude y las variables `ANTHROPIC_API_KEY` y `ASSISTANT_DAILY_LIMIT`.
 - **Pendiente (con permiso del usuario):** aplicar `20261205120000_assistant_commands` en `atelier-dev`. Sin ella el ayudante responde y ejecuta, pero sin historial ni deshacer (la consola lo avisa). Tras integrar, quitar `ANTHROPIC_API_KEY` de Vercel.
-- **Comprobado en local** (Node 22, Supabase local con Docker, con la base y las variables de la CI): `pnpm check` correcto (940 unitarias en 88 archivos y build); `format:check` solo avisa de `.superpowers/` (carpeta ignorada); `scan:secrets` correcto; pgTAP 1196 pruebas en 29 archivos, correcto; `check-db-types` correcto; tienda pública (`test:e2e` con la base de la CI) 311 correctas y 79 omitidas; integración del ayudante 6/6. Repetición final en curso.
+- **Comprobado en local** (Node 22, Supabase local con Docker, con la base y las variables de la CI): `pnpm check` correcto (941 unitarias en 88 archivos y build); `format:check` solo avisa de `.superpowers/` (carpeta ignorada); `scan:secrets` correcto; pgTAP 1196 pruebas en 29 archivos, correcto; `check-db-types` correcto; tienda pública (`test:e2e`) 332 correctas y 68 omitidas; panel con sesión (`test:e2e:local`) 73/73, con las 6 del ayudante. Revisión visual a 1440 px de la página y de Ctrl+K: las respuestas pasan a fichas por fila para caber en el panel. Contra la base remota, `catalog-motion` sigue fallando porque busca el perfume de prueba de la base de la CI (ya conocido).
+- **Siguiente:** permiso para la migración en `atelier-dev`, PR y CI en verde.
 
 ## Revisión de lo que falta para abrir el lunes 30/11 (27/11)
 
