@@ -4,6 +4,7 @@ import { PageHeader } from '@/modules/admin';
 import {
   DAILY_TASK_KEYS,
   DAILY_TASK_PERMISSIONS,
+  EXAMPLES,
   isReportDay,
   previousDay,
 } from '@/modules/assistant';
@@ -11,8 +12,10 @@ import {
   canStoreReports,
   collectDailyReport,
   getStoredReport,
+  listHistory,
   listReportDays,
 } from '@/modules/assistant/server';
+import { AssistantPanel } from '@/modules/assistant/ui/AssistantPanel';
 import {
   DailyReportView,
   reportDayLabel,
@@ -23,7 +26,15 @@ import { requirePermission } from '@/modules/auth/server';
 import { madridDay } from '@/modules/reports';
 import { buttonClass } from '@/components/ui';
 
-export const metadata: Metadata = { title: 'Asistente' };
+export const metadata: Metadata = { title: 'Ayudante' };
+
+const STATUS_LABELS: Record<string, string> = {
+  answered: 'Respondida',
+  previewed: 'Vista previa',
+  executed: 'Hecha',
+  failed: 'Con error',
+  not_understood: 'No entendida',
+};
 
 const TIME = new Intl.DateTimeFormat('es-ES', {
   dateStyle: 'short',
@@ -45,10 +56,12 @@ export default async function AssistantPage({
   const { dia } = await searchParams;
   const today = madridDay(new Date());
   const day = isReportDay(dia) && dia <= today ? dia : today;
-  const [stored, days] = await Promise.all([
+  const [stored, days, history] = await Promise.all([
     getStoredReport(staff.supabase, day),
     listReportDays(staff.supabase),
+    listHistory(staff, 20),
   ]);
+  const examples = EXAMPLES.filter((e) => can(e.permission)).map((e) => e.text);
   const live = stored ? null : await collectDailyReport(staff.supabase, day);
   const report = stored?.report ?? live?.report ?? null;
   const shortcuts = [
@@ -62,7 +75,14 @@ export default async function AssistantPage({
 
   return (
     <main>
-      <PageHeader eyebrow="Ayudante" title="Informe del día" />
+      <PageHeader eyebrow="Ayudante" title="Informe del día">
+        <a
+          href="#ayudante"
+          className={buttonClass('outline', 'md', 'xl:hidden')}
+        >
+          Ayudante ↓
+        </a>
+      </PageHeader>
 
       <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="min-w-0">
@@ -111,6 +131,37 @@ export default async function AssistantPage({
             <p className="text-fg-muted">No hay ninguna ubicación activa.</p>
           )}
         </div>
+
+        <aside
+          aria-labelledby="ayudante"
+          className="xl:sticky xl:top-8 xl:self-start"
+        >
+          <h2 id="ayudante" className="mb-4 scroll-mt-6 text-2xl font-light">
+            Pide algo al ayudante
+          </h2>
+          <AssistantPanel examples={examples} />
+          <p className="text-fg-muted mt-3 text-xs">
+            Desde cualquier pantalla: Ctrl+K (⌘+K en Mac).
+          </p>
+          {history.length > 0 && (
+            <details className="mt-6 text-sm">
+              <summary className="min-h-11 cursor-pointer py-2">
+                Tus últimas órdenes
+              </summary>
+              <ul className="mt-2 space-y-2">
+                {history.map((h) => (
+                  <li key={h.id} className="flex justify-between gap-3">
+                    <span className="min-w-0 break-words">{h.text}</span>
+                    <span className="text-fg-muted shrink-0 text-xs">
+                      {STATUS_LABELS[h.status] ?? h.status} ·{' '}
+                      {TIME.format(new Date(h.createdAt))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </aside>
       </div>
     </main>
   );
