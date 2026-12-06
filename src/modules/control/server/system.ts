@@ -5,7 +5,7 @@ import type { StaffContext } from '@/modules/auth/server';
 import type { IsoDate } from '../domain/months';
 
 /*
- * Estado del sistema, uso del asistente, calidad de datos y registro de
+ * Estado del sistema, actividad del ayudante y uso histórico de Claude, calidad de datos y registro de
  * copias, con las funciones admin_control_* del titular.
  */
 
@@ -103,6 +103,48 @@ export async function listAssistantUsage(
     outputTokens: r.output_tokens,
     cacheReadTokens: r.cache_read_tokens,
   }));
+}
+
+export type AssistantCommandRow = {
+  id: number;
+  text: string;
+  intent: string;
+  status: string;
+  undoesId: number | null;
+  createdAt: string;
+};
+
+/**
+ * Órdenes al ayudante desde «from» (ISO), las más recientes primero. null si
+ * la tabla aún no existe en esta base (migración pendiente). El titular las
+ * ve todas por staff.manage (RLS).
+ */
+export async function listAssistantCommands(
+  supabase: Supabase,
+  from: string,
+): Promise<AssistantCommandRow[] | null> {
+  try {
+    const rows = await fetchAll((start, end) =>
+      supabase
+        .from('assistant_commands')
+        .select('id, text, intent, status, undoes_id, created_at')
+        .gte('created_at', from)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(start, end),
+    );
+    return rows.map((r) => ({
+      id: r.id,
+      text: r.text,
+      intent: r.intent,
+      status: r.status,
+      undoesId: r.undoes_id,
+      createdAt: r.created_at,
+    }));
+  } catch (error) {
+    console.error('[consola] historial del ayudante', error);
+    return null;
+  }
 }
 
 export type QualitySeverity = 'alta' | 'media' | 'baja';

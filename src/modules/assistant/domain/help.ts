@@ -29,7 +29,7 @@ export const HELP_ROUTES: Record<string, string> = {
   'codigos-de-descuento': '/admin/descuentos',
   'consola-del-titular-control-del-negocio-y-del-proyecto': '/admin/control',
   'moverse-por-el-panel': '/admin',
-  'asistente-e-informe-diario': '/admin/asistente',
+  'ayudante-e-informe-diario': '/admin/asistente',
   equipo: '/admin/equipo',
 };
 

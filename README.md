@@ -46,7 +46,7 @@ La CI repite todo en tres workflows: `ci.yml`, `db.yml` y `e2e.yml` (ver [supaba
 - Next.js, React, TypeScript, Tailwind, next-intl, motion, three.js (React Three Fiber) y el SDK de Anthropic para el asistente.
 - Tienda en español, catalán e inglés: home animada, colección con filtros y fichas con escena 3D de unboxing (perfumes del piloto) o galería.
 - Panel `/admin` con verificación en dos pasos: catálogo, PVP con regla Ómnibus, imágenes, textos, inventario de la tienda, mostrador, compras, reposición, informes y equipo. Plan por fases en [docs/ADMIN_PLAN.md](docs/ADMIN_PLAN.md).
-- Asistente de inventario: informe diario programado (Vercel Cron) y chat de solo lectura con Claude (`@anthropic-ai/sdk`); se activa con `ANTHROPIC_API_KEY` y `CRON_SECRET` en el servidor ([guía](docs/ADMIN_OPERATIONS.md)).
+- Ayudante del panel: informe diario programado (Vercel Cron, con `CRON_SECRET`) y órdenes en lenguaje natural con reglas y plantillas, sin IA de pago; consulta y, tras confirmar, registra entradas, retiradas, recuentos y rebajas ([guía](docs/ADMIN_OPERATIONS.md)).
 - Supabase con RLS en todas las tablas públicas, costes fuera de la API y registros de solo inserción; migraciones y pruebas pgTAP en `supabase/`.
 - `/api/health` para liveness y `?check=readiness` para lectura pública de Supabase; vigilancia diaria en Actions tras fusionar. Exclusión de indexación mientras se desarrolla.
 - Vitest, Playwright, pgTAP y tres workflows de GitHub Actions (calidad, base de datos y E2E con coste centinela).

@@ -4,6 +4,11 @@ import type { DailyReport } from '../domain/daily-report';
 import { summarizeDailyReport } from '../domain/daily-summary';
 import { collectDailyReport } from './daily-report';
 
+/** Guardar informes necesita la clave privilegiada del servidor. */
+export function canStoreReports(): boolean {
+  return Boolean(process.env.SUPABASE_SECRET_KEY);
+}
+
 export type GenerateResult =
   | {
       ok: true;

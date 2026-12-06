@@ -15,11 +15,6 @@ export type {
 } from './domain/daily-report';
 export { summarizeDailyReport } from './domain/daily-summary';
 export {
-  CHAT_SYSTEM,
-  DAILY_SUMMARY_SYSTEM,
-  chatContext,
-} from './domain/prompts';
-export {
   ASSISTANT_MOVEMENTS,
   COMMAND_KINDS,
   TEXT_MAX,

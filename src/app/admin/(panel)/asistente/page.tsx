@@ -11,10 +11,8 @@ import {
   canStoreReports,
   collectDailyReport,
   getStoredReport,
-  isAssistantConfigured,
   listReportDays,
 } from '@/modules/assistant/server';
-import { AssistantChat } from '@/modules/assistant/ui/AssistantChat';
 import {
   DailyReportView,
   reportDayLabel,
@@ -64,14 +62,7 @@ export default async function AssistantPage({
 
   return (
     <main>
-      <PageHeader eyebrow="Asistente de inventario" title="Informe del día">
-        <a
-          href="#preguntar"
-          className={buttonClass('outline', 'md', 'xl:hidden')}
-        >
-          Preguntar ↓
-        </a>
-      </PageHeader>
+      <PageHeader eyebrow="Ayudante" title="Informe del día" />
 
       <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="min-w-0">
@@ -120,16 +111,6 @@ export default async function AssistantPage({
             <p className="text-fg-muted">No hay ninguna ubicación activa.</p>
           )}
         </div>
-
-        <aside
-          aria-labelledby="preguntar"
-          className="xl:sticky xl:top-8 xl:self-start"
-        >
-          <h2 id="preguntar" className="mb-4 scroll-mt-6 text-2xl font-light">
-            Pregunta al asistente
-          </h2>
-          <AssistantChat configured={isAssistantConfigured()} />
-        </aside>
       </div>
     </main>
   );

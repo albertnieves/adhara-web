@@ -203,10 +203,3 @@ export {
   migrationDiff,
 } from './domain/migrations';
 export type { AppliedMigration, MigrationDiff } from './domain/migrations';
-export {
-  MODEL_PRICES,
-  PRICING_SOURCE,
-  formatMicroUsd,
-  usageCostMicroUsd,
-} from './domain/assistant-pricing';
-export type { ModelPrice, TokenUsage } from './domain/assistant-pricing';
