@@ -1,14 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   DAILY_TASK_KEYS,
   DAILY_TASK_PERMISSIONS,
-  DAILY_SUMMARY_SYSTEM,
-  CHAT_SYSTEM,
   buildDailyReport,
   isReportDay,
   previousDay,
+  summarizeDailyReport,
 } from '@/modules/assistant';
 import type { DailyReportInput } from '@/modules/assistant';
 import { PERMISSIONS } from '@/modules/auth';
@@ -258,38 +257,131 @@ describe('informe diario', () => {
   });
 });
 
-describe('el asistente solo lee', () => {
-  const tools = read('src/modules/assistant/server/tools.ts');
-  const chat = read('src/modules/assistant/server/chat.ts');
+describe('resumen con plantilla', () => {
+  const report = buildDailyReport(input());
+  const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
-  it('sus herramientas no escriben ni llaman a funciones de escritura', () => {
-    expect(tools).not.toMatch(/\.(insert|update|upsert|delete)\(/);
-    expect(tools).not.toMatch(/server\/actions|['"]use server['"]/);
-    const rpcs = [...tools.matchAll(/\.rpc\(\s*'([a-z_]+)'/g)].map((m) => m[1]);
-    expect(rpcs).toEqual([]);
+  it('viñetas: tareas, agotados y la actividad al final', () => {
+    const summary = summarizeDailyReport(report);
+    const lines = summary.split('\n');
+    expect(lines.every((line) => line.startsWith('- '))).toBe(true);
+    expect(summary).toContain('Agotados: 1 (Asad 100 ml (Lattafa))');
+    expect(lines.at(-1)).toMatch(/^- Actividad: 20 recibidas, 4 vendidas/);
   });
 
-  it('las herramientas usan la sesión de quien pregunta, no la clave privilegiada', () => {
-    expect(tools + chat).not.toMatch(/createJobClient|createAuthAdminClient/);
-    expect(tools).toMatch(/const \{ supabase \} = staff;/);
+  it('se lee como texto: sin rutas del panel', () => {
+    // Los enlaces ya están en «Qué hay que hacer», justo debajo.
+    expect(summarizeDailyReport(report)).not.toContain('/admin');
   });
 
-  it('el chat solo escribe su propio registro de uso', () => {
-    const writes = [
-      ...chat.matchAll(/\.from\('([a-z_]+)'\)\.(insert|update|upsert|delete)/g),
-    ];
-    expect(writes.map((m) => `${m[1]}.${m[2]}`)).toEqual([
-      'assistant_usage.insert',
+  it('un informe vacío lo dice en dos líneas', () => {
+    const empty = buildDailyReport(
+      input({
+        movements: [],
+        stock: [],
+        findings: [],
+        openOrders: [],
+        catalog: [],
+      }),
+    );
+    expect(summarizeDailyReport(empty)).toBe(
+      '- Sin avisos hoy.\n- Sin movimientos de stock.',
+    );
+  });
+
+  it('nunca pasa de 140 palabras y avisa de lo que no cabe', () => {
+    const many = buildDailyReport(input());
+    const tasks = Array.from({ length: 40 }, (_, i) => ({
+      ...many.tasks[0]!,
+      label: `Tarea de prueba número ${i} con un texto bastante largo`,
+    }));
+    const summary = summarizeDailyReport({ ...many, tasks });
+    expect(words(summary)).toBeLessThanOrEqual(140);
+    expect(summary.split('\n').at(-2)).toMatch(
+      /^- Y \d+ avisos más en el informe\.$/,
+    );
+    expect(words(summarizeDailyReport(report))).toBeLessThanOrEqual(140);
+  });
+
+  it('sin importes', () => {
+    expect(summarizeDailyReport(report)).not.toContain('€');
+  });
+});
+
+describe('el ayudante escribe solo al confirmar', () => {
+  const DIR = 'src/modules/assistant';
+  const files = (dir: string): string[] =>
+    readdirSync(`${ROOT}/${dir}`, { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory()
+        ? files(`${dir}/${entry.name}`)
+        : /\.tsx?$/.test(entry.name)
+          ? [`${dir}/${entry.name}`]
+          : [],
+    );
+  const sources = files(DIR).map((path) => ({ path, text: read(path) }));
+  const rpcs = (text: string) =>
+    [...text.matchAll(/\.rpc\(\s*'([a-z_]+)'/g)].map((m) => m[1]);
+  const where = (name: string) =>
+    sources.filter((s) => rpcs(s.text).includes(name)).map((s) => s.path);
+
+  it('las funciones que escriben stock y precios solo están en las acciones', () => {
+    expect(where('admin_inventory_once')).toEqual([
+      `${DIR}/server/stock-actions.ts`,
+    ]);
+    expect(where('admin_set_reorder_point')).toEqual([
+      `${DIR}/server/stock-actions.ts`,
+    ]);
+    expect(where('admin_apply_price_review')).toEqual([
+      `${DIR}/server/price-actions.ts`,
+    ]);
+    expect(where('admin_review_price')).toEqual([
+      `${DIR}/server/price-actions.ts`,
     ]);
   });
 
-  it('las instrucciones prohíben inventar datos y cambiar stock o precios', () => {
-    expect(CHAT_SYSTEM).toMatch(/nunca lo supongas/);
-    expect(CHAT_SYSTEM).toMatch(
-      /No puedes registrar movimientos, cambiar precios/,
+  it('las escrituras solo ocurren dentro de executeStock y executePrices', () => {
+    const body = (text: string, fn: string) => {
+      const start = text.indexOf(`export async function ${fn}(`);
+      const next = text.indexOf('\nexport ', start + 1);
+      return text.slice(start, next === -1 ? undefined : next);
+    };
+    const stock = read(`${DIR}/server/stock-actions.ts`);
+    const prices = read(`${DIR}/server/price-actions.ts`);
+    expect(rpcs(body(stock, 'executeStock')).toSorted()).toEqual([
+      'admin_inventory_once',
+      'admin_inventory_once',
+      'admin_set_reorder_point',
+    ]);
+    expect(rpcs(body(prices, 'executePrices'))).toEqual([
+      'admin_apply_price_review',
+    ]);
+    expect(rpcs(stock.replace(body(stock, 'executeStock'), ''))).toEqual([]);
+  });
+
+  it('sin la clave privilegiada, salvo el informe de la tarea programada', () => {
+    const privileged = sources
+      .filter((s) => /createJobClient|createAuthAdminClient/.test(s.text))
+      .map((s) => s.path);
+    expect(privileged).toEqual([`${DIR}/server/store.ts`]);
+  });
+
+  it('su única tabla escrita directamente es su historial', () => {
+    const writes = sources.flatMap(({ path, text }) =>
+      [
+        ...text.matchAll(
+          /\.from\('([a-z_]+)'\)\s*\.(insert|update|upsert|delete)\(/g,
+        ),
+      ].map((m) => `${path.replace(`${DIR}/`, '')}:${m[1]}.${m[2]}`),
     );
-    expect(DAILY_SUMMARY_SYSTEM).toMatch(/No inventes/);
-    // Sin fechas ni datos variables: el prefijo se puede cachear.
-    expect(CHAT_SYSTEM + DAILY_SUMMARY_SYSTEM).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+    expect(writes.toSorted()).toEqual([
+      'server/history.ts:assistant_commands.insert',
+      'server/store.ts:daily_reports.upsert',
+    ]);
+  });
+
+  it('sin el SDK de Anthropic', () => {
+    expect(read('package.json')).not.toContain('@anthropic-ai/sdk');
+    for (const path of files('src'))
+      expect(read(path), path).not.toContain('@anthropic-ai/sdk');
   });
 });

@@ -4,6 +4,7 @@ import { PageHeader } from '@/modules/admin';
 import {
   DAILY_TASK_KEYS,
   DAILY_TASK_PERMISSIONS,
+  EXAMPLES,
   isReportDay,
   previousDay,
 } from '@/modules/assistant';
@@ -11,10 +12,10 @@ import {
   canStoreReports,
   collectDailyReport,
   getStoredReport,
-  isAssistantConfigured,
+  listHistory,
   listReportDays,
 } from '@/modules/assistant/server';
-import { AssistantChat } from '@/modules/assistant/ui/AssistantChat';
+import { AssistantPanel } from '@/modules/assistant/ui/AssistantPanel';
 import {
   DailyReportView,
   reportDayLabel,
@@ -25,7 +26,15 @@ import { requirePermission } from '@/modules/auth/server';
 import { madridDay } from '@/modules/reports';
 import { buttonClass } from '@/components/ui';
 
-export const metadata: Metadata = { title: 'Asistente' };
+export const metadata: Metadata = { title: 'Ayudante' };
+
+const STATUS_LABELS: Record<string, string> = {
+  answered: 'Respondida',
+  previewed: 'Vista previa',
+  executed: 'Hecha',
+  failed: 'Con error',
+  not_understood: 'No entendida',
+};
 
 const TIME = new Intl.DateTimeFormat('es-ES', {
   dateStyle: 'short',
@@ -47,10 +56,12 @@ export default async function AssistantPage({
   const { dia } = await searchParams;
   const today = madridDay(new Date());
   const day = isReportDay(dia) && dia <= today ? dia : today;
-  const [stored, days] = await Promise.all([
+  const [stored, days, history] = await Promise.all([
     getStoredReport(staff.supabase, day),
     listReportDays(staff.supabase),
+    listHistory(staff, 20),
   ]);
+  const examples = EXAMPLES.filter((e) => can(e.permission)).map((e) => e.text);
   const live = stored ? null : await collectDailyReport(staff.supabase, day);
   const report = stored?.report ?? live?.report ?? null;
   const shortcuts = [
@@ -64,12 +75,12 @@ export default async function AssistantPage({
 
   return (
     <main>
-      <PageHeader eyebrow="Asistente de inventario" title="Informe del día">
+      <PageHeader eyebrow="Ayudante" title="Informe del día">
         <a
-          href="#preguntar"
+          href="#ayudante"
           className={buttonClass('outline', 'md', 'xl:hidden')}
         >
-          Preguntar ↓
+          Ayudante ↓
         </a>
       </PageHeader>
 
@@ -105,13 +116,7 @@ export default async function AssistantPage({
             {canStoreReports() && can('reports.view') && (
               <GenerateReportButton
                 day={day}
-                label={
-                  !isAssistantConfigured()
-                    ? 'Guardar informe'
-                    : stored?.summary
-                      ? 'Actualizar con resumen'
-                      : 'Guardar con resumen'
-                }
+                label={stored ? 'Actualizar informe' : 'Guardar informe'}
               />
             )}
           </div>
@@ -128,13 +133,34 @@ export default async function AssistantPage({
         </div>
 
         <aside
-          aria-labelledby="preguntar"
+          aria-labelledby="ayudante"
           className="xl:sticky xl:top-8 xl:self-start"
         >
-          <h2 id="preguntar" className="mb-4 scroll-mt-6 text-2xl font-light">
-            Pregunta al asistente
+          <h2 id="ayudante" className="mb-4 scroll-mt-6 text-2xl font-light">
+            Pide algo al ayudante
           </h2>
-          <AssistantChat configured={isAssistantConfigured()} />
+          <AssistantPanel examples={examples} />
+          <p className="text-fg-muted mt-3 text-xs">
+            Desde cualquier pantalla: Ctrl+K (⌘+K en Mac).
+          </p>
+          {history.length > 0 && (
+            <details className="mt-6 text-sm">
+              <summary className="min-h-11 cursor-pointer py-2">
+                Tus últimas órdenes
+              </summary>
+              <ul className="mt-2 space-y-2">
+                {history.map((h) => (
+                  <li key={h.id} className="flex justify-between gap-3">
+                    <span className="min-w-0 break-words">{h.text}</span>
+                    <span className="text-fg-muted shrink-0 text-xs">
+                      {STATUS_LABELS[h.status] ?? h.status} ·{' '}
+                      {TIME.format(new Date(h.createdAt))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </aside>
       </div>
     </main>

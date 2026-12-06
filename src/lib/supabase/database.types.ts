@@ -9,6 +9,47 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      assistant_commands: {
+        Row: {
+          created_at: string;
+          id: number;
+          intent: string;
+          payload: NonNullable<Json>;
+          status: string;
+          text: string;
+          undoes_id: number | null;
+          user_id: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          id?: never;
+          intent: string;
+          payload?: NonNullable<Json>;
+          status: string;
+          text: string;
+          undoes_id?: number | null;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          intent?: string;
+          payload?: NonNullable<Json>;
+          status?: string;
+          text?: string;
+          undoes_id?: number | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'assistant_commands_undoes_id_fkey';
+            columns: ['undoes_id'];
+            isOneToOne: false;
+            referencedRelation: 'assistant_commands';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       assistant_usage: {
         Row: {
           cache_read_tokens: number;

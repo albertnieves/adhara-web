@@ -1,22 +1,24 @@
 import 'server-only';
 import { createJobClient } from '@/lib/supabase/privileged';
 import type { DailyReport } from '../domain/daily-report';
+import { summarizeDailyReport } from '../domain/daily-summary';
 import { collectDailyReport } from './daily-report';
-import { createAnthropic, describeAssistantError } from './claude';
-import { summarizeDailyReport } from './summary';
+
+/** Guardar informes necesita la clave privilegiada del servidor. */
+export function canStoreReports(): boolean {
+  return Boolean(process.env.SUPABASE_SECRET_KEY);
+}
 
 export type GenerateResult =
   | {
       ok: true;
       report: DailyReport;
-      summary: string | null;
-      /** Por qué no hay resumen, si no lo hay. */
-      note: string | null;
+      summary: string;
     }
   | { ok: false; message: string };
 
 /**
- * Genera, resume y guarda el informe de un día. Solo se llama desde la tarea
+ * Genera, resume con plantilla y guarda el informe de un día. Solo se llama desde la tarea
  * programada (tras CRON_SECRET) o desde una acción que ya autorizó agent.use
  * con MFA; los datos se leen y se escriben en el servidor, nunca llegan del
  * navegador.
@@ -42,35 +44,8 @@ export async function generateAndStoreDailyReport({
     return { ok: false, message: 'No hay ninguna ubicación activa.' };
   const { report, locationId } = collected;
 
-  let summary: string | null = null;
-  let model: string | null = null;
-  let note: string | null = null;
-  const claude = createAnthropic();
-  if (!claude) {
-    note =
-      'Sin ANTHROPIC_API_KEY en el servidor: el informe se guarda sin resumen del asistente.';
-  } else {
-    try {
-      const result = await summarizeDailyReport(claude, report);
-      summary = result.text;
-      model = result.model;
-      if (!summary)
-        note = 'El asistente no pudo redactar el resumen de este informe.';
-      const usage = await job.from('assistant_usage').insert({
-        user_id: generatedBy,
-        kind: 'daily_summary',
-        model: result.model,
-        input_tokens: result.usage.inputTokens,
-        output_tokens: result.usage.outputTokens,
-        cache_read_tokens: result.usage.cacheReadTokens,
-        stop_reason: result.usage.stopReason,
-      });
-      if (usage.error) console.error('[asistente] uso', usage.error.message);
-    } catch (error) {
-      console.error('[asistente] resumen diario', error);
-      note = describeAssistantError(error);
-    }
-  }
+  // Resumen con plantilla: sin llamadas de pago (DECISIONS §201).
+  const summary = summarizeDailyReport(report);
 
   const { error } = await job.from('daily_reports').upsert(
     {
@@ -78,13 +53,13 @@ export async function generateAndStoreDailyReport({
       report_date: report.day,
       facts: report,
       summary,
-      summary_model: summary ? model : null,
-      summary_at: summary ? new Date().toISOString() : null,
+      summary_model: 'plantilla',
+      summary_at: new Date().toISOString(),
       generated_at: report.generatedAt,
       generated_by: generatedBy,
     },
     { onConflict: 'location_id,report_date' },
   );
   if (error) throw new Error(error.message);
-  return { ok: true, report, summary, note };
+  return { ok: true, report, summary };
 }

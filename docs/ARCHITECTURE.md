@@ -17,7 +17,7 @@ Monolito Next.js con módulos de dominio (ADR-001), desplegado en Vercel, con Su
 | Supabase       | `@supabase/supabase-js` 2.117.2, `@supabase/ssr` 0.12.7, CLI 2.118.0, Postgres 17 |
 | zod            | 4.6.7                                                                             |
 | 3D y animación | three 0.186.1, @react-three/fiber 9.8.1, @react-three/drei 10.7.9, motion 13.4.4  |
-| Asistente      | `@anthropic-ai/sdk` 0.130.0                                                       |
+| Ayudante       | Reglas y plantillas propias, sin IA de pago (DECISIONS §201)                      |
 | Pruebas        | Vitest 5.0.5, Playwright 1.63.0, pgTAP                                            |
 
 ```mermaid
@@ -30,7 +30,7 @@ flowchart LR
   A -->|funciones admin_*| I[(internal / private)]
   C[Vercel Cron] -->|CRON_SECRET| J[api/cron/*]
   J -->|clave privilegiada| DB
-  A -->|herramientas de solo lectura| L[Claude API]
+  A -->|órdenes confirmadas| L[Funciones admin_* de Supabase]
   S -->|formulario firmado| R[Redsys]
   R -->|notificación firmada| N[api/pagos/redsys]
   N -->|web_order_*| DB

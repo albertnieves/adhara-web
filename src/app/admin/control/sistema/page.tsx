@@ -228,10 +228,6 @@ export default async function SystemPage() {
               ))}
             </tbody>
           </Table>
-          <p className="text-fg-muted mt-2 text-xs">
-            Límite diario del asistente: {env.assistantDailyLimit} consultas por
-            persona (ASSISTANT_DAILY_LIMIT).
-          </p>
         </ConsoleSection>
 
         <ConsoleSection id="migraciones" title="Migraciones" className="">

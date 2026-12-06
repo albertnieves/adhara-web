@@ -1,4 +1,17 @@
-# Estado real — 27/11/2026
+# Estado real — 06/12/2026
+
+## Ayudante del panel sin IA de pago (05–06/12)
+
+Rama `claude/festive-volta-nphbp0`. A petición del usuario: el asistente deja de usar Claude (coste por consulta) y pasa a ser un ayudante con reglas y plantillas que entiende órdenes en español y las ejecuta tras confirmarlas. Decisión §201; diseño y plan en `docs/superpowers/`.
+
+- **Órdenes:** entradas («han entrado 50 de Mandarin Sky»), retiradas con motivo, recuentos, avisos de reposición, rebajas a precio tachado («rebaja un 15 % los de otoño») y quitar la rebaja, deshacer la última acción propia (30 minutos), varias líneas a la vez. Todo con vista previa: no escribe nada hasta «Confirmar», con los permisos de quien escribe; los precios pasan por la revisión de siempre (Ómnibus, coste y cambios grandes).
+- **Consultas:** stock, movimientos, ventas, reposición, informe del día, pedidos y pendientes, pendientes del catálogo y ayuda del panel (busca en la guía).
+- **Interfaz:** caja en `/admin/asistente` y en cualquier pantalla con Ctrl+K (⌘+K), sugerencias al escribir, dictado de Chrome/Edge (avisa de que el audio va a Google), historial «Tus últimas órdenes». La consola (Sistema → Ayudante) cuenta mensajes, acciones, deshechas y frases no entendidas para enseñarle más.
+- **Informe diario:** resumen con plantilla (sin Claude ni límite diario).
+- **Retirado:** `@anthropic-ai/sdk`, el chat con Claude y las variables `ANTHROPIC_API_KEY` y `ASSISTANT_DAILY_LIMIT`.
+- **Migración aplicada en `atelier-dev` (06/12, con permiso del usuario):** `20261205120000_assistant_commands`, en un solo bloque todo o nada como en §141 (se paraba si la última versión no era `20261102180000` o si la tabla ya existía) y registrada con la versión y el texto del archivo (md5 igual). Comprobado después: RLS con sus dos políticas, solo inserción (disparador), sin acceso de `anon` ni `update` de `authenticated`, entra en la copia diaria (65 tablas, la lista previa coincidía con el repositorio) y los avisos de seguridad de Supabase no la mencionan. Pendiente tras integrar: quitar `ANTHROPIC_API_KEY` de Vercel.
+- **Comprobado en local** (Node 22, Supabase local con Docker, con la base y las variables de la CI): `pnpm check` correcto (941 unitarias en 88 archivos y build); `format:check` solo avisa de `.superpowers/` (carpeta ignorada); `scan:secrets` correcto; pgTAP 1196 pruebas en 29 archivos, correcto; `check-db-types` correcto; tienda pública (`test:e2e`) 332 correctas y 68 omitidas; panel con sesión (`test:e2e:local`) 73/73, con las 6 del ayudante. Revisión visual a 1440 px de la página y de Ctrl+K: las respuestas pasan a fichas por fila para caber en el panel. Contra la base remota, `catalog-motion` sigue fallando porque busca el perfume de prueba de la base de la CI (ya conocido).
+- **Siguiente:** PR #71 con la CI en verde y fusionar.
 
 ## Revisión de lo que falta para abrir el lunes 30/11 (27/11)
 
@@ -672,7 +685,7 @@ La revisión visual con perfumes se hizo en local con un Supabase simulado que d
 1. Configurar la verificación en dos pasos del administrador de la tienda (la pide el primer acceso; la del administrador del sistema ya está activa) y proteger `main` en GitHub: PR obligatoria y `CI`, `Database` y `E2E` en verde.
 2. Importar el CSV del catálogo desde Panel → Catálogo → Importar, indicando si los precios del PDF llevan IVA. Los perfumes ya existen y 16 ya tienen su único formato, así que la revisión debe mostrar 0 perfumes nuevos, 408 formatos y 424 costes. Revisar después las marcas «por revisar», los 6 perfumes sin marca y las fotos (Panel → Catálogo, o la vista previa de la tienda).
 3. ~~Abrir la web a Agustín~~: hecho el 10/10, la web es pública (DECISIONS §118). Queda decidir cuándo quitar el `noindex` para que la indexen los buscadores.
-4. Asistente: configurar en Vercel, solo servidor y para Production y Preview, `ANTHROPIC_API_KEY` (de la cuenta de Anthropic del negocio), `CRON_SECRET` (valor aleatorio largo) y `SUPABASE_SECRET_KEY`; opcional `ASSISTANT_DAILY_LIMIT`. No pegar ninguna clave en el chat. La migración ya está aplicada.
+4. Ayudante: configurar en Vercel, solo servidor y para Production y Preview, `CRON_SECRET` (valor aleatorio largo) y `SUPABASE_SECRET_KEY`. Ya no hace falta `ANTHROPIC_API_KEY` (DECISIONS §201): quitarla de Vercel. No pegar ninguna clave en el chat. Falta aplicar la migración `20261205120000_assistant_commands` (historial y deshacer).
 5. Dar de alta los proveedores reales (Compras → Proveedores) para que Reposición proponga cantidades.
 6. **Pago con tarjeta (Visa) en la web.** TPV virtual concedido por el banco el 23/10, con tarjeta y Bizum; datos del entorno de pruebas recibidos el mismo día (§167). Los pasos para probarlo, pedir el pase a producción y abrir están en [PLAN_APERTURA.md](PLAN_APERTURA.md). El datáfono de la tienda no sirve para cobrar online: hace falta un **TPV virtual** de comercio electrónico del banco (en España casi todos usan Redsys). Pedir al banco y guardar, sin pegarlo en el chat:
    - número de comercio (FUC, 9 dígitos) y número de terminal;

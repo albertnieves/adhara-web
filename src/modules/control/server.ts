@@ -15,11 +15,13 @@ export {
 export type { VariantEvent } from './server/metrics';
 export {
   getSystemStatus,
+  listAssistantCommands,
   listAssistantUsage,
   listBackups,
   listDataQuality,
 } from './server/system';
 export type {
+  AssistantCommandRow,
   AssistantUsageRow,
   BackupRecord,
   QualityIssue,

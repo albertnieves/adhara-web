@@ -1,18 +1,15 @@
 import type { Metadata } from 'next';
+import type { CommandKind } from '@/modules/assistant';
 import {
-  MODEL_PRICES,
-  PRICING_SOURCE,
   addDays,
   dayRange,
-  formatMicroUsd,
   integer,
   madridToday,
   shortDayLabel,
-  usageCostMicroUsd,
 } from '@/modules/control';
 import type { AssistantUsageRow } from '@/modules/control/server';
 import {
-  getEnvStatus,
+  listAssistantCommands,
   listAssistantUsage,
   requireControl,
 } from '@/modules/control/server';
@@ -24,61 +21,46 @@ import {
   KeyFigure,
   SeriesBars,
 } from '@/modules/control/ui';
+import { madridMidnight } from '@/modules/inventory';
+import { madridDay } from '@/modules/reports';
 import { Table } from '@/components/ui';
 
-export const metadata: Metadata = { title: 'Asistente' };
+export const metadata: Metadata = { title: 'Ayudante' };
 
 const PERIODS = { '7': 7, '30': 30, '90': 90 } as const;
 type PeriodKey = keyof typeof PERIODS;
 
-const KINDS: Record<string, string> = {
-  chat: 'Consultas del panel',
-  daily_summary: 'Resumen del informe diario',
+const INTENTS: Record<CommandKind, string> = {
+  stock_query: 'Stock',
+  movements_query: 'Movimientos',
+  sales_query: 'Ventas',
+  reorder_query: 'Reposición',
+  daily_report: 'Informe del día',
+  order_query: 'Pedido',
+  orders_pending: 'Pedidos pendientes',
+  catalog_pending: 'Pendientes del catálogo',
+  help: 'Ayuda del panel',
+  receive: 'Entrada',
+  remove: 'Retirada',
+  stocktake: 'Recuento',
+  reorder_point: 'Aviso de reposición',
+  sale: 'Rebaja',
+  end_sale: 'Quitar rebaja',
+  undo: 'Deshacer',
+  invalid: 'Orden incompleta',
+  unknown: 'No entendida',
 };
 
-type Totals = {
-  calls: number;
-  inputTokens: number;
-  outputTokens: number;
-  cacheReadTokens: number;
-  /** Solo de los modelos con precio en la tabla. */
-  costMicroUsd: number;
-};
-
-function emptyTotals(): Totals {
-  return {
-    calls: 0,
-    inputTokens: 0,
-    outputTokens: 0,
-    cacheReadTokens: 0,
-    costMicroUsd: 0,
-  };
+function intentLabel(intent: string): string {
+  if (intent.startsWith('confirm_')) return 'Confirmación';
+  return intent in INTENTS ? INTENTS[intent as CommandKind] : intent;
 }
 
-function add(totals: Totals, row: AssistantUsageRow) {
-  const cost = usageCostMicroUsd(row);
-  totals.calls += row.calls;
-  totals.inputTokens += row.inputTokens;
-  totals.outputTokens += row.outputTokens;
-  totals.cacheReadTokens += row.cacheReadTokens;
-  totals.costMicroUsd += cost ?? 0;
-}
-
-function groupBy(
-  rows: readonly AssistantUsageRow[],
-  key: (r: AssistantUsageRow) => string,
-) {
-  const groups = new Map<string, Totals>();
-  for (const row of rows) {
-    const k = key(row);
-    const totals = groups.get(k) ?? emptyTotals();
-    add(totals, row);
-    groups.set(k, totals);
-  }
-  return [...groups.entries()].sort(
-    (a, b) => b[1].calls - a[1].calls || a[0].localeCompare(b[0], 'es'),
-  );
-}
+const TIME = new Intl.DateTimeFormat('es-ES', {
+  dateStyle: 'short',
+  timeStyle: 'short',
+  timeZone: 'Europe/Madrid',
+});
 
 function tokens(n: number) {
   if (n >= 1_000_000)
@@ -88,56 +70,27 @@ function tokens(n: number) {
   return integer(n);
 }
 
-function UsageTable({
-  caption,
-  label,
-  groups,
-  names = (k: string) => k,
-}: {
-  caption: string;
-  label: string;
-  groups: [string, Totals][];
-  names?: (key: string) => string;
-}) {
-  return (
-    <Table caption={caption} stacked={false} density="compact">
-      <thead>
-        <tr>
-          <th>{label}</th>
-          <th className="text-right">Llamadas</th>
-          <th className="text-right">Entrada</th>
-          <th className="text-right">Salida</th>
-          <th className="text-right">Caché</th>
-          <th className="text-right">Coste</th>
-        </tr>
-      </thead>
-      <tbody>
-        {groups.map(([key, t]) => (
-          <tr key={key}>
-            <td>{names(key)}</td>
-            <td className="text-right font-mono tabular-nums">
-              {integer(t.calls)}
-            </td>
-            <td className="text-right font-mono tabular-nums">
-              {tokens(t.inputTokens)}
-            </td>
-            <td className="text-right font-mono tabular-nums">
-              {tokens(t.outputTokens)}
-            </td>
-            <td className="text-right font-mono tabular-nums">
-              {tokens(t.cacheReadTokens)}
-            </td>
-            <td className="text-right font-mono tabular-nums">
-              {formatMicroUsd(t.costMicroUsd)}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-  );
+function usageTotals(rows: readonly AssistantUsageRow[]) {
+  const byKind = new Map<
+    string,
+    { calls: number; input: number; output: number }
+  >();
+  for (const r of rows) {
+    const t = byKind.get(r.kind) ?? { calls: 0, input: 0, output: 0 };
+    t.calls += r.calls;
+    t.input += r.inputTokens;
+    t.output += r.outputTokens;
+    byKind.set(r.kind, t);
+  }
+  return [...byKind.entries()];
 }
 
-export default async function AssistantPage({
+const USAGE_KINDS: Record<string, string> = {
+  chat: 'Consultas del chat',
+  daily_summary: 'Resumen del informe diario',
+};
+
+export default async function AssistantActivityPage({
   searchParams,
 }: {
   searchParams: Promise<{ periodo?: string }>;
@@ -148,54 +101,51 @@ export default async function AssistantPage({
     periodo && periodo in PERIODS ? (periodo as PeriodKey) : '30';
   const days = PERIODS[period];
   const today = madridToday();
-  const to = addDays(today, 1);
   const from = addDays(today, -(days - 1));
-  const previousFrom = addDays(from, -days);
-  const [rows, previousRows] = await Promise.all([
+  const to = addDays(today, 1);
+  const [commands, usage] = await Promise.all([
+    listAssistantCommands(supabase, madridMidnight(from)),
     listAssistantUsage(supabase, from, to),
-    listAssistantUsage(supabase, previousFrom, from),
   ]);
-  const env = getEnvStatus();
-  const apiKey =
-    env.variables.find((v) => v.name === 'ANTHROPIC_API_KEY')?.configured ??
-    false;
+  const rows = commands ?? [];
 
-  const total = emptyTotals();
-  for (const row of rows) add(total, row);
-  const previous = emptyTotals();
-  for (const row of previousRows) add(previous, row);
-  const unpriced = [
-    ...new Set(rows.map((r) => r.model).filter((m) => !MODEL_PRICES[m])),
-  ];
+  const executed = rows.filter((r) => r.status === 'executed');
+  const undone = executed.filter((r) => r.undoesId !== null).length;
+  const notUnderstood = rows.filter((r) => r.status === 'not_understood');
+  // Los mensajes; las confirmaciones cuentan aparte como acciones.
+  const messages = rows.filter((r) => !r.intent.startsWith('confirm_'));
 
-  const byDay = new Map<string, Totals>();
-  for (const row of rows) {
-    const totals = byDay.get(row.day) ?? emptyTotals();
-    add(totals, row);
-    byDay.set(row.day, totals);
+  const byDay = new Map<string, number>();
+  for (const r of messages) {
+    const day = madridDay(new Date(r.createdAt));
+    byDay.set(day, (byDay.get(day) ?? 0) + 1);
   }
   const series = dayRange(from, to).map((day) => ({
     key: day,
     label: shortDayLabel(day),
     short: days <= 30 ? shortDayLabel(day).split(' ')[0]! : '',
-    calls: byDay.get(day)?.calls ?? 0,
-    cost: byDay.get(day)?.costMicroUsd ?? 0,
+    value: byDay.get(day) ?? 0,
   }));
 
-  const chatToday = rows
-    .filter((r) => r.day === today && r.kind === 'chat')
-    .reduce(
-      (map, r) => map.set(r.person, (map.get(r.person) ?? 0) + r.calls),
-      new Map<string, number>(),
-    );
-  const topToday = Math.max(0, ...chatToday.values());
+  const byIntent = new Map<string, { total: number; executed: number }>();
+  for (const r of rows) {
+    const label = intentLabel(r.intent);
+    const t = byIntent.get(label) ?? { total: 0, executed: 0 };
+    t.total += 1;
+    if (r.status === 'executed') t.executed += 1;
+    byIntent.set(label, t);
+  }
+  const intents = [...byIntent.entries()].sort(
+    (a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0], 'es'),
+  );
+  const claude = usageTotals(usage);
 
   return (
     <main>
       <ConsoleHeader
         section="Sistema"
-        title="Uso y coste del asistente"
-        description="Llamadas a la API de Anthropic del asistente del panel y del resumen del informe diario, con su coste estimado."
+        title="Actividad del ayudante"
+        description="Órdenes al ayudante del panel: qué se pregunta, qué se ejecuta y qué frases no entiende. Funciona con reglas y plantillas, sin llamadas de pago."
       >
         <FilterLinks
           label="Periodo"
@@ -207,101 +157,150 @@ export default async function AssistantPage({
         />
       </ConsoleHeader>
 
-      {!apiKey && (
+      {commands === null && (
         <div className="mb-6">
           <ConsoleNotice
             tone="warning"
-            title="ANTHROPIC_API_KEY no está configurada en este entorno"
+            title="El historial del ayudante no está activado en esta base"
           >
-            <p>El asistente y el resumen del informe diario no funcionan.</p>
+            <p>
+              Falta aplicar la migración 20261205120000 (assistant_commands). El
+              ayudante responde igual, pero sin historial ni deshacer.
+            </p>
           </ConsoleNotice>
         </div>
       )}
 
       <div className="grid grid-cols-4 gap-3">
+        <KeyFigure label="Mensajes" value={integer(messages.length)} />
         <KeyFigure
-          label={`Coste ${days} días`}
-          value={formatMicroUsd(total.costMicroUsd)}
-          note={`Periodo anterior: ${formatMicroUsd(previous.costMicroUsd)}`}
+          label="Acciones ejecutadas"
+          value={integer(executed.length - undone)}
         />
+        <KeyFigure label="Deshechas" value={integer(undone)} />
         <KeyFigure
-          label="Llamadas"
-          value={integer(total.calls)}
-          note={`Periodo anterior: ${integer(previous.calls)}`}
-        />
-        <KeyFigure
-          label="Tokens"
-          value={tokens(total.inputTokens + total.outputTokens)}
-          note={`${tokens(total.inputTokens)} entrada · ${tokens(total.outputTokens)} salida · ${tokens(total.cacheReadTokens)} caché`}
-        />
-        <KeyFigure
-          label="Límite diario"
-          value={`${topToday}/${env.assistantDailyLimit}`}
-          tone={topToday >= env.assistantDailyLimit ? 'alert' : 'default'}
-          note="Consultas de hoy de quien más ha usado, frente al límite por persona"
+          label="No entendidas"
+          value={integer(notUnderstood.length)}
+          tone={notUnderstood.length > 0 ? 'alert' : 'default'}
+          note="Frases que conviene enseñarle"
         />
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-8">
+      <div className="mt-8">
         <SeriesBars
-          title="Llamadas por día"
-          data={series.map((d) => ({
-            key: d.key,
-            label: d.label,
-            short: d.short,
-            value: d.calls,
-          }))}
-          format={(v) => `${integer(v)} llamadas`}
-        />
-        <SeriesBars
-          title="Coste por día"
-          data={series.map((d) => ({
-            key: d.key,
-            label: d.label,
-            short: d.short,
-            value: d.cost,
-          }))}
-          format={formatMicroUsd}
+          title="Mensajes por día"
+          data={series}
+          format={(v) => `${integer(v)} mensajes`}
         />
       </div>
 
       {rows.length === 0 ? (
         <p className="text-fg-muted border-border mt-10 border-y py-8 text-center text-sm">
-          Sin uso del asistente en este periodo.
+          Sin actividad del ayudante en este periodo.
         </p>
       ) : (
         <div className="mt-10 grid grid-cols-2 gap-8">
-          <ConsoleSection id="personas" title="Por persona" className="">
-            <UsageTable
-              caption="Uso del asistente por persona"
-              label="Persona"
-              groups={groupBy(rows, (r) => r.person)}
-            />
+          <ConsoleSection id="tipos" title="Por tipo de orden" className="">
+            <Table caption="Órdenes por tipo" stacked={false} density="compact">
+              <thead>
+                <tr>
+                  <th>Tipo</th>
+                  <th className="text-right">Órdenes</th>
+                  <th className="text-right">Ejecutadas</th>
+                </tr>
+              </thead>
+              <tbody>
+                {intents.map(([label, t]) => (
+                  <tr key={label}>
+                    <td>{label}</td>
+                    <td className="text-right font-mono tabular-nums">
+                      {integer(t.total)}
+                    </td>
+                    <td className="text-right font-mono tabular-nums">
+                      {integer(t.executed)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
           </ConsoleSection>
-          <ConsoleSection id="tipos" title="Por uso y modelo" className="">
-            <UsageTable
-              caption="Uso del asistente por tipo"
-              label="Uso"
-              groups={groupBy(rows, (r) => r.kind)}
-              names={(k) => KINDS[k] ?? k}
-            />
-            <div className="mt-4">
-              <UsageTable
-                caption="Uso del asistente por modelo"
-                label="Modelo"
-                groups={groupBy(rows, (r) => r.model)}
-              />
-            </div>
+          <ConsoleSection
+            id="no-entendidas"
+            title="Frases no entendidas"
+            className=""
+          >
+            {notUnderstood.length === 0 ? (
+              <p className="text-fg-muted text-sm">Ninguna en este periodo.</p>
+            ) : (
+              <Table
+                caption="Las 20 frases no entendidas más recientes"
+                stacked={false}
+                density="compact"
+              >
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Frase</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {notUnderstood.slice(0, 20).map((r) => (
+                    <tr key={r.id}>
+                      <td className="whitespace-nowrap">
+                        {TIME.format(new Date(r.createdAt))}
+                      </td>
+                      <td>{r.text}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            )}
           </ConsoleSection>
         </div>
       )}
 
-      <p className="text-fg-muted mt-8 max-w-3xl text-xs leading-relaxed">
-        {PRICING_SOURCE} Es una estimación: el registro no guarda la escritura
-        de caché, así que el coste real puede ser algo mayor.
-        {unpriced.length > 0 &&
-          ` Sin precio en la tabla (no se suman): ${unpriced.join(', ')}.`}
-      </p>
+      {claude.length > 0 && (
+        <ConsoleSection
+          id="claude"
+          title="Uso de Claude (histórico)"
+          className="mt-10"
+        >
+          <Table
+            caption="Llamadas a Claude del asistente anterior en este periodo"
+            stacked={false}
+            density="compact"
+          >
+            <thead>
+              <tr>
+                <th>Uso</th>
+                <th className="text-right">Llamadas</th>
+                <th className="text-right">Entrada</th>
+                <th className="text-right">Salida</th>
+              </tr>
+            </thead>
+            <tbody>
+              {claude.map(([kind, t]) => (
+                <tr key={kind}>
+                  <td>{USAGE_KINDS[kind] ?? kind}</td>
+                  <td className="text-right font-mono tabular-nums">
+                    {integer(t.calls)}
+                  </td>
+                  <td className="text-right font-mono tabular-nums">
+                    {tokens(t.input)}
+                  </td>
+                  <td className="text-right font-mono tabular-nums">
+                    {tokens(t.output)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+          <p className="text-fg-muted mt-2 text-xs">
+            Registro anterior a la retirada de Claude (DECISIONS §201); ya no se
+            generan llamadas nuevas.
+          </p>
+        </ConsoleSection>
+      )}
     </main>
   );
 }

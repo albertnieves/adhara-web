@@ -253,7 +253,7 @@ export default async function AdminHome() {
             )}
           </div>
           <Link href="/admin/asistente" className={buttonClass('outline')}>
-            Abrir el asistente
+            Abrir el ayudante
           </Link>
         </section>
       )}

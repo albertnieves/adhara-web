@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { PanelNav } from '@/modules/admin/ui/PanelNav';
 import type { NavItem } from '@/modules/admin/ui/PanelNav';
 import { Toaster } from '@/components/ui';
+import { EXAMPLES } from '@/modules/assistant';
+import { AssistantShortcut } from '@/modules/assistant/ui/AssistantShortcut';
 import { ROLE_LABELS, isAllowed } from '@/modules/auth';
 import type { Permission } from '@/modules/auth';
 import { requireStaff, signOut } from '@/modules/auth/server';
@@ -92,7 +94,7 @@ const SECTIONS: (NavItem & { permission?: Permission })[] = [
   },
   {
     href: '/admin/asistente',
-    label: 'Asistente',
+    label: 'Ayudante',
     permission: 'agent.use',
     group: 'Análisis',
   },
@@ -135,6 +137,11 @@ export default async function PanelLayout({
   const canControl =
     isAllowed({ role: staff.role, aal: 'aal2' }, 'business.control') &&
     (await hasControlAccess(staff.supabase));
+  const can = (permission: Permission) =>
+    isAllowed({ role: staff.role, aal: 'aal2' }, permission);
+  const examples = can('agent.use')
+    ? EXAMPLES.filter((e) => can(e.permission)).map((e) => e.text)
+    : null;
   const shortcut =
     'text-fg-muted hover:text-fg inline-flex min-h-11 items-center text-left text-xs tracking-caps uppercase';
   const shortcuts = (
@@ -198,6 +205,7 @@ export default async function PanelLayout({
         </header>
         <div className="px-5 py-8 sm:px-10 sm:py-10 print:p-0">{children}</div>
       </div>
+      {examples && <AssistantShortcut examples={examples} />}
       <Toaster />
     </div>
   );

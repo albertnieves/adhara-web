@@ -18,7 +18,6 @@ export const TRACKED_VARIABLES = [
     use: 'Invitaciones, informe diario y copia diaria',
   },
   { name: 'CRON_SECRET', use: 'Tareas programadas' },
-  { name: 'ANTHROPIC_API_KEY', use: 'Asistente' },
   { name: 'SENDER_API_TOKEN', use: 'Envío de suscriptores a Sender' },
   { name: 'SENDER_GROUP_ID', use: 'Grupo de Sender' },
   {
@@ -32,12 +31,10 @@ export type EnvStatus = {
   environment: 'production' | 'preview' | 'development' | 'local';
   region: string | null;
   commit: string | null;
-  assistantDailyLimit: number;
 };
 
 export function getEnvStatus(): EnvStatus {
   const vercel = process.env.VERCEL_ENV;
-  const limit = Number(process.env.ASSISTANT_DAILY_LIMIT);
   return {
     variables: TRACKED_VARIABLES.map(({ name, use }) => ({
       name,
@@ -52,6 +49,5 @@ export function getEnvStatus(): EnvStatus {
         : 'local',
     region: process.env.VERCEL_REGION ?? null,
     commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
-    assistantDailyLimit: Number.isInteger(limit) && limit > 0 ? limit : 40,
   };
 }

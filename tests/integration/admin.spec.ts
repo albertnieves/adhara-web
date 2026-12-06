@@ -356,7 +356,7 @@ test('inventario: el movimiento se registra en un panel lateral y deja aviso', a
   await expect(page.getByRole('dialog', { name: 'Recuento' })).toBeHidden();
 });
 
-test('asistente: informe del día según el rol y chat desactivado sin clave', async ({
+test('ayudante: informe del día según el rol, sin claves de pago', async ({
   page,
   browser,
 }) => {
@@ -366,8 +366,9 @@ test('asistente: informe del día según el rol y chat desactivado sin clave', a
   await expect(
     page.getByRole('heading', { name: 'Informe del día', exact: true }),
   ).toBeVisible();
+  // El ayudante funciona sin claves: también para quien solo consulta.
   await expect(
-    page.getByText('El asistente aún no está activado.'),
+    page.getByRole('textbox', { name: 'Orden para el ayudante' }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: /^Guardar/ })).toHaveCount(0);
   await expect(page.locator('main a[href^="/admin/catalogo"]')).toHaveCount(0);
@@ -379,14 +380,15 @@ test('asistente: informe del día según el rol y chat desactivado sin clave', a
   await expect(
     shop.getByRole('link', { name: /Perfumes sin PVP completo/ }),
   ).toBeVisible();
-  await shop.getByRole('button', { name: 'Guardar informe' }).click();
-  await expect(
-    shop.getByText('el informe se guarda sin resumen del asistente'),
-  ).toBeVisible();
+  // «Actualizar» si otra prueba ya guardó el de hoy en esta base.
+  await shop
+    .getByRole('button', { name: /^(Guardar|Actualizar) informe$/ })
+    .click();
+  await expect(shop.getByText('Informe guardado.')).toBeVisible();
   await expect(shop.getByText(/^Guardado el/)).toBeVisible();
   await shop.goto('/admin');
   await expect(
-    shop.getByRole('link', { name: 'Abrir el asistente' }),
+    shop.getByRole('link', { name: 'Abrir el ayudante' }),
   ).toBeVisible();
   await context.close();
 });

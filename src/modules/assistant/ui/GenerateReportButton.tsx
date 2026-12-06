@@ -4,7 +4,7 @@ import { SubmitButton } from '@/components/ui';
 import { FormMessage, useAdminAction } from '@/modules/admin';
 import { generateDailyReportNow } from '../server/actions';
 
-/** Guarda el informe del día con el resumen del asistente. */
+/** Guarda el informe del día con su resumen. */
 export function GenerateReportButton({
   day,
   label,
@@ -18,7 +18,7 @@ export function GenerateReportButton({
       <input type="hidden" name="day" value={day} />
       <SubmitButton
         pending={pending}
-        pendingLabel="Preparando el informe…"
+        pendingLabel="Guardando el informe…"
         variant="outline"
       >
         {label}

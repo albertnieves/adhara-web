@@ -13,8 +13,30 @@ export type {
   DailyTaskKey,
   ReportItem,
 } from './domain/daily-report';
+export { summarizeDailyReport } from './domain/daily-summary';
 export {
-  CHAT_SYSTEM,
-  DAILY_SUMMARY_SYSTEM,
-  chatContext,
-} from './domain/prompts';
+  ASSISTANT_MOVEMENTS,
+  COMMAND_KINDS,
+  TEXT_MAX,
+  actionPlanSchema,
+  confirmInput,
+  messageInput,
+} from './domain/commands';
+export type {
+  ActionPlan,
+  AssistantMovement,
+  AssistantReply,
+  CommandKind,
+  DayRange,
+  GroupSelector,
+  Hints,
+  ParsedCommand,
+  PriceRow,
+  ProductRef,
+  RemovalReason,
+  ReplyBlock,
+  StockLine,
+  StockLineRef,
+} from './domain/commands';
+export { interpret } from './domain/interpret';
+export { EXAMPLES, suggest } from './domain/phrases';

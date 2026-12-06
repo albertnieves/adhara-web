@@ -29,8 +29,7 @@ export async function GET(request: Request) {
     return Response.json({
       ok: true,
       day,
-      summary: result.summary !== null,
-      note: result.note,
+      summary: true,
     });
   } catch (error) {
     console.error('[asistente] informe programado', error);
