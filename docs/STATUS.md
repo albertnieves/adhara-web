@@ -9,9 +9,9 @@ Rama `claude/festive-volta-nphbp0`. A petición del usuario: el asistente deja d
 - **Interfaz:** caja en `/admin/asistente` y en cualquier pantalla con Ctrl+K (⌘+K), sugerencias al escribir, dictado de Chrome/Edge (avisa de que el audio va a Google), historial «Tus últimas órdenes». La consola (Sistema → Ayudante) cuenta mensajes, acciones, deshechas y frases no entendidas para enseñarle más.
 - **Informe diario:** resumen con plantilla (sin Claude ni límite diario).
 - **Retirado:** `@anthropic-ai/sdk`, el chat con Claude y las variables `ANTHROPIC_API_KEY` y `ASSISTANT_DAILY_LIMIT`.
-- **Pendiente (con permiso del usuario):** aplicar `20261205120000_assistant_commands` en `atelier-dev`. Sin ella el ayudante responde y ejecuta, pero sin historial ni deshacer (la consola lo avisa). Tras integrar, quitar `ANTHROPIC_API_KEY` de Vercel.
+- **Migración aplicada en `atelier-dev` (06/12, con permiso del usuario):** `20261205120000_assistant_commands`, en un solo bloque todo o nada como en §141 (se paraba si la última versión no era `20261102180000` o si la tabla ya existía) y registrada con la versión y el texto del archivo (md5 igual). Comprobado después: RLS con sus dos políticas, solo inserción (disparador), sin acceso de `anon` ni `update` de `authenticated`, entra en la copia diaria (65 tablas, la lista previa coincidía con el repositorio) y los avisos de seguridad de Supabase no la mencionan. Pendiente tras integrar: quitar `ANTHROPIC_API_KEY` de Vercel.
 - **Comprobado en local** (Node 22, Supabase local con Docker, con la base y las variables de la CI): `pnpm check` correcto (941 unitarias en 88 archivos y build); `format:check` solo avisa de `.superpowers/` (carpeta ignorada); `scan:secrets` correcto; pgTAP 1196 pruebas en 29 archivos, correcto; `check-db-types` correcto; tienda pública (`test:e2e`) 332 correctas y 68 omitidas; panel con sesión (`test:e2e:local`) 73/73, con las 6 del ayudante. Revisión visual a 1440 px de la página y de Ctrl+K: las respuestas pasan a fichas por fila para caber en el panel. Contra la base remota, `catalog-motion` sigue fallando porque busca el perfume de prueba de la base de la CI (ya conocido).
-- **Siguiente:** permiso para la migración en `atelier-dev`, PR y CI en verde.
+- **Siguiente:** PR #71 con la CI en verde y fusionar.
 
 ## Revisión de lo que falta para abrir el lunes 30/11 (27/11)
 
