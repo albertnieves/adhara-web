@@ -18,3 +18,27 @@ export {
   DAILY_SUMMARY_SYSTEM,
   chatContext,
 } from './domain/prompts';
+export {
+  ASSISTANT_MOVEMENTS,
+  COMMAND_KINDS,
+  TEXT_MAX,
+  actionPlanSchema,
+  confirmInput,
+  messageInput,
+} from './domain/commands';
+export type {
+  ActionPlan,
+  AssistantMovement,
+  AssistantReply,
+  CommandKind,
+  DayRange,
+  GroupSelector,
+  Hints,
+  ParsedCommand,
+  PriceRow,
+  ProductRef,
+  RemovalReason,
+  ReplyBlock,
+  StockLine,
+  StockLineRef,
+} from './domain/commands';
