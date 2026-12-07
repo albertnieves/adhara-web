@@ -8,3 +8,5 @@ export { PriceLabelCard } from './PriceLabelCard';
 export { CatalogImport } from './CatalogImport';
 export { BulkPricing } from './BulkPricing';
 export { ScentProfileEditor } from './ScentProfileEditor';
+export { CosmeticDetailsEditor } from './CosmeticDetailsEditor';
+export { CosmeticTextsEditor } from './CosmeticTextsEditor';

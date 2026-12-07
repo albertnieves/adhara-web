@@ -15,10 +15,7 @@ import {
   isConcentration,
   isProductKind,
 } from '../domain/product';
-import type {
-  CosmeticTexts,
-  StorefrontCosmetic,
-} from '../domain/cosmetic';
+import type { CosmeticTexts, StorefrontCosmetic } from '../domain/cosmetic';
 import {
   isCosmeticCategory,
   isOriginCountry,
@@ -256,7 +253,10 @@ function cosmeticTexts(
   };
 }
 
-function toCosmetic(row: CosmeticRow, locale: string): StorefrontCosmetic | null {
+function toCosmetic(
+  row: CosmeticRow,
+  locale: string,
+): StorefrontCosmetic | null {
   const details = row.cosmetic;
   if (
     !details ||

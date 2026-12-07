@@ -11,6 +11,8 @@ import {
   listBrands,
 } from '@/modules/catalog/server/admin';
 import {
+  CosmeticDetailsEditor,
+  CosmeticTextsEditor,
   DeleteProductButton,
   MediaManager,
   ProductForm,
@@ -28,7 +30,45 @@ import {
 import { ProductStock } from '@/modules/inventory/ui';
 import { enterStorefrontPreview } from '@/modules/storefront/server/preview';
 
-export const metadata: Metadata = { title: 'Editar perfume' };
+export const metadata: Metadata = { title: 'Editar producto' };
+
+/**
+ * Lo que pide la base para publicar un cosmético (§202,
+ * publish_requires_cosmetic_details), para verlo antes de pulsar «Publicar».
+ */
+function cosmeticChecklist(product: {
+  variants: { active: boolean; retail_price_cents: number | null }[];
+  sourceRef: string | null;
+  cosmetic: { inci: string | null; responsible_person: string | null } | null;
+  cosmeticTexts: {
+    locale: string;
+    purpose: string | null;
+    usage: string | null;
+    warnings: string | null;
+  }[];
+}) {
+  const filled = (text: string | null | undefined) => Boolean(text?.trim());
+  const es = product.cosmeticTexts.find((t) => t.locale === 'es');
+  return [
+    {
+      label: 'Un formato activo con PVP',
+      done: product.variants.some(
+        (v) => v.active && v.retail_price_cents !== null,
+      ),
+    },
+    { label: 'Categoría y origen', done: product.cosmetic !== null },
+    { label: 'Ingredientes (INCI)', done: filled(product.cosmetic?.inci) },
+    {
+      label: 'Persona responsable en la UE',
+      done: filled(product.cosmetic?.responsible_person),
+    },
+    { label: 'Procedencia de los datos', done: filled(product.sourceRef) },
+    {
+      label: 'En español: para qué sirve, cómo se usa y advertencias',
+      done: filled(es?.purpose) && filled(es?.usage) && filled(es?.warnings),
+    },
+  ];
+}
 
 function Section({
   id,
@@ -84,6 +124,9 @@ export default async function EditProduct({
       .maybeSingle(),
   ]);
   if (!product) notFound();
+  const isCosmetic = product.kind === 'cosmetic';
+  const storePath = `/es/${isCosmetic ? 'cosmetica' : 'perfume'}/${product.slug}`;
+  const checklist = isCosmetic ? cosmeticChecklist(product) : [];
   const can = (p: Parameters<typeof isAllowed>[1]) =>
     isAllowed({ role: staff.role, aal: 'aal2' }, p);
   // Los costes solo se piden (y viajan al navegador) con pricing.view_cost.
@@ -143,28 +186,47 @@ export default async function EditProduct({
           Etiquetas de precio
         </Link>
         {product.status === 'published' && (
-          <Link
-            href={`/es/perfume/${product.slug}`}
-            target="_blank"
-            className="link-underline"
-          >
+          <Link href={storePath} target="_blank" className="link-underline">
             Ver en la tienda ↗
           </Link>
         )}
         {product.status !== 'archived' && (
           <form action={enterStorefrontPreview}>
-            <input
-              type="hidden"
-              name="path"
-              value={`/es/perfume/${product.slug}`}
-            />
+            <input type="hidden" name="path" value={storePath} />
             <button type="submit" className="link-underline">
               Ver en la tienda con borradores
             </button>
           </form>
         )}
-        <span className="text-fg-muted">/{product.slug}</span>
+        <span className="text-fg-muted">
+          {isCosmetic ? 'Cosmético' : 'Perfume'} · /{product.slug}
+        </span>
       </div>
+      {isCosmetic &&
+        product.status === 'draft' &&
+        checklist.some((item) => !item.done) && (
+          <section
+            aria-labelledby="para-publicar"
+            className="border-border bg-surface-raised mb-6 border p-5"
+          >
+            <h2
+              id="para-publicar"
+              className="tracking-caps text-xs font-semibold uppercase"
+            >
+              Para publicar falta
+            </h2>
+            <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
+              {checklist.map((item) => (
+                <li
+                  key={item.label}
+                  className={item.done ? 'text-fg-muted' : 'text-danger'}
+                >
+                  {item.done ? '✓' : '✗'} {item.label}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       {error === 'borrar' && (
         <p role="alert" className="text-danger mb-4 text-sm">
           No se pudo eliminar: tiene movimientos de stock u otros datos
@@ -180,9 +242,12 @@ export default async function EditProduct({
           ['formatos', 'Formatos y PVP'],
           ...(location ? [['stock', 'Stock']] : []),
           ['datos', 'Datos'],
+          ...(isCosmetic ? [['cosmetica', 'Datos de cosmética']] : []),
           ['imagenes', 'Imágenes'],
           ['textos', 'Textos'],
-          ['perfil-olfativo', 'Perfil olfativo'],
+          ...(isCosmetic
+            ? [['textos-cosmetica', 'Textos de cosmética']]
+            : [['perfil-olfativo', 'Perfil olfativo']]),
         ].map(([anchor, label]) => (
           <a
             key={anchor}
@@ -231,7 +296,11 @@ export default async function EditProduct({
       <Section
         id="datos"
         title="Datos"
-        description="Nombre, marca y clasificación."
+        description={
+          isCosmetic
+            ? 'Nombre, marca y procedencia. El tipo (cosmético) no se cambia.'
+            : 'Nombre, marca y clasificación.'
+        }
       >
         <ProductForm
           action={updateProduct}
@@ -239,6 +308,7 @@ export default async function EditProduct({
           submitLabel="Guardar cambios"
           values={{
             id: product.id,
+            kind: product.kind,
             name: product.name,
             brandId: product.brand.id,
             concentration: product.concentration,
@@ -251,6 +321,19 @@ export default async function EditProduct({
           }}
         />
       </Section>
+
+      {isCosmetic && (
+        <Section
+          id="cosmetica"
+          title="Datos de cosmética"
+          description="Del envase o de la ficha del distribuidor; nunca inventados. Para publicar hacen falta el INCI, la persona responsable y la procedencia."
+        >
+          <CosmeticDetailsEditor
+            productId={product.id}
+            value={product.cosmetic}
+          />
+        </Section>
+      )}
 
       <Section
         id="imagenes"
@@ -275,13 +358,26 @@ export default async function EditProduct({
         />
       </Section>
 
-      <Section
-        id="perfil-olfativo"
-        title="Perfil olfativo"
-        description="Notas, familias, estaciones y momento del catálogo olfativo de la tienda. Solo con una fuente oficial: sin fuente, el perfume se muestra sin perfil."
-      >
-        <ScentProfileEditor productId={product.id} value={scent.data} />
-      </Section>
+      {isCosmetic ? (
+        <Section
+          id="textos-cosmetica"
+          title="Textos de cosmética"
+          description="Textura, para qué sirve, cómo se usa y advertencias en cada idioma. Para publicar hacen falta los tres últimos en español; en catalán e inglés, lo que falte se muestra en español."
+        >
+          <CosmeticTextsEditor
+            productId={product.id}
+            texts={product.cosmeticTexts}
+          />
+        </Section>
+      ) : (
+        <Section
+          id="perfil-olfativo"
+          title="Perfil olfativo"
+          description="Notas, familias, estaciones y momento del catálogo olfativo de la tienda. Solo con una fuente oficial: sin fuente, el perfume se muestra sin perfil."
+        >
+          <ScentProfileEditor productId={product.id} value={scent.data} />
+        </Section>
+      )}
 
       {product.status === 'draft' && (
         <Section id="eliminar" title="Eliminar">

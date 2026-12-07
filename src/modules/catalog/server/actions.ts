@@ -22,9 +22,11 @@ import {
   AUDIENCES,
   CONCENTRATIONS,
   MEDIA_ORIGINS,
+  PRODUCT_KINDS,
   PRODUCT_STATUSES,
   slugify,
 } from '../domain/product';
+import { parseCosmeticDetails } from '../domain/cosmetic';
 import {
   SCENT_FAMILIES,
   SEASONS,
@@ -60,6 +62,7 @@ const optionalEnum = <T extends readonly [string, ...string[]]>(values: T) =>
     .pipe(z.enum(values).nullable());
 
 const productFields = z.object({
+  kind: z.enum(PRODUCT_KINDS),
   name: z.string().trim().min(1, 'El nombre es obligatorio.').max(120),
   brandId: z.string().trim(),
   newBrand: z.string().trim().max(80),
@@ -73,6 +76,8 @@ const productFields = z.object({
 
 function readProduct(formData: FormData) {
   return productFields.safeParse({
+    // El tipo solo cuenta al crear: después no cambia (kind_is_immutable).
+    kind: formData.get('kind') || 'perfume',
     name: formData.get('name') ?? '',
     brandId: formData.get('brandId') ?? '',
     newBrand: formData.get('newBrand') ?? '',
@@ -155,6 +160,7 @@ export async function createProduct(
     return fail(parsed.error.issues[0]?.message ?? 'Revisa los datos.');
   }
   const input = parsed.data;
+  const cosmetic = input.kind === 'cosmetic';
   const brand = await resolveBrand(supabase, input.brandId, input.newBrand);
   if ('error' in brand) return fail(brand.error);
 
@@ -172,12 +178,14 @@ export async function createProduct(
   const { data, error } = await supabase
     .from('products')
     .insert({
+      kind: input.kind,
       brand_id: brand.id,
       slug,
       name: input.name,
-      concentration: input.concentration,
-      audience: input.audience,
-      unboxing_scene: input.unboxingScene,
+      // Concentración, público y escena 3D son solo de perfumería (§202).
+      concentration: cosmetic ? null : input.concentration,
+      audience: cosmetic ? null : input.audience,
+      unboxing_scene: cosmetic ? null : input.unboxingScene,
       featured: input.featured,
       position: input.position,
     })
@@ -190,7 +198,7 @@ export async function createProduct(
     action: 'catalog.product_created',
     entity: 'product',
     entity_id: data.id,
-    after: { slug, name: input.name },
+    after: { slug, name: input.name, kind: input.kind },
   });
   refreshStorefront();
   redirect(`/admin/catalogo/${data.id}`);
@@ -569,6 +577,76 @@ export async function saveTranslation(
     tagline: t.tagline,
     description: t.description,
   });
+  if (error) return fail(describeDbError(error));
+  refreshStorefront(t.productId);
+  return ok('Texto guardado.');
+}
+
+/**
+ * Datos de cosmética (§202): categoría, paso, origen, tipos de piel, meses
+ * tras abrir, INCI y persona responsable. Solo en productos de tipo
+ * cosmético (lo comprueba la base); nada se rellena por defecto.
+ */
+export async function saveCosmeticDetails(
+  _: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requirePermission('catalog.edit');
+  const productId = z.uuid().safeParse(formData.get('productId'));
+  if (!productId.success) return fail('Producto no válido.');
+  const parsed = parseCosmeticDetails({
+    category: formData.get('category') ?? '',
+    routineStep: formData.get('routineStep') ?? '',
+    originCountry: formData.get('originCountry') ?? '',
+    skinTypes: formData.getAll('skinTypes'),
+    paoMonths: formData.get('paoMonths') ?? '',
+    inci: formData.get('inci') ?? '',
+    responsiblePerson: formData.get('responsiblePerson') ?? '',
+  });
+  if (!parsed.ok) return fail(parsed.error);
+  const { error } = await supabase
+    .from('product_cosmetic_details')
+    .upsert({ product_id: productId.data, ...parsed.data });
+  if (error) return fail(describeDbError(error));
+  refreshStorefront(productId.data);
+  return ok('Datos de cosmética guardados.');
+}
+
+const cosmeticTextInput = z.object({
+  productId: z.uuid(),
+  locale: z.enum(LOCALES),
+  texture: optionalText(200),
+  purpose: optionalText(4000),
+  usage: optionalText(4000),
+  warnings: optionalText(4000),
+});
+
+/** Textos de la ficha de un cosmético en un idioma (§202). */
+export async function saveCosmeticTranslation(
+  _: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requirePermission('catalog.edit');
+  const parsed = cosmeticTextInput.safeParse({
+    productId: formData.get('productId'),
+    locale: formData.get('locale'),
+    texture: formData.get('texture') ?? '',
+    purpose: formData.get('purpose') ?? '',
+    usage: formData.get('usage') ?? '',
+    warnings: formData.get('warnings') ?? '',
+  });
+  if (!parsed.success) return fail('Texto no válido.');
+  const t = parsed.data;
+  const { error } = await supabase
+    .from('product_cosmetic_translations')
+    .upsert({
+      product_id: t.productId,
+      locale: t.locale,
+      texture: t.texture,
+      purpose: t.purpose,
+      usage: t.usage,
+      warnings: t.warnings,
+    });
   if (error) return fail(describeDbError(error));
   refreshStorefront(t.productId);
   return ok('Texto guardado.');

@@ -1,6 +1,8 @@
 import 'server-only';
 import { chunk, fetchAll } from '@/lib/supabase/paginate';
 import type { StaffContext } from '@/modules/auth/server';
+import type { ProductKind } from '../domain/product';
+import { isProductKind } from '../domain/product';
 
 /*
  * Lecturas del panel con la sesión del personal: RLS deja ver todos los
@@ -11,6 +13,7 @@ type Supabase = StaffContext['supabase'];
 
 export type AdminProductRow = {
   id: string;
+  kind: ProductKind;
   slug: string;
   name: string;
   status: string;
@@ -43,7 +46,7 @@ export async function listAdminProducts(
     supabase
       .from('products')
       .select(
-        'id, slug, name, status, featured, concentration, position, updated_at, brand:brands!inner(name), variants:product_variants(id, label, size_ml, retail_price_cents, active, position), media:product_media(url, role, position), translations:product_translations(locale, description)',
+        'id, kind, slug, name, status, featured, concentration, position, updated_at, brand:brands!inner(name), variants:product_variants(id, label, size_ml, retail_price_cents, active, position), media:product_media(url, role, position), translations:product_translations(locale, description)',
       )
       .order('position')
       .order('name')
@@ -75,6 +78,7 @@ export async function listAdminProducts(
     const variants = [...row.variants].sort((a, b) => a.position - b.position);
     return {
       id: row.id,
+      kind: isProductKind(row.kind) ? row.kind : 'perfume',
       slug: row.slug,
       name: row.name,
       status: row.status,
@@ -117,7 +121,7 @@ export async function getAdminProduct(supabase: Supabase, id: string) {
   const { data, error } = await supabase
     .from('products')
     .select(
-      '*, brand:brands!inner(id, name, slug), variants:product_variants(*), media:product_media(*), translations:product_translations(*), source:product_sources(source_ref)',
+      '*, brand:brands!inner(id, name, slug), variants:product_variants(*), media:product_media(*), translations:product_translations(*), source:product_sources(source_ref), cosmetic:product_cosmetic_details(*), cosmeticTexts:product_cosmetic_translations(*)',
     )
     .eq('id', id)
     .maybeSingle();
@@ -126,6 +130,7 @@ export async function getAdminProduct(supabase: Supabase, id: string) {
   const { source, ...product } = data;
   return {
     ...product,
+    kind: isProductKind(product.kind) ? product.kind : 'perfume',
     // Procedencia: tabla aparte que solo lee el personal (DECISIONS §158).
     sourceRef: source?.source_ref ?? null,
     variants: [...data.variants].sort((a, b) => a.position - b.position),

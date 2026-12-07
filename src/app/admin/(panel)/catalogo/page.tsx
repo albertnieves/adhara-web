@@ -22,6 +22,13 @@ const FILTERS = [
   { value: 'archived', label: 'Archivados' },
 ];
 
+/** Tipo de producto (§202): perfumería, cosmética o los dos. */
+const KIND_FILTERS = [
+  { value: '', label: 'Todos los tipos' },
+  { value: 'perfumes', label: 'Perfumes', kind: 'perfume' },
+  { value: 'cosmetica', label: 'Cosmética', kind: 'cosmetic' },
+] as const;
+
 function normalize(text: string) {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
@@ -29,10 +36,17 @@ function normalize(text: string) {
 export default async function CatalogAdmin({
   searchParams,
 }: {
-  searchParams: Promise<{ estado?: string; q?: string; pendiente?: string }>;
+  searchParams: Promise<{
+    estado?: string;
+    q?: string;
+    pendiente?: string;
+    tipo?: string;
+  }>;
 }) {
   const staff = await requirePermission('catalog.edit');
-  const { estado = '', q = '', pendiente = '' } = await searchParams;
+  const { estado = '', q = '', pendiente = '', tipo = '' } = await searchParams;
+  const kindFilter = KIND_FILTERS.find((filter) => filter.value === tipo);
+  const kind = kindFilter && 'kind' in kindFilter ? kindFilter.kind : null;
   const canStock = isAllowed(
     { role: staff.role, aal: 'aal2' },
     'inventory.view',
@@ -52,6 +66,7 @@ export default async function CatalogAdmin({
       : null;
   const needle = normalize(q.trim());
   const products = all
+    .filter((p) => !kind || p.kind === kind)
     .filter((p) => !estado || p.status === estado)
     .filter(
       (p) =>
@@ -75,7 +90,7 @@ export default async function CatalogAdmin({
 
   return (
     <main>
-      <PageHeader eyebrow="Catálogo" title="Perfumes">
+      <PageHeader eyebrow="Catálogo" title="Productos">
         <form action={enterStorefrontPreview}>
           <button type="submit" className={buttonClass('outline')}>
             Ver tienda con borradores
@@ -102,7 +117,7 @@ export default async function CatalogAdmin({
           Etiquetas
         </Link>
         <Link href="/admin/catalogo/nuevo" className={buttonClass('primary')}>
-          Nuevo perfume
+          Nuevo producto
         </Link>
       </PageHeader>
 
@@ -126,6 +141,7 @@ export default async function CatalogAdmin({
             const active = estado === filter.value;
             const params = new URLSearchParams();
             if (filter.value) params.set('estado', filter.value);
+            if (tipo) params.set('tipo', tipo);
             if (q) params.set('q', q);
             if (pendiente) params.set('pendiente', pendiente);
             return (
@@ -144,10 +160,31 @@ export default async function CatalogAdmin({
             );
           })}
         </nav>
+        <nav aria-label="Tipo" className="flex flex-wrap gap-2">
+          {KIND_FILTERS.map((filter) => {
+            const active = tipo === filter.value;
+            const params = new URLSearchParams();
+            if (estado) params.set('estado', estado);
+            if (filter.value) params.set('tipo', filter.value);
+            if (q) params.set('q', q);
+            if (pendiente) params.set('pendiente', pendiente);
+            return (
+              <Link
+                key={filter.value}
+                href={`/admin/catalogo${params.size ? `?${params}` : ''}`}
+                aria-current={active ? 'page' : undefined}
+                className={buttonClass(active ? 'primary' : 'outline', 'md')}
+              >
+                {filter.label}
+              </Link>
+            );
+          })}
+        </nav>
         {estado && <input type="hidden" name="estado" value={estado} />}
+        {tipo && <input type="hidden" name="tipo" value={tipo} />}
         <SearchField
           defaultValue={q}
-          placeholder="Buscar perfume o marca"
+          placeholder="Buscar producto o marca"
           label="Buscar en el catálogo"
           className="w-full sm:max-w-xs"
         />
@@ -156,16 +193,16 @@ export default async function CatalogAdmin({
       {products.length === 0 ? (
         <p className="text-fg-muted py-16 text-center">
           {all.length === 0
-            ? 'Aún no hay perfumes. Crea el primero o importa el catálogo.'
-            : 'Ningún perfume coincide con el filtro.'}
+            ? 'Aún no hay productos. Crea el primero o importa el catálogo.'
+            : 'Ningún producto coincide con el filtro.'}
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <Table caption="Perfumes del catálogo" className="md:min-w-[44rem]">
+          <Table caption="Productos del catálogo" className="md:min-w-[44rem]">
             <thead>
               <tr>
                 <th className="w-16" />
-                <th>Perfume</th>
+                <th>Producto</th>
                 <th>Estado</th>
                 <th>Formatos y PVP</th>
                 {canStock && <th className="text-right">Stock</th>}
@@ -195,6 +232,9 @@ export default async function CatalogAdmin({
                       {p.name}
                     </Link>
                     <p className="text-fg-muted text-xs">
+                      {p.kind === 'cosmetic' && (
+                        <span className="text-accent-fg">Cosmética · </span>
+                      )}
                       {p.brandName}
                       {p.featured && (
                         <span className="text-accent-fg"> · destacado</span>

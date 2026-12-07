@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { ActionState } from '@/modules/admin';
 import { FormMessage, useAdminAction } from '@/modules/admin';
 import { UNBOXING_SCENES } from '@/modules/unboxing';
+import type { ProductKind } from '../domain/product';
 import {
   AUDIENCES,
   CONCENTRATIONS,
@@ -27,6 +28,8 @@ const AUDIENCE_LABELS: Record<string, string> = {
 export type ProductFormValues = {
   id?: string;
   updatedAt?: string;
+  /** Se elige al crear y no cambia (§202). */
+  kind: ProductKind;
   name: string;
   brandId: string;
   concentration: string | null;
@@ -54,6 +57,7 @@ export function ProductForm({
     <form onSubmit={onSubmit} className="grid gap-6 md:grid-cols-2">
       <input type="hidden" name="expected" value={values.updatedAt ?? ''} />
       {values.id && <input type="hidden" name="id" value={values.id} />}
+      <input type="hidden" name="kind" value={values.kind} />
       <Field label="Nombre" className="md:col-span-2">
         <Input
           name="name"
@@ -93,42 +97,56 @@ export function ProductForm({
           </button>
         )}
       </div>
-      <Field label="Concentración">
-        <Select name="concentration" defaultValue={values.concentration ?? ''}>
-          <option value="">Sin indicar</option>
-          {CONCENTRATIONS.map((c) => (
-            <option key={c} value={c}>
-              {CONCENTRATION_NAMES[c]}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field label="Para">
-        <Select name="audience" defaultValue={values.audience ?? ''}>
-          <option value="">Sin indicar</option>
-          {AUDIENCES.map((a) => (
-            <option key={a} value={a}>
-              {AUDIENCE_LABELS[a]}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field
-        label="Escena 3D de unboxing"
-        hint="Solo los perfumes del piloto tienen escena por ahora."
-      >
-        <Select name="unboxingScene" defaultValue={values.unboxingScene ?? ''}>
-          <option value="">Sin escena (imagen)</option>
-          {UNBOXING_SCENES.map((scene) => (
-            <option key={scene} value={scene}>
-              {scene}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      {values.kind === 'perfume' && (
+        <>
+          <Field label="Concentración">
+            <Select
+              name="concentration"
+              defaultValue={values.concentration ?? ''}
+            >
+              <option value="">Sin indicar</option>
+              {CONCENTRATIONS.map((c) => (
+                <option key={c} value={c}>
+                  {CONCENTRATION_NAMES[c]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Para">
+            <Select name="audience" defaultValue={values.audience ?? ''}>
+              <option value="">Sin indicar</option>
+              {AUDIENCES.map((a) => (
+                <option key={a} value={a}>
+                  {AUDIENCE_LABELS[a]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field
+            label="Escena 3D de unboxing"
+            hint="Solo los perfumes del piloto tienen escena por ahora."
+          >
+            <Select
+              name="unboxingScene"
+              defaultValue={values.unboxingScene ?? ''}
+            >
+              <option value="">Sin escena (imagen)</option>
+              {UNBOXING_SCENES.map((scene) => (
+                <option key={scene} value={scene}>
+                  {scene}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </>
+      )}
       <Field
         label="Procedencia de los datos"
-        hint="Por ejemplo: «CATALOGO global 2026, p. 12». No se muestra en la tienda."
+        hint={
+          values.kind === 'cosmetic'
+            ? 'Por ejemplo: «Ficha del distribuidor, pedido 2026-12». Obligatoria para publicar un cosmético. No se muestra en la tienda.'
+            : 'Por ejemplo: «CATALOGO global 2026, p. 12». No se muestra en la tienda.'
+        }
         className="md:col-span-2"
       >
         <Textarea

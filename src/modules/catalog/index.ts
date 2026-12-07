@@ -98,11 +98,13 @@ export {
   isOriginCountry,
   isRoutineStep,
   isSkinType,
+  parseCosmeticDetails,
   routineCompanions,
 } from './domain/cosmetic';
 export type {
   CosmeticCategory,
   CosmeticDetails,
+  CosmeticDetailsRow,
   CosmeticFilters,
   CosmeticTexts,
   OriginCountry,

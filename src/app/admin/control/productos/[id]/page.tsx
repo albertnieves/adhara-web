@@ -100,7 +100,7 @@ export default async function ProductPage({
     await Promise.all([
       supabase
         .from('products')
-        .select('id, slug, name, status, brand:brands!inner(name)')
+        .select('id, kind, slug, name, status, brand:brands!inner(name)')
         .eq('id', id)
         .maybeSingle(),
       listAllVariants(supabase),
@@ -212,7 +212,7 @@ export default async function ProductPage({
         </Link>
         {product.status === 'published' && (
           <Link
-            href={`/es/perfume/${product.slug}`}
+            href={`/es/${product.kind === 'cosmetic' ? 'cosmetica' : 'perfume'}/${product.slug}`}
             target="_blank"
             className={buttonClass('outline', 'md')}
           >

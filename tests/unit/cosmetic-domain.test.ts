@@ -6,6 +6,7 @@ import {
   SKIN_TYPES,
   filterCosmetics,
   isProductKind,
+  parseCosmeticDetails,
   productHref,
   routineCompanions,
 } from '@/modules/catalog';
@@ -172,5 +173,73 @@ describe('routineCompanions', () => {
       'limpiar',
       'agotado',
     ]);
+  });
+});
+
+describe('parseCosmeticDetails (panel)', () => {
+  const base = {
+    category: 'cream',
+    routineStep: '4',
+    originCountry: 'JP',
+    skinTypes: ['dry', 'sensitive'],
+    paoMonths: '12',
+    inci: '  Aqua, Glycerin  ',
+    responsiblePerson: 'Distribuidora, S. L.',
+  };
+
+  it('normaliza un formulario completo', () => {
+    expect(parseCosmeticDetails(base)).toEqual({
+      ok: true,
+      data: {
+        category: 'cream',
+        routine_step: 4,
+        origin_country: 'JP',
+        skin_types: ['dry', 'sensitive'],
+        pao_months: 12,
+        inci: 'Aqua, Glycerin',
+        responsible_person: 'Distribuidora, S. L.',
+      },
+    });
+  });
+
+  it('en un borrador, paso, meses, INCI y responsable pueden quedar vacíos', () => {
+    const result = parseCosmeticDetails({
+      ...base,
+      routineStep: '',
+      paoMonths: '',
+      inci: ' ',
+      responsiblePerson: '',
+      skinTypes: [],
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      data: {
+        routine_step: null,
+        pao_months: null,
+        inci: null,
+        responsible_person: null,
+        skin_types: [],
+      },
+    });
+  });
+
+  it('categoría y origen son obligatorios y del vocabulario', () => {
+    expect(parseCosmeticDetails({ ...base, category: '' })).toEqual({
+      ok: false,
+      error: 'Elige la categoría.',
+    });
+    expect(parseCosmeticDetails({ ...base, originCountry: 'CN' })).toEqual({
+      ok: false,
+      error: 'Elige el origen: Corea o Japón.',
+    });
+  });
+
+  it('rechaza paso, meses y tipos de piel fuera de rango', () => {
+    expect(parseCosmeticDetails({ ...base, routineStep: '6' }).ok).toBe(false);
+    expect(parseCosmeticDetails({ ...base, paoMonths: '0' }).ok).toBe(false);
+    expect(parseCosmeticDetails({ ...base, paoMonths: '61' }).ok).toBe(false);
+    expect(
+      parseCosmeticDetails({ ...base, skinTypes: ['grasa'] }).ok,
+    ).toBe(false);
   });
 });

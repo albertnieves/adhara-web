@@ -34,7 +34,10 @@ export function isProductKind(value: unknown): value is ProductKind {
 }
 
 /** Ficha de un producto en la tienda: perfume o cosmético. */
-export function productHref(product: { kind: ProductKind; slug: string }):
+export function productHref(product: {
+  kind: ProductKind;
+  slug: string;
+}):
   | { pathname: '/perfume/[slug]'; params: { slug: string } }
   | { pathname: '/cosmetica/[slug]'; params: { slug: string } } {
   const params = { slug: product.slug };

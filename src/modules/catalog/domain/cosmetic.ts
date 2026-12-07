@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { StorefrontProduct } from './product';
 import { normalizeSearch } from './scent';
 
@@ -116,8 +117,10 @@ export function filterCosmetics<T extends StorefrontCosmetic>(
 ): T[] {
   const q = normalizeSearch(filters.query ?? '');
   return list.filter(({ cosmetic, name, brand }) => {
-    if (filters.origin && cosmetic.originCountry !== filters.origin) return false;
-    if (filters.category && cosmetic.category !== filters.category) return false;
+    if (filters.origin && cosmetic.originCountry !== filters.origin)
+      return false;
+    if (filters.category && cosmetic.category !== filters.category)
+      return false;
     if (filters.step && cosmetic.routineStep !== filters.step) return false;
     if (
       filters.skinType &&
@@ -126,7 +129,8 @@ export function filterCosmetics<T extends StorefrontCosmetic>(
     ) {
       return false;
     }
-    if (q && !normalizeSearch(`${name} ${brand.name}`).includes(q)) return false;
+    if (q && !normalizeSearch(`${name} ${brand.name}`).includes(q))
+      return false;
     return true;
   });
 }
@@ -152,7 +156,8 @@ export function routineCompanions<T extends StorefrontCosmetic>(
     .sort(
       (a, b) =>
         Number(soldOut.has(a.item.id)) - Number(soldOut.has(b.item.id)) ||
-        (a.item.cosmetic.routineStep ?? 0) - (b.item.cosmetic.routineStep ?? 0) ||
+        (a.item.cosmetic.routineStep ?? 0) -
+          (b.item.cosmetic.routineStep ?? 0) ||
         a.index - b.index,
     );
   const byStep = new Map<number, T>();
@@ -167,4 +172,74 @@ export function routineCompanions<T extends StorefrontCosmetic>(
         (a.cosmetic.routineStep ?? 0) - (b.cosmetic.routineStep ?? 0),
     )
     .slice(0, limit);
+}
+
+const emptyToNull = (value: unknown) =>
+  typeof value === 'string' && value.trim() === '' ? null : value;
+
+const cosmeticDetailsInput = z.object({
+  category: z.enum(COSMETIC_CATEGORIES, { error: 'Elige la categoría.' }),
+  routine_step: z.preprocess(
+    emptyToNull,
+    z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(5, { error: 'El paso de la rutina va de 1 a 5.' })
+      .nullable(),
+  ),
+  origin_country: z.enum(ORIGIN_COUNTRIES, {
+    error: 'Elige el origen: Corea o Japón.',
+  }),
+  skin_types: z.array(z.enum(SKIN_TYPES, { error: 'Tipo de piel no válido.' })),
+  pao_months: z.preprocess(
+    emptyToNull,
+    z.coerce
+      .number({ error: 'Los meses tras abrir van de 1 a 60.' })
+      .int({ error: 'Los meses tras abrir van de 1 a 60.' })
+      .min(1, { error: 'Los meses tras abrir van de 1 a 60.' })
+      .max(60, { error: 'Los meses tras abrir van de 1 a 60.' })
+      .nullable(),
+  ),
+  inci: z
+    .string()
+    .trim()
+    .max(8000, { error: 'El INCI admite hasta 8000 caracteres.' })
+    .transform((value) => value || null),
+  responsible_person: z
+    .string()
+    .trim()
+    .max(500, { error: 'La persona responsable admite hasta 500 caracteres.' })
+    .transform((value) => value || null),
+});
+
+export type CosmeticDetailsRow = z.infer<typeof cosmeticDetailsInput>;
+
+/**
+ * Datos de cosmética del panel, con los nombres de las columnas. Un borrador
+ * puede guardarse sin INCI ni responsable; la base los exige al publicar.
+ */
+export function parseCosmeticDetails(raw: {
+  category: unknown;
+  routineStep: unknown;
+  originCountry: unknown;
+  skinTypes: unknown[];
+  paoMonths: unknown;
+  inci: unknown;
+  responsiblePerson: unknown;
+}): { ok: true; data: CosmeticDetailsRow } | { ok: false; error: string } {
+  const parsed = cosmeticDetailsInput.safeParse({
+    category: raw.category,
+    routine_step: raw.routineStep,
+    origin_country: raw.originCountry,
+    skin_types: raw.skinTypes,
+    pao_months: raw.paoMonths,
+    inci: raw.inci ?? '',
+    responsible_person: raw.responsiblePerson ?? '',
+  });
+  if (parsed.success) return { ok: true, data: parsed.data };
+  return {
+    ok: false,
+    error: parsed.error.issues[0]?.message ?? 'Revisa los datos de cosmética.',
+  };
 }
