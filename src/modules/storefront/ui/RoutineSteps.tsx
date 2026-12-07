@@ -23,18 +23,18 @@ export function RoutineSteps({
   return (
     <section
       aria-labelledby="rutina"
-      className="bg-surface-sunken mt-10 grid gap-6 p-5 sm:p-8 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] lg:items-center"
+      className="bg-surface-sunken mt-10 grid gap-5 p-3 sm:gap-6 sm:p-8 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] lg:items-center"
     >
       <h2
         id="rutina"
-        className="font-display text-3xl leading-tight sm:text-4xl"
+        className="font-display px-2 pt-2 text-3xl leading-tight sm:p-0 sm:text-4xl"
       >
         {t('routineTitleLead')}{' '}
         <em className="text-accent-fg lg:block">{t('routineTitleAccent')}</em>
       </h2>
       <ol
         aria-label={t('routineLabel')}
-        className="grid grid-cols-5 gap-1.5 sm:gap-3"
+        className="grid grid-cols-5 gap-1 sm:gap-3"
       >
         {ROUTINE_STEPS.map((step) => {
           const on = active === step;
@@ -46,7 +46,7 @@ export function RoutineSteps({
                 aria-pressed={on}
                 disabled={disabled}
                 onClick={() => onChange(on ? null : step)}
-                className={`ease-luxe flex h-full min-h-11 w-full flex-col items-center gap-1 border px-1 py-3 text-center transition-colors duration-(--duration-fast) disabled:cursor-not-allowed disabled:opacity-45 sm:items-start sm:px-4 sm:text-left ${
+                className={`ease-luxe flex h-full min-h-11 w-full flex-col items-center gap-1 border px-0.5 py-3 text-center transition-colors duration-(--duration-fast) disabled:cursor-not-allowed disabled:opacity-45 sm:items-start sm:px-4 sm:text-left ${
                   on
                     ? 'border-border-strong bg-surface'
                     : 'hover:bg-surface/60 border-transparent'
@@ -55,7 +55,7 @@ export function RoutineSteps({
                 <span className="font-display text-accent-fg text-2xl leading-none sm:text-3xl">
                   {step}
                 </span>
-                <span className="text-2xs tracking-caps-sm w-full truncate font-semibold uppercase">
+                <span className="text-2xs sm:tracking-caps-sm w-full truncate font-semibold sm:uppercase">
                   {t(`step.${step}`)}
                 </span>
                 <span className="text-fg-muted hidden text-xs sm:block">
