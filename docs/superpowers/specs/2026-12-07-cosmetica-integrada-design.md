@@ -1,6 +1,6 @@
 # Cosmética coreana y japonesa en la tienda — diseño
 
-Fecha: 07/12/2026 · Rama: `cosmetica-integrada` · Estado: pendiente de aprobación del usuario.
+Fecha: 07/12/2026 · Rama: `cosmetica-integrada` · Estado: pendiente de aprobación del usuario (preguntas del revisor contestadas el 07/12).
 
 ## 1. Intención y porqué
 
@@ -31,7 +31,7 @@ Primero se ha diseñado cómo se ve (maqueta revisada en la conversación del 07
 - Inventar ingredientes, efectos, tipos de piel, precios o fotos. Si falta un dato obligatorio, el producto **no se puede publicar**.
 - Que un perfume aparezca en la sección de cosmética, o una crema en la colección, las casas, el catálogo olfativo o el feed como perfume.
 - Romper la cesta, el pago o los pedidos de los perfumes.
-- Exponer en público datos internos (CPNP, proveedor, costes).
+- Exponer en público datos internos (proveedor, procedencia, costes).
 - Colores que no cumplan AA o componentes con colores sueltos en lugar de tokens.
 
 ## 3. Restricciones
@@ -43,7 +43,7 @@ Primero se ha diseñado cómo se ve (maqueta revisada en la conversación del 07
 - Sistema de diseño (`docs/DESIGN_SYSTEM.md`): solo tokens semánticos en los componentes; un tono nuevo entra en `globals.css` y en `src/modules/design/domain/tokens.ts`, y la matriz de contraste lo recorre (`tests/unit/design-tokens.test.ts`).
 - Datos de producto: nada inventado; procedencia obligatoria (`source_ref` y fuente de los datos de cosmética, como en el perfil olfativo).
 - Migraciones: se escriben en `supabase/migrations/` y se prueban en local. **Solo se aplican en `atelier-dev` con el visto bueno del usuario**, con el conector y la misma versión. Nunca `supabase db reset` contra `atelier-dev`.
-- **Legal:** las obligaciones de información de los cosméticos en la venta online (Reglamento 1223/2009: INCI, persona responsable, advertencias, período tras la apertura) y la notificación en el **CPNP** las debe confirmar un asesor, sobre todo si L’Atelier importa directamente de Corea o Japón (pasaría a ser importador y necesitaría una persona responsable en la UE). El diseño guarda todos esos campos y bloquea la publicación sin ellos; quién figura como responsable lo decide el titular con su asesor.
+- **Legal:** L’Atelier es **distribuidor** (compra en España; §5.7). Las obligaciones de información de la venta online de cosméticos (Reglamento 1223/2009: INCI, persona responsable, advertencias, período tras la apertura) las confirma el asesor. El diseño guarda esos campos, copiados del envase, y bloquea la publicación sin ellos. El CPNP no se guarda.
 
 ## 4. Enfoques considerados
 
@@ -60,6 +60,8 @@ Primero se ha diseñado cómo se ve (maqueta revisada en la conversación del 07
 3. **Las tarjetas, iguales** que las de la colección.
 4. **Tono «porcelana», propuesta A** (07/12): fondo de página porcelana casi blanco, **vitrina de las tarjetas en celadón claro** para que se distingan del fondo, y **más celadón**: celadón profundo en botones, filtro activo y banda editorial; celadón medio en la banda de la rutina, el enlace del menú y la línea al pasar el cursor. Se descartó la alternativa B (fondo celadón y tarjetas blancas).
 5. **Rama `cosmetica-integrada`** (el usuario escribió «cosemtica-integrada»; se corrigió la errata y se le dijo).
+6. **Textos legales, aparte (07/12, opción b):** esta entrega no toca `src/modules/legal/content/` ni `LEGAL_UPDATED_AT`. Se cambian en una PR propia cuando se vaya a publicar el primer cosmético, con el texto revisado por el asesor.
+7. **Sin CPNP en la web (07/12):** L’Atelier **no importa**; compra la cosmética a un comercio en España, así que es **distribuidor**. La notificación en el CPNP y la persona responsable son del fabricante o del importador; la ficha copia del envase la persona responsable, el INCI y las advertencias. No se guarda ningún número del CPNP.
 
 ## 6. Diseño
 
@@ -166,7 +168,7 @@ Nuevo `data-tone="porcelain"` en `globals.css` y `tokens.ts`, con nombres de pal
 
 - **Mapa del sitio:** la sección y las fichas de cosmética publicadas, con sus alternativas por idioma.
 - **Feed de Google** (`/feeds/productos.xml`): la cosmética entra con su enlace y su categoría de Google (cuidado de la piel) y sin campos de perfume.
-- **Textos legales** (`src/modules/legal/content/{es,ca,en}.ts`): donde dicen «perfumes» como si fueran todo el catálogo (qué vendemos, la cesta, los anuncios, las devoluciones), pasan a «perfumes y cosmética»; la condición de lo precintado ya vale para los dos. Se actualiza `LEGAL_UPDATED_AT`. El titular los revisa con su asesor antes de publicar el primer producto.
+- **Textos legales:** fuera de esta entrega (§5.6). Queda anotado en `STATUS.md` como paso previo a publicar el primer cosmético: «Qué vendemos», la cesta, los anuncios y las devoluciones dicen «perfumes», y la condición de lo precintado ya vale para los dos.
 
 ### 6.8 Pruebas
 
@@ -189,7 +191,7 @@ Nuevo `data-tone="porcelain"` en `globals.css` y `tokens.ts`, con nombres de pal
 
 ## 8. Riesgos y límites
 
-- **Legal:** sin la confirmación del asesor (persona responsable, CPNP, textos), no se publica ningún cosmético. El código lo hace posible; no lo resuelve.
+- **Legal:** como distribuidor, antes de vender hay que confirmar con el asesor la información de la ficha y que el etiquetado esté en castellano, y cambiar los textos legales (§5.6). El código lo hace posible; no lo resuelve.
 - **Orden de publicación (decisión del constructor, por §162–163):** casi todas las lecturas de la tienda filtran por `kind`, así que el código no funciona sin la migración. La PR **no se fusiona** hasta que la migración esté aplicada en `atelier-dev` con el permiso del usuario (la columna nueva tiene valor por defecto y no rompe el código actual de `main`). No se añaden alternativas sin la columna ni un interruptor.
 - **Fotos:** las de la maqueta eran de referencia (COSRX, Anua, Beauty of Joseon, Laneige, SKIN1004, Hada Labo Tokyo) y no entran en el repositorio. Las reales, con su origen y sus derechos, se suben desde el panel.
 - **Envío:** la cosmética viaja con las mismas reglas que hoy; si se venden aerosoles o productos con mucho alcohol, harán falta reglas por producto (fuera de esta entrega).
