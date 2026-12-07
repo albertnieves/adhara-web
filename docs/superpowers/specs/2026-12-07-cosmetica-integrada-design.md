@@ -1,6 +1,6 @@
 # Cosmética coreana y japonesa en la tienda — diseño
 
-Fecha: 07/12/2026 · Rama: `cosmetica-integrada` · Estado: pendiente de aprobación del usuario (preguntas del revisor contestadas el 07/12).
+Fecha: 07/12/2026 · Rama: `cosmetica-integrada` · Estado: aprobado por el usuario el 07/12 («si, apruebo empieza con el codigo») e implementado en la misma rama; lo que cambió al construir está en DECISIONS §202.
 
 ## 1. Intención y porqué
 
@@ -47,11 +47,11 @@ Primero se ha diseñado cómo se ve (maqueta revisada en la conversación del 07
 
 ## 4. Enfoques considerados
 
-| Enfoque                                                                         | Qué es                                                                                            | Pros                                                                                                                              | Contras                                                                                                                                 | Decisión                                                         |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| **A. Mismo catálogo, `products.kind` + tablas de datos de cosmética**           | Un tipo en `products` (`perfume` o `cosmetic`) y tablas propias para los datos y textos de la cosmética | Formatos, PVP, inventario, cesta, pago, pedidos, envíos, descuentos, informes y panel se reutilizan; los pedidos ya guardan marca, nombre, formato y tamaño | Hay que filtrar por tipo en cada lectura que hoy da por hecho «todo es perfume» y enlazar a la ficha que toque                           | **Elegido** (el usuario delegó el cómo y aprobó la sección integrada) |
-| B. Catálogo paralelo (`cosmetics`, `cosmetic_variants`…)                        | Tablas y flujo propios                                                                            | Aislamiento total                                                                                                                 | Duplicar cesta, pedidos, inventario, revisión de precios y panel; más riesgo sobre el pago                                              | Descartado                                                       |
-| C. Mismo catálogo con los datos de cosmética en un campo JSON                   | `products.cosmetic jsonb`                                                                         | Menos tablas                                                                                                                      | Sin restricciones ni pruebas de RLS por campo; la información legal obligatoria quedaría sin garantía en la base                        | Descartado                                                       |
+| Enfoque                                                               | Qué es                                                                                                  | Pros                                                                                                                                                        | Contras                                                                                                          | Decisión                                                              |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **A. Mismo catálogo, `products.kind` + tablas de datos de cosmética** | Un tipo en `products` (`perfume` o `cosmetic`) y tablas propias para los datos y textos de la cosmética | Formatos, PVP, inventario, cesta, pago, pedidos, envíos, descuentos, informes y panel se reutilizan; los pedidos ya guardan marca, nombre, formato y tamaño | Hay que filtrar por tipo en cada lectura que hoy da por hecho «todo es perfume» y enlazar a la ficha que toque   | **Elegido** (el usuario delegó el cómo y aprobó la sección integrada) |
+| B. Catálogo paralelo (`cosmetics`, `cosmetic_variants`…)              | Tablas y flujo propios                                                                                  | Aislamiento total                                                                                                                                           | Duplicar cesta, pedidos, inventario, revisión de precios y panel; más riesgo sobre el pago                       | Descartado                                                            |
+| C. Mismo catálogo con los datos de cosmética en un campo JSON         | `products.cosmetic jsonb`                                                                               | Menos tablas                                                                                                                                                | Sin restricciones ni pruebas de RLS por campo; la información legal obligatoria quedaría sin garantía en la base | Descartado                                                            |
 
 ## 5. Lo decidido por el usuario
 
@@ -75,17 +75,17 @@ Primero se ha diseñado cómo se ve (maqueta revisada en la conversación del 07
 
 **`public.product_cosmetic_details`** (1:1 con el producto, solo para `kind = 'cosmetic'`, comprobado con disparador)
 
-| Columna                    | Tipo y reglas                                                                                                                                 |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `product_id`               | PK, FK a `products` con `on delete cascade`                                                                                                    |
-| `category`                 | `cleanser`, `toner`, `essence_serum`, `cream`, `sunscreen`, `mask`, `lip`, `eye`, `other`                                                      |
-| `routine_step`             | 1–5 (limpiar, tonificar, tratar, hidratar, proteger) o nulo (labios, ojos, otros)                                                              |
-| `origin_country`           | ISO 3166-1 alfa-2; de momento `KR` o `JP`                                                                                                      |
-| `skin_types`               | `text[]` subconjunto de `normal`, `dry`, `oily`, `combination`, `sensitive`, `dull`; vacío = todas                                             |
-| `pao_months`               | entero 1–60 o nulo (sin símbolo de período tras la apertura)                                                                                   |
-| `inci`                     | texto, la lista completa tal como figura en el envase (no se traduce: el INCI es internacional)                                                |
-| `responsible_person`       | texto: nombre y dirección postal de la persona responsable en la UE, como figuran en el envase                                                 |
-| `updated_at`               | con `private.set_updated_at()`                                                                                                                 |
+| Columna              | Tipo y reglas                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| `product_id`         | PK, FK a `products` con `on delete cascade`                                                        |
+| `category`           | `cleanser`, `toner`, `essence_serum`, `cream`, `sunscreen`, `mask`, `lip`, `eye`, `other`          |
+| `routine_step`       | 1–5 (limpiar, tonificar, tratar, hidratar, proteger) o nulo (labios, ojos, otros)                  |
+| `origin_country`     | ISO 3166-1 alfa-2; de momento `KR` o `JP`                                                          |
+| `skin_types`         | `text[]` subconjunto de `normal`, `dry`, `oily`, `combination`, `sensitive`, `dull`; vacío = todas |
+| `pao_months`         | entero 1–60 o nulo (sin símbolo de período tras la apertura)                                       |
+| `inci`               | texto, la lista completa tal como figura en el envase (no se traduce: el INCI es internacional)    |
+| `responsible_person` | texto: nombre y dirección postal de la persona responsable en la UE, como figuran en el envase     |
+| `updated_at`         | con `private.set_updated_at()`                                                                     |
 
 **`public.product_cosmetic_translations`** (`product_id`, `locale` es/ca/en): `texture`, `purpose` (para qué sirve), `usage` (cómo se usa), `warnings` (advertencias del envase). Las advertencias se copian del envase, no se redactan.
 
@@ -120,19 +120,19 @@ Tipos: se regeneran (`database.types` y `node scripts/check-db-types.ts`).
 
 Nuevo `data-tone="porcelain"` en `globals.css` y `tokens.ts`, con nombres de paleta nuevos solo para definir los semánticos:
 
-| Token de paleta    | Valor     | Semántico que define                                    |
-| ------------------ | --------- | ------------------------------------------------------- |
-| `porcelain`        | `#f5f7f8` | `surface` (fondo de la página)                          |
-| `porcelain-white`  | `#ffffff` | `surface-raised` (insignias, campos)                    |
-| `celadon-band`     | `#d3e3dd` | `surface-sunken` (banda de la rutina)                   |
-| `celadon-stage`    | `#dfebe6` | escenario del tono: vitrina de las tarjetas y fotos     |
-| `ink-cool`         | `#12161b` | `fg`                                                    |
-| `slate`            | `#4c5862` | `fg-muted` (6,8:1 sobre porcelana; 5,5:1 sobre la banda) |
-| `line-cool`        | `#cfdcd7` | `border`                                                |
-| `line-cool-strong` | `#667480` | `border-strong` (4,5:1 sobre porcelana)                 |
-| `celadon`          | `#7fa59d` | `accent` (líneas, estrella, punto; solo adorno)         |
-| `celadon-ink`      | `#355a52` | `accent-fg` y `focus` (7,1:1)                           |
-| `celadon-deep`     | `#2e4f48` | nuevo semántico `action` (8,4:1 con texto porcelana)    |
+| Token de paleta    | Valor     | Semántico que define                                     |
+| ------------------ | --------- | -------------------------------------------------------- |
+| `porcelain`        | `#f5f7f8` | `surface` (fondo de la página)                           |
+| `porcelain-raised` | `#ffffff` | `surface-raised` (insignias, campos)                     |
+| `celadon-band`     | `#d3e3dd` | `surface-sunken` (banda de la rutina)                    |
+| `celadon-stage`    | `#dfebe6` | escenario del tono: vitrina de las tarjetas y fotos      |
+| `ink-cool`         | `#12161b` | `fg`                                                     |
+| `cool-smoke`       | `#4c5862` | `fg-muted` (6,8:1 sobre porcelana; 5,5:1 sobre la banda) |
+| `line-cool`        | `#cfdcd7` | `border`                                                 |
+| `line-cool-strong` | `#667480` | `border-strong` (4,5:1 sobre porcelana)                  |
+| `celadon`          | `#648d84` | `accent` (líneas, estrella, punto; 3:1 sobre porcelana)  |
+| `celadon-ink`      | `#355a52` | `accent-fg` y `focus` (7,1:1)                            |
+| `celadon-deep`     | `#2e4f48` | nuevo semántico `action` (8,4:1 con texto porcelana)     |
 
 - **Escenario por tono:** hoy `bg-stage` es un color fijo de marca. Pasa a un semántico (`--color-stage` redefinido por el tono), para que `CardStage` y `ProductImage` den la vitrina celadón en la cosmética sin otra versión del componente. En el tono claro y los oscuros vale lo mismo que hoy.
 - **`action`:** semántico nuevo para el fondo de los botones primarios y del filtro activo. En los demás tonos vale lo que ya usan (`fg`), así `Button` y `FilterChip` no cambian de aspecto fuera de la cosmética.

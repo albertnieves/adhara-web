@@ -24,6 +24,8 @@ const ROUTES = [
   '/admin/mostrador',
   '/admin/catalogo',
   '/admin/catalogo/nuevo',
+  '/admin/catalogo/nuevo?tipo=cosmetica',
+  '/admin/catalogo?tipo=cosmetica',
   '/admin/catalogo/etiquetas',
   '/admin/catalogo/importar',
   '/admin/catalogo/precios',
@@ -76,6 +78,17 @@ const CONSOLE_ROUTES = [
 ];
 
 /** Un producto cualquiera para auditar las fichas (rutas dinámicas). */
+/** Un cosmético (el ficticio de tests/fixtures/test-db.sql en la CI). */
+async function anyCosmeticId() {
+  const { data: product } = await admin
+    .from('products')
+    .select('id')
+    .eq('kind', 'cosmetic')
+    .limit(1)
+    .maybeSingle();
+  return product ? String(product.id) : undefined;
+}
+
 async function anyProductId() {
   const { data: product } = await admin
     .from('products')
@@ -190,7 +203,7 @@ async function auditAll(
   const reports: string[] = [];
   const violations: string[] = [];
   for (const path of routes) {
-    const name = `panel${path.replace(/^\/admin/, '').replace(/\//g, '-') || '-inicio'}${suffix}`;
+    const name = `panel${path.replace(/^\/admin/, '').replace(/[/?=&]/g, '-') || '-inicio'}${suffix}`;
     await test.step(path, async () => {
       const results = await auditRoute(page, path, name, widths, 200, {
         minTarget: 44,
@@ -218,7 +231,7 @@ test('panel: diseño sin solapes ni desbordes en todas sus pantallas', async ({
   makeControlOwner(email);
   await login(page, email);
 
-  const [product, order, discount, batch, promotion, conversation] =
+  const [product, order, discount, batch, promotion, conversation, cosmetic] =
     await Promise.all([
       anyProductId(),
       anyOrderId(),
@@ -226,10 +239,12 @@ test('panel: diseño sin solapes ni desbordes en todas sus pantallas', async ({
       anyDiscountBatchId(),
       anyPromotionId(),
       auditConversation(),
+      anyCosmeticId(),
     ]);
   const routes = [
     ...ROUTES,
     ...(product ? [`/admin/catalogo/${product}`] : []),
+    ...(cosmetic ? [`/admin/catalogo/${cosmetic}`] : []),
     ...(order ? [`/admin/pedidos/${order}`] : []),
     ...(discount ? [`/admin/descuentos/${discount}`] : []),
     ...(batch ? [`/admin/descuentos/lotes/${batch}`] : []),

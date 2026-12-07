@@ -1,4 +1,16 @@
-# Estado real — 06/12/2026
+# Estado real — 07/12/2026
+
+## Cosmética coreana y japonesa (07/12)
+
+Rama `cosmetica-integrada`. A petición del usuario: una sección más de la tienda para publicar y vender cosmética coreana y japonesa, con la misma cesta y colores fríos casi blancos. Primero el diseño (maqueta revisada; propuesta A con más celadón), aprobado el 07/12, y después el código. Decisión §202; diseño y plan en `docs/superpowers/`.
+
+- **Hecho:** tipo de producto (`products.kind`) con los datos legales de la cosmética en tablas propias y su regla de publicación; sección `/es/cosmetica` (`/ca/cosmetica`, `/en/cosmetics`) y ficha en el tono «porcelana», con las mismas tarjetas, filtros por origen, categoría, paso de la rutina y tipo de piel, y la misma cesta; enlace en el menú y el pie y banda en la portada solo con cosmética publicada; buscador, feed y mapa del sitio por tipo; en el panel, alta por tipo, «Datos de cosmética», «Textos de cosmética» y «Para publicar falta».
+- **Sin cosmética publicada no cambia nada en la tienda:** la sección es 404 y no sale en ningún menú. No se ha creado ningún producto en `atelier-dev`.
+- **Migración `20261207120000_cosmetics` sin aplicar en `atelier-dev`.** El código lee `products.kind`: la PR no se fusiona hasta aplicarla, con permiso del usuario.
+- **Antes de publicar el primer cosmético (titular y asesor):** cambiar los textos legales (`src/modules/legal/content/`), que hablan solo de perfumes en el aviso legal, «Qué vendemos», cómo comprar, las cookies y los anuncios, y las devoluciones («Perfumes precintados»), y confirmar con el asesor la información de la ficha (INCI, persona responsable, advertencias, PAO) y que el etiquetado esté en castellano. L’Atelier es distribuidor: sin CPNP.
+- **Cambios sobre el diseño:** el cuadro de datos de la ficha enseña el paso de la rutina en lugar de «cuándo se usa» (no tiene campo); el acento claro es #648d84 (el de la maqueta no llegaba a 3:1); el filtro de origen solo aparece con productos de los dos países.
+- **Comprobado en local** (Node 22, Supabase local con Docker, con la base y las variables de la CI): lint, tipos, 960 unitarias en 89 archivos, `format:check` y `scan:secrets` correctos; E2E de cosmética 10/10 y auditoría de maquetación y axe de la sección, la ficha y la portada sin incidencias; integración de cosmética 2/2. Resto de comprobaciones, en curso.
+- **Siguiente:** revisar la PR; aplicar la migración en `atelier-dev` (con permiso); textos legales con el asesor; cargar los primeros cosméticos con su procedencia y fotos con derechos.
 
 ## Ayudante del panel sin IA de pago (05–06/12)
 

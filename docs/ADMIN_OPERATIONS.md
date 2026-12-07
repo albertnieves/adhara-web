@@ -34,6 +34,18 @@ Imágenes de la ficha: cada una guarda su procedencia. Las oficiales de la marca
 
 Catálogo → ficha del perfume → «Perfil olfativo». Las notas se escriben como claves separadas por comas (`bergamot, rose`); la lista «Notas disponibles» da cada clave con su nombre. Una clave que no existe no se guarda: si hace falta una nota nueva, se añade al vocabulario del código con su nombre en es, ca y en. La URL `https` de la fuente es obligatoria y las estaciones y el momento solo se marcan si la fuente los indica. El catálogo olfativo de la tienda (`/es/catalogo-olfativo`) se actualiza al guardar; no muestra precio ni compra.
 
+## Cosmética
+
+Catálogo → «Nuevo producto» → «Cosmético» (DECISIONS §202). El tipo se elige al crear y **no se cambia después**: si se creó como perfume por error, se archiva y se crea de nuevo. La lista del catálogo filtra por tipo («Perfumes», «Cosmética») y marca cada cosmético.
+
+1. **Alta:** nombre, marca (las marcas se comparten con los perfumes) y **procedencia de los datos** (por ejemplo, «Ficha del distribuidor, pedido 2026-12»; no se muestra en la tienda). Se crea como borrador.
+2. **Datos de cosmética:** categoría, origen (Corea o Japón, según el envase), paso de la rutina (vacío en labios, ojos u otros), tipos de piel (sin marcar ninguno = todas), meses tras abrir (el símbolo del tarro abierto), **INCI completo** y **persona responsable en la UE**, copiados del envase. Si un dato no está en el envase o en la ficha del distribuidor, se deja vacío: no se deduce.
+3. **Textos de cosmética** por idioma: textura, para qué sirve, cómo se usa y advertencias. Se copian del envase o del distribuidor, sin promesas que no figuren allí. En catalán e inglés, lo que falte se muestra en español.
+4. **Formatos, PVP, fotos e inventario:** como un perfume. Los mililitros van en «ml»; los gramos («20 g»), en «Etiqueta».
+5. **Publicar:** mientras falte algo, la ficha enseña «Para publicar falta» con la lista (formato con PVP, categoría y origen, INCI, persona responsable, procedencia y los tres textos en español). La base de datos rechaza la publicación sin ellos.
+
+La sección de la tienda (`/es/cosmetica`), su enlace en el menú y la banda de la portada aparecen solas con el primer cosmético publicado y desaparecen si no queda ninguno. **Antes de publicar el primero**, hay que actualizar los textos legales con el asesor (STATUS, «Cosmética coreana y japonesa»).
+
 ## Pedidos web
 
 Web → Pedidos web (con `orders.view`). **La tienda aún no vende online**: la cesta, el pago con tarjeta o Bizum, los correos y las devoluciones están hechos y el correo ya está configurado; la venta se enciende con el TPV real y `WEB_CHECKOUT` ([PLAN_APERTURA.md](PLAN_APERTURA.md)). Un pedido entra en «Por preparar» solo cuando el banco confirma el pago; los que esperan pago o caducaron sin pagar tienen sus propios filtros y no son trabajo de preparación. Se filtra también por forma de entrega y por fechas (días de Madrid).

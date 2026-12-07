@@ -34,6 +34,7 @@
 ### Tarea 1: Migración, RLS, regla de publicación y pgTAP
 
 **Archivos:**
+
 - Crear: `supabase/migrations/20261207120000_cosmetics.sql`
 - Crear: `supabase/tests/database/29_cosmetics.test.sql`
 - Modificar: `src/lib/supabase/database.types.ts` (regenerado)
@@ -50,10 +51,12 @@
 ### Tarea 2: Dominio de la cosmética
 
 **Archivos:**
+
 - Modificar: `src/modules/catalog/domain/product.ts`, `src/modules/catalog/index.ts`
 - Crear: `src/modules/catalog/domain/cosmetic.ts`, `tests/unit/cosmetic-domain.test.ts`
 
 **Produce:**
+
 - `PRODUCT_KINDS = ['perfume', 'cosmetic'] as const`, `ProductKind`, `isProductKind()`; `StorefrontProduct.kind: ProductKind`.
 - `productHref(p: { kind: ProductKind; slug: string })` → `{ pathname: '/perfume/[slug]' | '/cosmetica/[slug]', params: { slug } }`.
 - En `cosmetic.ts`: `COSMETIC_CATEGORIES`, `ROUTINE_STEPS = [1,2,3,4,5]`, `ORIGIN_COUNTRIES = ['KR','JP']`, `SKIN_TYPES`; tipo `CosmeticDetails` y `StorefrontCosmetic = StorefrontProduct & { cosmetic: CosmeticDetails; texts: CosmeticTexts | null }`; `filterCosmetics(list, { origin, category, step, skinType, query })` (sin tipo de piel declarado = vale para todas); `routineCompanions(product, all, soldOut, limit = 4)` (otros pasos, distinto producto, disponibles primero, orden por paso).
@@ -67,9 +70,11 @@
 ### Tarea 3: Lecturas por tipo, cesta y enlaces
 
 **Archivos:**
+
 - Modificar: `src/modules/catalog/server/storefront.ts`, `src/modules/catalog/server.ts`, `src/modules/checkout/server/quote.ts` (+ su tipo de línea), `src/app/[locale]/cesta/page.tsx`, `src/modules/storefront/ui/{ProductCard,CollectionDeck,HeroCarousel,ScentJourney}.tsx`, `src/app/[locale]/buscar/page.tsx` y el dominio de búsqueda, `src/app/sitemap.ts`, `src/app/feeds/productos.xml/route.ts`, `src/modules/catalog/domain/{merchant-feed,structured-data}.ts`, páginas de casas.
 
 **Produce:**
+
 - `listStorefrontProducts(locale)` y `getStorefrontProduct(slug, locale)` solo `kind = 'perfume'`.
 - `listStorefrontCosmetics(locale): Promise<StorefrontCosmetic[]>`, `getStorefrontCosmetic(slug, locale): Promise<StorefrontCosmetic | null>`, `hasPublishedCosmetics(): Promise<boolean>` (cliente público, sin Draft Mode), `listPublishedProducts(locale)` de los dos tipos con `kind`.
 - Línea de la cotización con `product.kind`.
@@ -99,6 +104,7 @@
 ### Tarea 6: Sección `/cosmetica`, cabecera y pie
 
 **Archivos:**
+
 - Crear: `src/app/[locale]/cosmetica/page.tsx`, `src/modules/storefront/ui/CosmeticsBrowser.tsx`, `src/modules/storefront/ui/RoutineSteps.tsx`
 - Modificar: `src/modules/storefront/ui/ProductCard.tsx` (insignia de origen y línea «categoría · formato» con `kind === 'cosmetic'`), `Header.tsx`, `Footer.tsx`, `src/app/[locale]/layout.tsx` (pasa `showCosmetics`), `src/modules/storefront/index.ts`.
 
@@ -123,6 +129,7 @@
 ### Tarea 9: Panel
 
 **Archivos:**
+
 - Modificar: `src/modules/catalog/server/actions.ts` (`kind` al crear; `saveCosmeticDetails`, `saveCosmeticTranslation`; `describeDbError` con `publish_requires_cosmetic_details` y `kind_is_immutable`), `src/modules/catalog/server/admin.ts` (`getAdminProduct` con detalles y textos), `src/modules/catalog/ui/ProductForm.tsx` (campos de perfume solo con `kind === 'perfume'`), `src/app/admin/(panel)/catalogo/{page,nuevo/page,[id]/page}.tsx` (filtro «Tipo», elección al crear, secciones nuevas, enlaces por tipo), `src/app/admin/control/productos/[id]/page.tsx` (enlace), mensajes de error del panel.
 - Crear: `src/modules/catalog/ui/CosmeticDetailsEditor.tsx`, `src/modules/catalog/ui/CosmeticTextsEditor.tsx`.
 

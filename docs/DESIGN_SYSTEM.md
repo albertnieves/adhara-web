@@ -17,17 +17,19 @@ Todos están en `src/app/globals.css` con `@theme static` (Tailwind los publica 
 
 ### 2.1 Color en dos capas
 
-- **Paleta de marca** (`ivory`, `paper`, `sand`, `stage`, `ink`, `ink-soft`, `night`, `night-raised`, `smoke`, `mist`, `line*`, `gold*`, `oud`, `indigo-night`, `forest`) y **de la consola** (`graphite*`, `chalk`, `pewter`, `wire*`, `signal*`): solo definen los semánticos. **No se usan en componentes**; la única excepción es `bg-stage`, el fondo de las fotos y de la escena de producto.
+- **Paleta de marca** (`ivory`, `paper`, `sand`, `stage`, `ink`, `ink-soft`, `night`, `night-raised`, `smoke`, `mist`, `line*`, `gold*`, `oud`, `indigo-night`, `forest`), **de la cosmética** (`porcelain*`, `celadon*`, `ink-cool`, `cool-smoke`, `line-cool*`) y **de la consola** (`graphite*`, `chalk`, `pewter`, `wire*`, `signal*`): solo definen los semánticos. **No se usan en componentes**. `bg-stage`, el fondo de las fotos y de la escena de producto, es semántico desde el 07/12 (§202): cada tono lo redefine, así `CardStage` y `ProductImage` dan la vitrina celadón en la cosmética sin otra versión del componente.
 - **Semánticos**, los que usan los componentes:
 
-| Token                                         | Uso                                                           |
-| --------------------------------------------- | ------------------------------------------------------------- |
-| `surface`, `surface-raised`, `surface-sunken` | Fondo de página o sección, tarjetas y campos, bandas hundidas |
-| `fg`, `fg-muted`, `fg-inverse`                | Texto principal, secundario y sobre fondo `fg`                |
-| `border`, `border-strong`                     | Separadores; bordes de controles (3:1)                        |
-| `accent`, `accent-fg`                         | Dorado de acento (líneas, estrella, activo); texto dorado     |
-| `focus`                                       | Contorno de foco de 2 px                                      |
-| `danger`, `success`, `warning` y su `-soft`   | Estados y su fondo suave                                      |
+| Token                                         | Uso                                                               |
+| --------------------------------------------- | ----------------------------------------------------------------- |
+| `surface`, `surface-raised`, `surface-sunken` | Fondo de página o sección, tarjetas y campos, bandas hundidas     |
+| `fg`, `fg-muted`, `fg-inverse`                | Texto principal, secundario y sobre fondo `fg`                    |
+| `border`, `border-strong`                     | Separadores; bordes de controles (3:1)                            |
+| `accent`, `accent-fg`                         | Dorado de acento (líneas, estrella, activo); texto dorado         |
+| `focus`                                       | Contorno de foco de 2 px                                          |
+| `stage`                                       | Vitrina de las fotos y tarjetas de producto                       |
+| `action`                                      | Fondo del botón primario y del filtro activo (texto `fg-inverse`) |
+| `danger`, `success`, `warning` y su `-soft`   | Estados y su fondo suave                                          |
 
 **Se hace:** `text-fg-muted` para lo secundario, `border-border-strong` en controles, `text-accent-fg` para un texto dorado, `bg-accent/15` para un realce suave.
 **No se hace:** `text-smoke`, `bg-ink`, `border-gold` ni colores de Tailwind (`bg-white`, `gray-*`), hexadecimales o `rgb()` en un componente. El dorado (`accent`) nunca es fondo de texto (D4).
@@ -36,7 +38,16 @@ Todos están en `src/app/globals.css` con `@theme static` (Tailwind los publica 
 
 ### 2.2 Tonos
 
-`data-tone` redefine los semánticos dentro de su contenedor. Hay seis tonos: el claro por defecto; `dark` (momentos editoriales: portada, pie, menú móvil, menú del panel, banner de vista previa, informe del inicio y resumen del asistente); los oscuros de colección `oud`, `indigo` y `forest` (D3, para la tienda a partir de la F5); y `console`, solo para la consola del titular (`/admin/control`, §2.7). No hay tema oscuro global ni automático (D2).
+`data-tone` redefine los semánticos dentro de su contenedor. Hay ocho tonos: el claro por defecto; `dark` (momentos editoriales: portada, pie, menú móvil, menú del panel, banner de vista previa, informe del inicio y resumen del asistente); los oscuros de colección `oud`, `indigo` y `forest` (D3, para la tienda a partir de la F5); `console`, solo para la consola del titular (`/admin/control`, §2.7); y los de la cosmética (§202): `porcelain`, claro y frío (la sección, su ficha, la banda de la portada y la cabecera en `/cosmetica`), y `celadon`, oscuro (su banda editorial). No hay tema oscuro global ni automático (D2).
+
+**Cosmética (07/12, §202, propuesta A elegida por el usuario):** fondo de página porcelana casi blanco y **vitrina de las tarjetas en celadón claro**, para que se distingan del fondo; celadón profundo en botones, filtro activo y banda editorial.
+
+| Tono        | Paleta → semántico                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `porcelain` | `porcelain` #f5f7f8 → `surface`; `porcelain-raised` #ffffff → `surface-raised`; `celadon-band` #d3e3dd → `surface-sunken`; `celadon-stage` #dfebe6 → `stage`; `ink-cool` #12161b → `fg`; `cool-smoke` #4c5862 → `fg-muted`; `line-cool` #cfdcd7 y `line-cool-strong` #667480 → bordes; `celadon` #648d84 → `accent`; `celadon-ink` #355a52 → `accent-fg` y `focus`; `celadon-deep` #2e4f48 → `action` |
+| `celadon`   | `celadon-deep` #2e4f48 → `surface`; `celadon-raised` #375a52 → `surface-raised` y `stage`; `celadon-sunken` #26433d → `surface-sunken`; `porcelain` → `fg` y `action`; `celadon-mist` #c9dbd5 → `fg-muted`; `celadon-line` #46665f y `celadon-line-strong` #9fb9b2 → bordes; `celadon-soft` #a9c8c0 → `accent`; `celadon-pale` #b8d3cc → `accent-fg` y `focus`                                        |
+
+El acento claro pasó de #7fa59d (el de la maqueta) a **#648d84**: el de la maqueta no llegaba a 3:1 sobre porcelana, que la matriz exige al acento cuando marca un estado. **Trampa de CSS:** una variable que usa otra se resuelve donde se declara, así que cada tono redefine `action` y `stage` explícitamente (lo comprueba `design-tokens.test.ts`).
 
 ```tsx
 <section data-tone="dark" className="bg-surface text-fg">
@@ -47,12 +58,12 @@ Todos están en `src/app/globals.css` con `@theme static` (Tailwind los publica 
 
 ### 2.3 Contraste
 
-La matriz permitida está en `matrixPairs()` (`src/modules/design/domain/tokens.ts`) y la prueba la recorre en los seis tonos:
+La matriz permitida está en `matrixPairs()` (`src/modules/design/domain/tokens.ts`) y la prueba la recorre en los ocho tonos:
 
-- texto (`fg`, `fg-muted`, `accent-fg`, `danger`, `success`, `warning`) ≥ 4,5:1 sobre las tres superficies y, en claro, sobre arena y escenario;
+- texto (`fg`, `fg-muted`, `accent-fg`, `danger`, `success`, `warning`) ≥ 4,5:1 sobre las tres superficies y, en claro, sobre arena y escenario (en porcelana, sobre su vitrina celadón);
 - bordes de controles (`border-strong`) y foco ≥ 3:1 sobre los mismos fondos;
 - el dorado de acento (la señal, en la consola) marca estados solo sobre `surface` y `surface-raised`; sobre arena o escenario es adorno;
-- combinaciones fijas (`fixedPairs()`): texto inverso en todos; cada estado sobre su fondo suave en el claro y en la consola, que define sus `-soft` oscuros.
+- combinaciones fijas (`fixedPairs()`): texto inverso en todos, también sobre `action`; cada estado sobre su fondo suave en el claro, en porcelana y en la consola, que define sus `-soft` oscuros.
 
 Una combinación que no está en la matriz no está permitida. Para añadir una, se añade a la matriz y la prueba dice si cumple.
 

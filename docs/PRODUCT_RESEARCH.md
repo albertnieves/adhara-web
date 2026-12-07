@@ -59,6 +59,17 @@ Research de los 50 perfumes publicados, para el catálogo olfativo de la tienda.
 - **Sin fuente, sin perfil:** Pharaoh Ramesses II, Game of Spades Blind Bid (la marca no publica notas) y Yara Aceite Concentrado (comprado como «Yara Rosa 20 ml»; ni el distribuidor ni la marca lo venden). Se muestran en el catálogo sin pirámide.
 - **Fragrantica y Parfumo** (votos de la comunidad sobre estaciones) bloquean el acceso automático; no se usaron.
 
+## Cosmética (07/12/2026)
+
+Datos de la cosmética coreana y japonesa (DECISIONS §202). L’Atelier es **distribuidor**: compra a un comercio en España, así que la fuente de cada dato es **el envase** o **la ficha del distribuidor**.
+
+- **INCI, persona responsable en la UE, advertencias y meses tras abrir:** se copian del envase tal cual. El INCI no se traduce ni se reordena.
+- **Categoría, paso de la rutina, origen y tipos de piel:** los que digan el envase o el distribuidor. Sin indicación de tipos de piel, se deja vacío (la tienda lo enseña como «todas»), no se deduce de los ingredientes.
+- **Para qué sirve y cómo se usa:** lo que dicen el fabricante o el distribuidor, sin añadir efectos.
+- **Procedencia:** obligatoria para publicar (`product_sources.source_ref`, solo para el personal): de dónde salen los datos (ficha del distribuidor, foto del envase, pedido).
+- **Fotos:** las propias o las del distribuidor con su origen y sus derechos, como las de los perfumes. Las de las marcas usadas como referencia en la maqueta del 07/12 no se suben.
+- **Sin CPNP:** la notificación es del fabricante o del importador; la tienda no guarda número.
+
 ## Pendiente para completar este documento
 
 - Esquema de `sources`, `product_claims`, `product_conflicts` y `product_field_provenance` con su RLS.
