@@ -9,11 +9,12 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 /**
  * Colores con los semánticos, así que valen en el tono claro y en los
- * oscuros. D4: el principal es tinta (fg) y al pasar el ratón se aclara un
+ * oscuros. D4: el principal es tinta (action: fg en los tonos de perfumería,
+ * celadón profundo en porcelana) y al pasar el ratón se aclara un
  * poco; el dorado nunca es fondo de texto.
  */
 export const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-fg text-fg-inverse hover:bg-fg/85',
+  primary: 'bg-action text-fg-inverse hover:bg-action/85',
   secondary: 'bg-surface-sunken text-fg hover:bg-border',
   outline:
     'border border-border-strong text-fg hover:border-fg hover:bg-surface-raised',

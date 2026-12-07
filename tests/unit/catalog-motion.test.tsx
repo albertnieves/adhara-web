@@ -172,10 +172,10 @@ describe('FilterChip', () => {
       </FilterChip>,
     );
     expect(on).toMatch(/^<button type="button" aria-pressed="true"/);
-    expect(on).toContain('bg-fg absolute inset-0');
+    expect(on).toContain('bg-action absolute inset-0');
     expect(on).toContain('text-fg-inverse');
     expect(off).toContain('aria-pressed="false"');
-    expect(off).not.toContain('bg-fg absolute inset-0');
+    expect(off).not.toContain('bg-action absolute inset-0');
     // 36 px de alto, como el botón sm.
     expect(off).toContain('min-h-9');
   });

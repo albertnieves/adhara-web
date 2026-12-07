@@ -42,7 +42,7 @@ export function ViewToggle({
             title={t(label)}
             onClick={() => onChange(value)}
             // Unidos: el segundo monta su borde sobre el del primero.
-            className={`ease-luxe inline-flex size-11 items-center justify-center border transition-colors duration-(--duration-fast) ${index > 0 ? '-ml-px' : ''} ${active ? 'border-fg bg-fg text-fg-inverse relative' : 'border-border-strong text-fg hover:bg-surface-raised'}`}
+            className={`ease-luxe inline-flex size-11 items-center justify-center border transition-colors duration-(--duration-fast) ${index > 0 ? '-ml-px' : ''} ${active ? 'border-action bg-action text-fg-inverse relative' : 'border-border-strong text-fg hover:bg-surface-raised'}`}
           >
             <Icon name={icon} />
           </button>

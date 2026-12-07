@@ -6,13 +6,21 @@
  * tienen exactamente los mismos tokens.
  */
 
-export type ToneId = 'light' | 'dark' | 'oud' | 'indigo' | 'forest' | 'console';
+export type ToneId =
+  | 'light'
+  | 'dark'
+  | 'oud'
+  | 'indigo'
+  | 'forest'
+  | 'console'
+  | 'porcelain'
+  | 'celadon';
 
 export type Tone = { id: ToneId; label: string; use: string };
 
 /**
- * Tonos: el claro por defecto, los oscuros de la tienda y el de la consola
- * del titular, todos con `data-tone`.
+ * Tonos: el claro por defecto, los oscuros de la tienda, el de la consola
+ * del titular y los dos de la cosmética, todos con `data-tone`.
  */
 export const TONES: readonly Tone[] = [
   {
@@ -44,6 +52,16 @@ export const TONES: readonly Tone[] = [
     id: 'console',
     label: 'Consola',
     use: 'Consola del titular, solo escritorio (/admin/control): grafito frío con acento de señal y titulares en Manrope.',
+  },
+  {
+    id: 'porcelain',
+    label: 'Porcelana',
+    use: 'Cosmética coreana y japonesa (§202): claro frío, escenario celadón claro y botón principal celadón profundo.',
+  },
+  {
+    id: 'celadon',
+    label: 'Celadón',
+    use: 'Banda editorial oscura de la cosmética (§202).',
   },
 ];
 
@@ -113,6 +131,48 @@ export const PALETTE_COLORS: readonly ColorToken[] = [
     name: 'signal-soft',
     role: 'Señal suave. Texto de acento y foco de la consola.',
   },
+  { name: 'porcelain', role: 'Porcelana. Fondo del tono porcelana.' },
+  {
+    name: 'porcelain-raised',
+    role: 'Porcelana blanca. Tarjetas y campos en porcelana.',
+  },
+  {
+    name: 'celadon-band',
+    role: 'Celadón de banda. Zonas hundidas y bandas en porcelana.',
+  },
+  {
+    name: 'celadon-stage',
+    role: 'Celadón claro. Escenario de las fotos en porcelana.',
+  },
+  { name: 'ink-cool', role: 'Tinta fría. Texto en porcelana.' },
+  { name: 'cool-smoke', role: 'Pizarra. Texto atenuado en porcelana.' },
+  { name: 'line-cool', role: 'Línea fría. Separadores en porcelana.' },
+  {
+    name: 'line-cool-strong',
+    role: 'Línea fría marcada. Bordes de controles en porcelana.',
+  },
+  {
+    name: 'celadon',
+    role: 'Celadón. Acento de la porcelana: líneas y estado activo.',
+  },
+  { name: 'celadon-ink', role: 'Celadón tinta. Texto de acento y foco en porcelana.' },
+  {
+    name: 'celadon-deep',
+    role: 'Celadón profundo. Botón principal en porcelana y fondo del tono celadón.',
+  },
+  { name: 'celadon-raised', role: 'Celadón elevado. Tarjetas en celadón.' },
+  { name: 'celadon-sunken', role: 'Celadón hundido. Zonas hundidas en celadón.' },
+  { name: 'celadon-mist', role: 'Niebla celadón. Texto atenuado en celadón.' },
+  { name: 'celadon-line', role: 'Línea celadón. Separadores en celadón.' },
+  {
+    name: 'celadon-line-strong',
+    role: 'Línea celadón marcada. Bordes de controles en celadón.',
+  },
+  { name: 'celadon-soft', role: 'Celadón suave. Acento en celadón.' },
+  {
+    name: 'celadon-pale',
+    role: 'Celadón pálido. Texto de acento y foco en celadón.',
+  },
 ];
 
 /** Semánticos: los que usan los componentes; cada tono los redefine. */
@@ -128,6 +188,10 @@ export const SEMANTIC_COLORS: readonly ColorToken[] = [
   { name: 'accent', role: 'Acento: líneas y estado activo.' },
   { name: 'accent-fg', role: 'Texto dorado.' },
   { name: 'focus', role: 'Anillo de foco de 2 px.' },
+  {
+    name: 'action',
+    role: 'Fondo del botón principal y del filtro activo, con texto fg-inverse.',
+  },
   { name: 'danger', role: 'Errores y acciones destructivas.' },
   { name: 'danger-soft', role: 'Fondo de los avisos de error.' },
   { name: 'success', role: 'Confirmaciones.' },
@@ -144,10 +208,15 @@ export type ContrastPair = {
   kind: ContrastKind;
 };
 
-/** Fondos de la matriz: las tres superficies y, en claro, arena y escenario. */
+/**
+ * Fondos de la matriz: las tres superficies; en claro, también arena y
+ * escenario, y en porcelana, su escenario celadón.
+ */
 export function backgroundsFor(tone: ToneId): string[] {
   const surfaces = ['surface', 'surface-raised', 'surface-sunken'];
-  return tone === 'light' ? [...surfaces, 'stage', 'sand'] : surfaces;
+  if (tone === 'light') return [...surfaces, 'stage', 'sand'];
+  if (tone === 'porcelain') return [...surfaces, 'stage'];
+  return surfaces;
 }
 
 /** Texto: 4,5:1 (WCAG 1.4.3). */
@@ -200,16 +269,16 @@ export function fixedPairs(tone: ToneId): ContrastPair[] {
     min: 4.5,
     kind: 'text',
   });
-  const inverse = text('fg-inverse', 'fg');
+  const inverse = [text('fg-inverse', 'fg'), text('fg-inverse', 'action')];
   const states = [
     text('danger', 'danger-soft'),
     text('success', 'success-soft'),
     text('warning', 'warning-soft'),
   ];
-  if (tone === 'console') return [inverse, ...states];
-  if (tone !== 'light') return [inverse];
+  if (tone === 'console' || tone === 'porcelain') return [...inverse, ...states];
+  if (tone !== 'light') return inverse;
   return [
-    inverse,
+    ...inverse,
     ...states,
     text('ivory', 'ink'),
     text('ivory', 'ink-soft'),

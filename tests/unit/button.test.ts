@@ -15,7 +15,7 @@ describe('Button', () => {
     expect(markup).toMatch(/^<button /);
     expect(markup).toContain('type="button"');
     expect(markup).toContain('min-h-11');
-    expect(markup).toContain('bg-fg text-fg-inverse');
+    expect(markup).toContain('bg-action text-fg-inverse');
   });
 
   it('lg mide 48 px y sm 36 px', () => {

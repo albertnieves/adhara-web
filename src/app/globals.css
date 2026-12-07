@@ -49,6 +49,28 @@
   --color-wire-strong: #5f6b78;
   --color-signal: #4aa8d8;
   --color-signal-soft: #7cc4ea;
+  /*
+   * Porcelana y celadón: la cosmética coreana y japonesa (DECISIONS §202).
+   * Fríos, casi blancos, con el verde celadón de la cerámica de Goryeo.
+   */
+  --color-porcelain: #f5f7f8;
+  --color-porcelain-raised: #ffffff;
+  --color-celadon-band: #d3e3dd;
+  --color-celadon-stage: #dfebe6;
+  --color-ink-cool: #12161b;
+  --color-cool-smoke: #4c5862;
+  --color-line-cool: #cfdcd7;
+  --color-line-cool-strong: #667480;
+  --color-celadon: #648d84;
+  --color-celadon-ink: #355a52;
+  --color-celadon-deep: #2e4f48;
+  --color-celadon-raised: #375a52;
+  --color-celadon-sunken: #26433d;
+  --color-celadon-mist: #c9dbd5;
+  --color-celadon-line: #46665f;
+  --color-celadon-line-strong: #9fb9b2;
+  --color-celadon-soft: #a9c8c0;
+  --color-celadon-pale: #b8d3cc;
 
   /* Semánticos (tono claro). Los componentes usan estos. */
   --color-surface: var(--color-ivory);
@@ -62,6 +84,8 @@
   --color-accent: var(--color-gold);
   --color-accent-fg: var(--color-gold-deep);
   --color-focus: var(--color-gold-deep);
+  /* Fondo del botón principal y del filtro activo; cada tono lo redefine. */
+  --color-action: var(--color-ink);
   --color-danger: #8f2424;
   --color-danger-soft: #f0d9d3;
   --color-success: #33583c;
@@ -177,6 +201,7 @@
     --color-accent: var(--color-gold);
     --color-accent-fg: var(--color-gold-soft);
     --color-focus: var(--color-gold-soft);
+    --color-action: var(--color-ivory);
     --color-danger: #e3958e;
     --color-success: #94c2a0;
     --color-warning: #e2b66c;
@@ -189,6 +214,47 @@
   }
   [data-tone='forest'] {
     --color-surface: var(--color-forest);
+  }
+
+  /*
+   * Cosmética (DECISIONS §202). Porcelana: claro frío; el escenario de las
+   * fotos es celadón claro para que las tarjetas se distingan del fondo y el
+   * botón principal, celadón profundo. Celadón: la banda editorial oscura.
+   * Cada uno redefine todos los semánticos que cambian (también action y el
+   * escenario): una variable que apunta a otra se resuelve donde se declara.
+   */
+  [data-tone='porcelain'] {
+    --color-surface: var(--color-porcelain);
+    --color-surface-raised: var(--color-porcelain-raised);
+    --color-surface-sunken: var(--color-celadon-band);
+    --color-stage: var(--color-celadon-stage);
+    --color-fg: var(--color-ink-cool);
+    --color-fg-muted: var(--color-cool-smoke);
+    --color-fg-inverse: var(--color-porcelain);
+    --color-border: var(--color-line-cool);
+    --color-border-strong: var(--color-line-cool-strong);
+    --color-accent: var(--color-celadon);
+    --color-accent-fg: var(--color-celadon-ink);
+    --color-focus: var(--color-celadon-ink);
+    --color-action: var(--color-celadon-deep);
+  }
+  [data-tone='celadon'] {
+    --color-surface: var(--color-celadon-deep);
+    --color-surface-raised: var(--color-celadon-raised);
+    --color-surface-sunken: var(--color-celadon-sunken);
+    --color-stage: var(--color-celadon-raised);
+    --color-fg: var(--color-porcelain);
+    --color-fg-muted: var(--color-celadon-mist);
+    --color-fg-inverse: var(--color-ink-cool);
+    --color-border: var(--color-celadon-line);
+    --color-border-strong: var(--color-celadon-line-strong);
+    --color-accent: var(--color-celadon-soft);
+    --color-accent-fg: var(--color-celadon-pale);
+    --color-focus: var(--color-celadon-pale);
+    --color-action: var(--color-porcelain);
+    --color-danger: #f6c1bb;
+    --color-success: #b9e3c4;
+    --color-warning: #f0d08f;
   }
 
   /*
@@ -213,6 +279,7 @@
       --color-accent: var(--color-signal);
       --color-accent-fg: var(--color-signal-soft);
       --color-focus: var(--color-signal-soft);
+      --color-action: var(--color-chalk);
       --color-danger: #f2958f;
       --color-danger-soft: #2b1816;
       --color-success: #74cf9a;

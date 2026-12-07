@@ -69,6 +69,9 @@ const TONE_COLORS: Record<ToneId, Map<string, string>> = {
   indigo: new Map([...darkTones, ...ownTone('indigo')]),
   forest: new Map([...darkTones, ...ownTone('forest')]),
   console: consoleTone,
+  /** Bloques propios sobre el tema claro: no heredan de los oscuros. */
+  porcelain: ownTone('porcelain'),
+  celadon: ownTone('celadon'),
 };
 
 function resolve(name: string, tone: Map<string, string>, depth = 0): string {
@@ -126,6 +129,33 @@ describe('bloques de los tonos', () => {
     expect(TONE_COLORS.indigo.get('surface')).toBe('var(--color-indigo-night)');
     expect(TONE_COLORS.forest.get('surface')).toBe('var(--color-forest)');
     expect(() => block("[data-tone='ninguno'] {")).toThrow();
+  });
+
+  it('cada tono redefine el fondo del botón principal (action)', () => {
+    // Una variable que apunta a otra se resuelve donde se declara: si un tono
+    // no redefine action, hereda la tinta del :root aunque su fg cambie.
+    for (const tone of [darkTones, consoleTone, ownTone('porcelain'), ownTone('celadon')])
+      expect(tone.has('action')).toBe(true);
+    expect(theme.get('action')).toBe('var(--color-ink)');
+  });
+
+  it('porcelana y celadón redefinen su escenario y su acento frío', () => {
+    expect(TONE_COLORS.porcelain.get('stage')).toBe(
+      'var(--color-celadon-stage)',
+    );
+    expect(TONE_COLORS.porcelain.get('action')).toBe(
+      'var(--color-celadon-deep)',
+    );
+    expect(TONE_COLORS.celadon.get('surface')).toBe(
+      'var(--color-celadon-deep)',
+    );
+    // Ningún semántico de la cosmética sale del oro ni de la arena.
+    for (const tone of [TONE_COLORS.porcelain, TONE_COLORS.celadon])
+      expect(
+        [...tone].filter(([, value]) =>
+          /--color-(gold|ivory|paper|sand|ink\)|smoke|line\))/.test(value),
+        ),
+      ).toEqual([]);
   });
 
   it('la consola redefine todos los semánticos con su propia paleta', () => {

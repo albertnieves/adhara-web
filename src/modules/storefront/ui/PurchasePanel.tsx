@@ -139,7 +139,7 @@ export function PurchasePanel({
                 onClick={() => setSelectedId(variant.id)}
                 className={`tracking-caps ease-luxe min-h-11 min-w-20 border px-4 text-xs transition-colors duration-(--duration-base) ${
                   variant.id === selectedId
-                    ? 'border-fg bg-fg text-fg-inverse'
+                    ? 'border-action bg-action text-fg-inverse'
                     : 'border-border-strong hover:border-fg'
                 }`}
               >
