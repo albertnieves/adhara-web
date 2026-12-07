@@ -8,7 +8,8 @@ Rama `claude/ecstatic-lamport-tjcutl`. A petición del titular: identificar los 
 - **Decidido con el titular:** factura 2937 y presupuestos 05577–05582 son compras aparte; se borran solo existencias y costes; el albarán es sin IVA.
 - **Sin cargar:** los 4 lotes de la factura 2937 (2.129,16 €, contenido desconocido) y la pág. 2 del albarán 610220016.
 - **Sin código:** solo datos y documentos; no hacen falta `pnpm check` ni E2E.
-- **Siguiente (titular):** mandar la pág. 2 del albarán y el contenido de los lotes; decidir si Asad, Yara y CDN Intense LE se despublican; poner PVP y foto a los borradores que se quieran vender; recuento físico si algo no cuadra.
+- **Decidido después (07/12):** Asad, Yara y CDN Intense LE siguen publicados (como «Agotado»); la pág. 2 del albarán no existe para el titular, así que esas líneas no se cargarán; los PVP de los borradores se fijan más adelante.
+- **Siguiente (titular):** contenido de los lotes, si se conoce; PVP y foto de los borradores que se quieran vender; recuento físico si algo no cuadra.
 
 ## Ayudante del panel sin IA de pago (05–06/12)
 
