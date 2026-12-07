@@ -68,6 +68,7 @@ function product(
 ): StorefrontProduct {
   return {
     id: `id-${slug}`,
+    kind: 'perfume',
     slug,
     name: slug,
     brand: { slug: brand, name: brand.toUpperCase() },

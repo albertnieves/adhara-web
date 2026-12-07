@@ -61,6 +61,7 @@ function product(
 ): StorefrontProduct {
   return {
     id: `id-${slug}`,
+    kind: 'perfume',
     slug,
     name: slug === 'club-de-nuit-intense-man-le' ? 'Club de Nuit' : slug,
     brand: { slug: 'lattafa', name: 'Lattafa' },

@@ -25,6 +25,24 @@ export const CONCENTRATION_NAMES: Record<Concentration, string> = {
 export const AUDIENCES = ['women', 'men', 'unisex'] as const;
 export type Audience = (typeof AUDIENCES)[number];
 
+/** Perfumería árabe o cosmética coreana y japonesa (DECISIONS §202). */
+export const PRODUCT_KINDS = ['perfume', 'cosmetic'] as const;
+export type ProductKind = (typeof PRODUCT_KINDS)[number];
+
+export function isProductKind(value: unknown): value is ProductKind {
+  return PRODUCT_KINDS.includes(value as ProductKind);
+}
+
+/** Ficha de un producto en la tienda: perfume o cosmético. */
+export function productHref(product: { kind: ProductKind; slug: string }):
+  | { pathname: '/perfume/[slug]'; params: { slug: string } }
+  | { pathname: '/cosmetica/[slug]'; params: { slug: string } } {
+  const params = { slug: product.slug };
+  return product.kind === 'cosmetic'
+    ? { pathname: '/cosmetica/[slug]', params }
+    : { pathname: '/perfume/[slug]', params };
+}
+
 export const PRODUCT_STATUSES = ['draft', 'published', 'archived'] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 
@@ -60,6 +78,7 @@ export type ProductMedia = {
 
 export type StorefrontProduct = {
   id: string;
+  kind: ProductKind;
   slug: string;
   name: string;
   brand: { slug: string; name: string };

@@ -92,6 +92,8 @@ export function searchCatalog(
     { slug: string; name: string; count: number }
   >();
   for (const { product } of documents) {
+    // Las casas enlazan su página de perfumes: la cosmética no cuenta (§202).
+    if (product.kind === 'cosmetic') continue;
     const current = brands.get(product.brand.slug);
     if (current) current.count += 1;
     else

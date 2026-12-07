@@ -22,6 +22,7 @@ import type { SearchDocument } from '../../src/modules/catalog/domain/search';
 function product(slug: string, name: string, brand: string): StorefrontProduct {
   return {
     id: slug,
+    kind: 'perfume',
     slug,
     name,
     brand: { slug: brand.toLowerCase().replace(/\s+/g, '-'), name: brand },

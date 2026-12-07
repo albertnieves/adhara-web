@@ -28,6 +28,7 @@ function media(over: Partial<ProductMedia>): ProductMedia {
 function product(over: Partial<StorefrontProduct> = {}): StorefrontProduct {
   return {
     id: 'p1',
+    kind: 'perfume',
     slug: 'asad',
     name: 'Asad',
     brand: { slug: 'lattafa', name: 'Lattafa' },
@@ -82,6 +83,7 @@ describe('merchantFeedItems', () => {
       salePrice: null,
       brand: 'Lattafa',
       productType: 'Perfumes > Lattafa',
+      googleCategory: '479',
     });
   });
 
@@ -207,6 +209,44 @@ describe('merchantFeedItems', () => {
     );
     expect(item!.title).toBe('Lattafa Asad 100 ml');
     expect(item!.description).toBe('Lattafa Asad 100 ml');
+  });
+
+  it('un cosmético lleva su categoría de Google y su tipo (§202)', () => {
+    const [item] = merchantFeedItems(
+      [
+        product({
+          kind: 'cosmetic',
+          name: 'Sérum de arroz',
+          brand: { slug: 'casa-seul', name: 'Casa Seúl' },
+          concentration: null,
+          audience: null,
+          variants: [
+            {
+              id: 'v30',
+              label: '30 ml',
+              sizeMl: null,
+              priceCents: 2490,
+              compareAtCents: null,
+              position: 0,
+            },
+          ],
+        }),
+      ],
+      { v30: 'in_stock' },
+      link,
+      ORIGIN,
+    );
+    expect(item!.title).toBe('Casa Seúl Sérum de arroz 30 ml');
+    expect(item!.productType).toBe('Cosmética > Casa Seúl');
+    expect(item!.googleCategory).toBe('567');
+    const xml = merchantFeedXml([item!], {
+      title: 't',
+      link: 'https://latelierdudesert.com/es',
+      description: 'd',
+    });
+    expect(xml).toContain(
+      '<g:google_product_category>567</g:google_product_category>',
+    );
   });
 });
 

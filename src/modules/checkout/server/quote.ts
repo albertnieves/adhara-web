@@ -1,6 +1,11 @@
 import 'server-only';
 import { createSupabasePublicClient } from '@/lib/supabase/public';
-import type { Availability, ProductMedia } from '@/modules/catalog';
+import type {
+  Availability,
+  ProductKind,
+  ProductMedia,
+} from '@/modules/catalog';
+import { isProductKind } from '@/modules/catalog';
 import type { PromotionOffer } from '@/modules/promotions/domain';
 import { parsePromotionOffers } from '@/modules/promotions/domain';
 import type { ShippingQuote } from '@/modules/shipping';
@@ -10,8 +15,8 @@ import type { CartLine } from '../domain/cart';
 
 /*
  * Presupuesto de la cesta con datos públicos (cliente anónimo, nunca la
- * vista previa del personal): solo formatos activos con PVP de perfumes
- * publicados, su disponibilidad (sin unidades exactas) y las opciones de envío
+ * vista previa del personal): solo formatos activos con PVP de perfumes y
+ * cosméticos publicados, su disponibilidad (sin unidades exactas) y las opciones de envío
  * de cada zona activa para el peso de la cesta (web_shipping_quote, §172) y
  * las promociones vivas con lo que descuentan en ella (web_promotions_quote,
  * §186). Es lo que se enseña antes de pagar; el importe que cuenta lo calcula
@@ -23,6 +28,7 @@ export type QuoteLine = {
   quantity: number;
   /** null: ya no está a la venta (retirado, sin precio o desactivado). */
   product: {
+    kind: ProductKind;
     slug: string;
     name: string;
     brandName: string;
@@ -45,7 +51,7 @@ export type CartQuote = {
 };
 
 const VARIANT_SELECT =
-  'id, label, size_ml, retail_price_cents, product:products!inner(id, slug, name, status, brand:brands!inner(name), media:product_media(url, alt, role, origin, provisional, position))';
+  'id, label, size_ml, retail_price_cents, product:products!inner(id, kind, slug, name, status, brand:brands!inner(name), media:product_media(url, alt, role, origin, provisional, position))';
 
 type Row = {
   id: string;
@@ -54,6 +60,7 @@ type Row = {
   retail_price_cents: number | null;
   product: {
     id: string;
+    kind: string;
     slug: string;
     name: string;
     status: string;
@@ -127,6 +134,7 @@ export async function quoteCart(
     return {
       ...line,
       product: {
+        kind: isProductKind(row.product.kind) ? row.product.kind : 'perfume',
         slug: row.product.slug,
         name: row.product.name,
         brandName: row.product.brand.name,

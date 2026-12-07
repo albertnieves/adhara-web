@@ -4,8 +4,27 @@ import { cache } from 'react';
 import { createSupabasePublicClient } from '@/lib/supabase/public';
 import { fetchAll } from '@/lib/supabase/paginate';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import type { Availability, StorefrontProduct } from '../domain/product';
-import { AVAILABILITY, isAudience, isConcentration } from '../domain/product';
+import type {
+  Availability,
+  ProductKind,
+  StorefrontProduct,
+} from '../domain/product';
+import {
+  AVAILABILITY,
+  isAudience,
+  isConcentration,
+  isProductKind,
+} from '../domain/product';
+import type {
+  CosmeticTexts,
+  StorefrontCosmetic,
+} from '../domain/cosmetic';
+import {
+  isCosmeticCategory,
+  isOriginCountry,
+  isRoutineStep,
+  isSkinType,
+} from '../domain/cosmetic';
 import { withGeneratedProductImage } from '../domain/generated-product-images';
 import type { ScentProfile } from '../domain/scent';
 import { toScentProfile } from '../domain/scent';
@@ -22,10 +41,11 @@ import { toScentProfile } from '../domain/scent';
  */
 
 const PRODUCT_SELECT =
-  'id, slug, name, concentration, audience, featured, position, unboxing_scene, brand:brands!inner(slug, name), variants:product_variants(id, label, size_ml, retail_price_cents, compare_at_price_cents, position), media:product_media(url, alt, role, origin, provisional, position), translations:product_translations(locale, tagline, description)';
+  'id, kind, slug, name, concentration, audience, featured, position, unboxing_scene, brand:brands!inner(slug, name), variants:product_variants(id, label, size_ml, retail_price_cents, compare_at_price_cents, position), media:product_media(url, alt, role, origin, provisional, position), translations:product_translations(locale, tagline, description)';
 
 type Row = {
   id: string;
+  kind: string;
   slug: string;
   name: string;
   concentration: string | null;
@@ -61,6 +81,7 @@ function toProduct(row: Row, locale: string): StorefrontProduct {
   const text = row.translations.find((t) => t.locale === locale);
   return {
     id: row.id,
+    kind: isProductKind(row.kind) ? row.kind : 'perfume',
     slug: row.slug,
     name: row.name,
     brand: row.brand ?? { slug: '', name: '' },
@@ -117,6 +138,10 @@ async function storefrontSource() {
   return supabase ? { supabase, statuses: PUBLIC_STATUSES } : null;
 }
 
+/**
+ * Perfumes de la tienda (colección, casas, catálogo y recorrido olfativos,
+ * portada y búsqueda). La cosmética se lee con listStorefrontCosmetics.
+ */
 export const listStorefrontProducts = cache(
   async (locale: string): Promise<StorefrontProduct[]> => {
     const source = await storefrontSource();
@@ -126,6 +151,7 @@ export const listStorefrontProducts = cache(
         source.supabase
           .from('products')
           .select(PRODUCT_SELECT)
+          .eq('kind', 'perfume' satisfies ProductKind)
           .in('status', source.statuses)
           // RLS ya lo limita para el público; en vista previa el personal ve todo.
           .eq('variants.active', true)
@@ -144,7 +170,8 @@ export const listStorefrontProducts = cache(
 
 /**
  * Lo publicado con el cliente anónimo, sin mirar Draft Mode: para lo que sale
- * de la tienda (el feed de productos, §180), nunca con borradores.
+ * de la tienda (el feed de productos, §180), nunca con borradores. Perfumes y
+ * cosméticos; cada uno lleva su tipo para enlazar su ficha.
  */
 export async function listPublishedProducts(
   locale: string,
@@ -170,6 +197,7 @@ export const getStorefrontProduct = cache(
     const { data, error } = await source.supabase
       .from('products')
       .select(PRODUCT_SELECT)
+      .eq('kind', 'perfume' satisfies ProductKind)
       .in('status', source.statuses)
       // RLS ya lo limita para el público; en vista previa el personal ve todo.
       .eq('variants.active', true)
@@ -182,6 +210,146 @@ export const getStorefrontProduct = cache(
     return data ? withGeneratedProductImage(toProduct(data, locale)) : null;
   },
 );
+
+/*
+ * Cosmética (DECISIONS §202): los mismos datos que un perfume más sus datos de
+ * cosmética (sin ellos no sale: la publicación los exige) y sus textos.
+ */
+const COSMETIC_SELECT = `${PRODUCT_SELECT}, cosmetic:product_cosmetic_details!inner(category, routine_step, origin_country, skin_types, pao_months, inci, responsible_person), cosmetic_texts:product_cosmetic_translations(locale, texture, purpose, usage, warnings)`;
+
+type CosmeticRow = Row & {
+  cosmetic: {
+    category: string;
+    routine_step: number | null;
+    origin_country: string;
+    skin_types: string[];
+    pao_months: number | null;
+    inci: string | null;
+    responsible_person: string | null;
+  } | null;
+  cosmetic_texts: {
+    locale: string;
+    texture: string | null;
+    purpose: string | null;
+    usage: string | null;
+    warnings: string | null;
+  }[];
+};
+
+const clean = (text: string | null | undefined) => text?.trim() || null;
+
+/** Cada texto en el idioma pedido o, si falta, en español (el obligatorio). */
+function cosmeticTexts(
+  rows: CosmeticRow['cosmetic_texts'],
+  locale: string,
+): CosmeticTexts | null {
+  const own = rows.find((row) => row.locale === locale);
+  const es = rows.find((row) => row.locale === 'es');
+  if (!own && !es) return null;
+  const pick = (key: keyof CosmeticTexts) =>
+    clean(own?.[key]) ?? clean(es?.[key]);
+  return {
+    texture: pick('texture'),
+    purpose: pick('purpose'),
+    usage: pick('usage'),
+    warnings: pick('warnings'),
+  };
+}
+
+function toCosmetic(row: CosmeticRow, locale: string): StorefrontCosmetic | null {
+  const details = row.cosmetic;
+  if (
+    !details ||
+    !isCosmeticCategory(details.category) ||
+    !isOriginCountry(details.origin_country)
+  )
+    return null;
+  return {
+    ...withGeneratedProductImage(toProduct(row, locale)),
+    kind: 'cosmetic',
+    cosmetic: {
+      category: details.category,
+      routineStep: isRoutineStep(details.routine_step)
+        ? details.routine_step
+        : null,
+      originCountry: details.origin_country,
+      skinTypes: details.skin_types.filter(isSkinType),
+      paoMonths: details.pao_months,
+      inci: clean(details.inci),
+      responsiblePerson: clean(details.responsible_person),
+    },
+    texts: cosmeticTexts(row.cosmetic_texts, locale),
+  };
+}
+
+export const listStorefrontCosmetics = cache(
+  async (locale: string): Promise<StorefrontCosmetic[]> => {
+    const source = await storefrontSource();
+    if (!source) return [];
+    try {
+      const data = await fetchAll((from, to) =>
+        source.supabase
+          .from('products')
+          .select(COSMETIC_SELECT)
+          .eq('kind', 'cosmetic' satisfies ProductKind)
+          .in('status', source.statuses)
+          .eq('variants.active', true)
+          .order('id')
+          .range(from, to),
+      );
+      return data
+        .map((row) => toCosmetic(row, locale))
+        .filter((item): item is StorefrontCosmetic => item !== null)
+        .sort(byCollectionOrder);
+    } catch (error) {
+      console.error('[catalog] no se pudo leer la cosmética', error);
+      return [];
+    }
+  },
+);
+
+export const getStorefrontCosmetic = cache(
+  async (slug: string, locale: string): Promise<StorefrontCosmetic | null> => {
+    const source = await storefrontSource();
+    if (!source) return null;
+    const { data, error } = await source.supabase
+      .from('products')
+      .select(COSMETIC_SELECT)
+      .eq('kind', 'cosmetic' satisfies ProductKind)
+      .in('status', source.statuses)
+      .eq('variants.active', true)
+      .eq('slug', slug)
+      .maybeSingle();
+    if (error) {
+      console.error('[catalog] no se pudo leer el cosmético', error.message);
+      return null;
+    }
+    return data ? toCosmetic(data, locale) : null;
+  },
+);
+
+/**
+ * Si hay cosmética publicada: el menú, el pie, la portada y el mapa del sitio
+ * solo enlazan la sección entonces. Siempre con el cliente anónimo (la vista
+ * previa del personal no enseña la sección al público).
+ */
+export const hasPublishedCosmetics = cache(async (): Promise<boolean> => {
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return false;
+  const { count, error } = await supabase
+    .from('products')
+    .select('id, cosmetic:product_cosmetic_details!inner(product_id)', {
+      count: 'exact',
+      head: true,
+    })
+    .eq('kind', 'cosmetic' satisfies ProductKind)
+    .eq('status', 'published');
+  if (error) {
+    console.error('[catalog] no se pudo saber si hay cosmética', error.message);
+    return false;
+  }
+  return (count ?? 0) > 0;
+});
 
 /** Estado de disponibilidad por formato (nunca unidades exactas). */
 export async function getAvailability(

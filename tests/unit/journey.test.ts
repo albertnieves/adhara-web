@@ -18,6 +18,7 @@ import type { ScentProfile } from '../../src/modules/catalog/domain/scent';
 function product(slug: string): StorefrontProduct {
   return {
     id: slug,
+    kind: 'perfume',
     slug,
     name: slug,
     brand: { slug: 'casa', name: 'Casa' },

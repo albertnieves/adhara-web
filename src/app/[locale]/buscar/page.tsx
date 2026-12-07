@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Eyebrow, Heading } from '@/components/ui';
 import {
   listScentProfiles,
+  listStorefrontCosmetics,
   listStorefrontProducts,
 } from '@/modules/catalog/server';
 import { alternatesMetadata } from '@/modules/i18n/metadata';
@@ -29,8 +30,8 @@ export async function generateMetadata({
 
 /**
  * Búsqueda de la tienda (roadmap 5, DECISIONS §181): la página es estática y
- * trae los perfumes publicados con su perfil olfativo; se busca en el
- * navegador mientras se escribe (`?q=`).
+ * trae los perfumes publicados con su perfil olfativo y la cosmética (§202);
+ * se busca en el navegador mientras se escribe (`?q=`).
  */
 export default async function SearchPage({
   params,
@@ -39,12 +40,13 @@ export default async function SearchPage({
 }) {
   const { locale } = await params;
   requireLocale(locale);
-  const [t, products, profiles] = await Promise.all([
+  const [t, products, cosmetics, profiles] = await Promise.all([
     getTranslations('search'),
     listStorefrontProducts(locale),
+    listStorefrontCosmetics(locale),
     listScentProfiles(),
   ]);
-  const documents = products.map((product) => ({
+  const documents = [...products, ...cosmetics].map((product) => ({
     product,
     profile: profiles[product.id] ?? null,
   }));

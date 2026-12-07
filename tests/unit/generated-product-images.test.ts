@@ -10,6 +10,7 @@ import { merchantFeedItems } from '@/modules/catalog/domain/merchant-feed';
 
 const product: StorefrontProduct = {
   id: 'p',
+  kind: 'perfume',
   slug: 'asad-bourbon',
   name: 'Asad Bourbon',
   brand: { slug: 'lattafa', name: 'Lattafa' },

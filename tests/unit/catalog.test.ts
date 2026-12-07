@@ -12,6 +12,7 @@ import { findSceneSlug } from '@/modules/unboxing';
 
 const base: StorefrontProduct = {
   id: 'p',
+  kind: 'perfume',
   slug: 'asad',
   name: 'Asad',
   brand: { slug: 'lattafa', name: 'Lattafa' },

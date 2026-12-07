@@ -1,4 +1,8 @@
-import { merchantFeedItems, merchantFeedXml } from '@/modules/catalog';
+import {
+  merchantFeedItems,
+  merchantFeedXml,
+  productHref,
+} from '@/modules/catalog';
 import {
   getAvailability,
   listPublishedProducts,
@@ -50,7 +54,7 @@ export async function GET() {
       const url = new URL(
         getPathname({
           locale: 'es',
-          href: { pathname: '/perfume/[slug]', params: { slug: product.slug } },
+          href: productHref(product),
         }),
         base,
       );

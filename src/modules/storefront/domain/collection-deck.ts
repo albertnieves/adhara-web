@@ -1,10 +1,15 @@
-import type { ProductMedia, StorefrontProduct } from '@/modules/catalog';
+import type {
+  ProductKind,
+  ProductMedia,
+  StorefrontProduct,
+} from '@/modules/catalog';
 import { heroMedia } from '@/modules/catalog';
 
 /** Cartas del abanico de la cabecera de la colección. */
 export const MAX_DECK_CARDS = 4;
 
 export type DeckCard = {
+  kind: ProductKind;
   slug: string;
   name: string;
   brand: string;
@@ -30,6 +35,7 @@ export function deckCards(
     if (!media) continue;
     seen.add(brand);
     cards.push({
+      kind: product.kind,
       slug: product.slug,
       name: product.name,
       brand: product.brand.name,

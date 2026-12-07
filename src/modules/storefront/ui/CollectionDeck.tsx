@@ -9,6 +9,7 @@ import {
 } from 'motion/react';
 import type { PointerEvent } from 'react';
 import { useState } from 'react';
+import { productHref } from '@/modules/catalog';
 import { Link } from '@/modules/i18n';
 import type { DeckCard } from '../domain/collection-deck';
 import { EASE } from './Hero';
@@ -119,10 +120,7 @@ export function CollectionDeck({
                 }}
               >
                 <Link
-                  href={{
-                    pathname: '/perfume/[slug]',
-                    params: { slug: card.slug },
-                  }}
+                  href={productHref(card)}
                   aria-label={`${card.brand} ${card.name}`}
                   className="bg-stage pointer-events-auto relative block aspect-[4/5]"
                   style={{

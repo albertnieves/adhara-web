@@ -16,6 +16,8 @@ import { CONCENTRATION_NAMES, variantLabel } from './product';
 
 /** Health & Beauty > Personal Care > Cosmetics > Perfume & Cologne. */
 export const GOOGLE_PERFUME_CATEGORY = '479';
+/** Health & Beauty > Personal Care > Cosmetics > Skin Care (§202). */
+export const GOOGLE_SKIN_CARE_CATEGORY = '567';
 
 /** Fotos que se pueden enseñar como el producto real. */
 const FEED_ORIGINS = new Set<ProductMedia['origin']>([
@@ -38,6 +40,7 @@ export type FeedItem = {
   salePrice: string | null;
   brand: string;
   productType: string;
+  googleCategory: string;
 };
 
 const amount = (cents: number) => `${(cents / 100).toFixed(2)} EUR`;
@@ -93,6 +96,7 @@ export function merchantFeedItems(
         Number.isSafeInteger(variant.priceCents) &&
         variant.priceCents > 0,
     );
+    const cosmetic = product.kind === 'cosmetic';
     const concentration =
       product.concentration && product.concentration !== 'OTHER'
         ? CONCENTRATION_NAMES[product.concentration]
@@ -131,7 +135,10 @@ export function merchantFeedItems(
         price: amount(before ?? price),
         salePrice: before ? amount(price) : null,
         brand: product.brand.name,
-        productType: `Perfumes > ${product.brand.name}`,
+        productType: `${cosmetic ? 'Cosmética' : 'Perfumes'} > ${product.brand.name}`,
+        googleCategory: cosmetic
+          ? GOOGLE_SKIN_CARE_CATEGORY
+          : GOOGLE_PERFUME_CATEGORY,
       };
     });
   });
@@ -172,7 +179,7 @@ export function merchantFeedXml(
         tag('g:sale_price', item.salePrice),
         tag('g:brand', item.brand),
         tag('g:condition', 'new'),
-        tag('g:google_product_category', GOOGLE_PERFUME_CATEGORY),
+        tag('g:google_product_category', item.googleCategory),
         tag('g:product_type', item.productType),
         '</item>',
       ].join(''),
