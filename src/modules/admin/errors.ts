@@ -15,11 +15,11 @@ const MESSAGES: Record<string, string> = {
   confirmations_required: 'Faltan confirmaciones de la revisión.',
   rate_limited: 'Espera un minuto antes de volver a enviar.',
   forbidden: 'No tienes permiso para esta acción.',
-  forbidden_publish: 'No tienes permiso para publicar o retirar perfumes.',
+  forbidden_publish: 'No tienes permiso para publicar o retirar productos.',
   forbidden_price_change:
     'Cambiar precios exige el permiso de precios y la verificación en dos pasos.',
   publish_requires_priced_variant:
-    'Para publicar, el perfume necesita al menos un formato activo con PVP.',
+    'Para publicar, el producto necesita al menos un formato activo con PVP.',
   publish_requires_cosmetic_details:
     'Para publicar un cosmético faltan datos: INCI, persona responsable, procedencia y, en español, para qué sirve, cómo se usa y advertencias.',
   kind_is_immutable: 'El tipo de producto no se cambia después de crearlo.',

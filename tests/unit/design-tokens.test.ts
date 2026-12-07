@@ -134,7 +134,12 @@ describe('bloques de los tonos', () => {
   it('cada tono redefine el fondo del botón principal (action)', () => {
     // Una variable que apunta a otra se resuelve donde se declara: si un tono
     // no redefine action, hereda la tinta del :root aunque su fg cambie.
-    for (const tone of [darkTones, consoleTone, ownTone('porcelain'), ownTone('celadon')])
+    for (const tone of [
+      darkTones,
+      consoleTone,
+      ownTone('porcelain'),
+      ownTone('celadon'),
+    ])
       expect(tone.has('action')).toBe(true);
     expect(theme.get('action')).toBe('var(--color-ink)');
   });

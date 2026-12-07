@@ -51,4 +51,53 @@ values
   ('00000000-0000-4000-8000-00000000ce02', '{bergamot}', '{rose}', '{amber}',
    '{floral}', '{winter}', '{night}', 'https://example.invalid/centinela');
 
+-- Cosmético ficticio para tests/e2e/cosmetics.spec.ts (DECISIONS §202): marca
+-- propia (sin «centinela» en el nombre, para no cambiar las búsquedas de
+-- perfume), ficha completa y procedencia, porque publicar la exige.
+insert into public.brands (id, slug, name) values
+  ('00000000-0000-4000-8000-00000000c051', 'casa-cosmetica-prueba',
+   'Casa cosmética (prueba)');
+
+insert into public.products (id, brand_id, slug, name, kind) values
+  ('00000000-0000-4000-8000-00000000c052', '00000000-0000-4000-8000-00000000c051',
+   'serum-de-prueba', 'Sérum de prueba (ficticio)', 'cosmetic');
+
+insert into public.product_sources (product_id, source_ref) values
+  ('00000000-0000-4000-8000-00000000c052',
+   'Ficha ficticia de pruebas (tests/fixtures/test-db.sql)');
+
+insert into public.product_translations (product_id, locale, tagline) values
+  ('00000000-0000-4000-8000-00000000c052', 'es', 'Cosmético ficticio de pruebas'),
+  ('00000000-0000-4000-8000-00000000c052', 'ca', 'Cosmètic fictici de proves'),
+  ('00000000-0000-4000-8000-00000000c052', 'en', 'Fictitious test cosmetic');
+
+insert into public.product_variants
+  (id, product_id, label, retail_price_cents, active) values
+  ('00000000-0000-4000-8000-00000000c053', '00000000-0000-4000-8000-00000000c052',
+   '30 ml', 2490, true);
+
+insert into public.product_cosmetic_details
+  (product_id, category, routine_step, origin_country, skin_types, pao_months,
+   inci, responsible_person)
+values
+  ('00000000-0000-4000-8000-00000000c052', 'essence_serum', 3, 'KR',
+   '{dry,sensitive}', 12, 'Aqua, Glycerin, Niacinamide (ficticio)',
+   'Responsable ficticio de pruebas, Calle Inventada 1, 08000 Barcelona');
+
+insert into public.product_cosmetic_translations
+  (product_id, locale, texture, purpose, usage, warnings)
+values
+  ('00000000-0000-4000-8000-00000000c052', 'es', 'Gel ligero',
+   'Finalidad ficticia de pruebas.', 'Modo de uso ficticio.',
+   'Advertencias ficticias.'),
+  ('00000000-0000-4000-8000-00000000c052', 'ca', 'Gel lleuger',
+   'Finalitat fictícia de proves.', 'Mode d’ús fictici.',
+   'Advertiments ficticis.'),
+  ('00000000-0000-4000-8000-00000000c052', 'en', 'Light gel',
+   'Fictitious test purpose.', 'Fictitious directions.',
+   'Fictitious warnings.');
+
+update public.products set status = 'published'
+  where id = '00000000-0000-4000-8000-00000000c052';
+
 commit;

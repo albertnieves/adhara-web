@@ -110,7 +110,11 @@ describe('filterCosmetics', () => {
       routineStep: 5,
       skinTypes: ['oily'],
     }),
-    cosmetic('c', { originCountry: 'JP', category: 'cream', routineStep: 4 }, 'Crème Soyeuse'),
+    cosmetic(
+      'c',
+      { originCountry: 'JP', category: 'cream', routineStep: 4 },
+      'Crème Soyeuse',
+    ),
   ];
   const ids = (items: StorefrontCosmetic[]) => items.map((item) => item.id);
 
@@ -238,8 +242,8 @@ describe('parseCosmeticDetails (panel)', () => {
     expect(parseCosmeticDetails({ ...base, routineStep: '6' }).ok).toBe(false);
     expect(parseCosmeticDetails({ ...base, paoMonths: '0' }).ok).toBe(false);
     expect(parseCosmeticDetails({ ...base, paoMonths: '61' }).ok).toBe(false);
-    expect(
-      parseCosmeticDetails({ ...base, skinTypes: ['grasa'] }).ok,
-    ).toBe(false);
+    expect(parseCosmeticDetails({ ...base, skinTypes: ['grasa'] }).ok).toBe(
+      false,
+    );
   });
 });

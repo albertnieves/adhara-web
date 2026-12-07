@@ -80,6 +80,8 @@ export function SiteSearch({ documents }: { documents: SearchDocument[] }) {
     [documents, deferred, labels],
   );
   const searching = searchTerms(deferred).length > 0;
+  // Con cosmética entre los resultados, «productos» en vez de «perfumes».
+  const mixed = result.products.some((product) => product.kind === 'cosmetic');
 
   // Para empezar: las familias con perfumes y las casas, de más a menos.
   const suggestions = useMemo(() => {
@@ -91,6 +93,8 @@ export function SiteSearch({ documents }: { documents: SearchDocument[] }) {
       { slug: string; name: string; count: number }
     >();
     for (const { product } of documents) {
+      // Las casas enlazan su página de perfumes: la cosmética no cuenta (§202).
+      if (product.kind === 'cosmetic') continue;
       const brand = brands.get(product.brand.slug);
       if (brand) brand.count += 1;
       else
@@ -137,7 +141,7 @@ export function SiteSearch({ documents }: { documents: SearchDocument[] }) {
         className="text-fg-muted tracking-caps mt-6 min-h-5 text-xs uppercase tabular-nums"
       >
         {searching &&
-          t('search.count', {
+          t(mixed ? 'search.countAny' : 'search.count', {
             count: result.products.length,
             query: deferred.trim(),
           })}
@@ -211,7 +215,7 @@ export function SiteSearch({ documents }: { documents: SearchDocument[] }) {
         <section aria-labelledby="buscar-perfumes" className="mt-14">
           <div className="flex items-center justify-between gap-6">
             <Heading level={2} size="h3" id="buscar-perfumes">
-              {t('search.products')}
+              {t(mixed ? 'search.productsAny' : 'search.products')}
             </Heading>
             <ViewToggle view={view} onChange={setView} />
           </div>

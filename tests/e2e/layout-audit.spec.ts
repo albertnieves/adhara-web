@@ -72,6 +72,7 @@ const ROUTES: Route[] = [
   ['/en/houses', 'casas-en'],
   ['/es/casas/no-existe', 'casa-404', 404],
   ['/es/perfume/no-existe', 'ficha-404', 404],
+  ['/en/cosmetics/no-existe', 'cosmetica-ficha-404', 404],
   ['/es/aviso-legal', 'aviso-legal-es'],
   ['/es/condiciones-de-venta', 'condiciones-de-venta-es'],
   ['/ca/privacitat', 'privacidad-ca'],
@@ -123,6 +124,26 @@ test('diseño sin solapes ni desbordes en una ficha publicada', async ({
   expect(brand, 'la ficha enlaza su casa').toBeTruthy();
   await check(page, `/es/casas/${brand}`, 'casa-es');
   await check(page, `/en/houses/${brand}`, 'casa-en');
+});
+
+test('diseño sin solapes ni desbordes en la cosmética publicada', async ({
+  page,
+  request,
+}) => {
+  const section = await request.get('/es/cosmetica');
+  test.skip(
+    section.status() === 404,
+    'No hay cosmética publicada en esta base',
+  );
+  const slug = (await section.text()).match(
+    /href="\/es\/cosmetica\/([a-z0-9-]+)"/,
+  )?.[1];
+  expect(slug, 'la sección enlaza sus fichas').toBeTruthy();
+  await check(page, '/es/cosmetica', 'cosmetica-es');
+  await check(page, '/ca/cosmetica', 'cosmetica-ca');
+  await check(page, '/en/cosmetics', 'cosmetica-en');
+  await check(page, `/es/cosmetica/${slug}`, 'cosmetica-ficha-es');
+  await check(page, `/en/cosmetics/${slug}`, 'cosmetica-ficha-en');
 });
 
 test('la auditoría detecta solapes, desbordes, letra y controles pequeños', async ({

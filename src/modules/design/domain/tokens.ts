@@ -155,13 +155,19 @@ export const PALETTE_COLORS: readonly ColorToken[] = [
     name: 'celadon',
     role: 'Celadón. Acento de la porcelana: líneas y estado activo.',
   },
-  { name: 'celadon-ink', role: 'Celadón tinta. Texto de acento y foco en porcelana.' },
+  {
+    name: 'celadon-ink',
+    role: 'Celadón tinta. Texto de acento y foco en porcelana.',
+  },
   {
     name: 'celadon-deep',
     role: 'Celadón profundo. Botón principal en porcelana y fondo del tono celadón.',
   },
   { name: 'celadon-raised', role: 'Celadón elevado. Tarjetas en celadón.' },
-  { name: 'celadon-sunken', role: 'Celadón hundido. Zonas hundidas en celadón.' },
+  {
+    name: 'celadon-sunken',
+    role: 'Celadón hundido. Zonas hundidas en celadón.',
+  },
   { name: 'celadon-mist', role: 'Niebla celadón. Texto atenuado en celadón.' },
   { name: 'celadon-line', role: 'Línea celadón. Separadores en celadón.' },
   {
@@ -275,7 +281,8 @@ export function fixedPairs(tone: ToneId): ContrastPair[] {
     text('success', 'success-soft'),
     text('warning', 'warning-soft'),
   ];
-  if (tone === 'console' || tone === 'porcelain') return [...inverse, ...states];
+  if (tone === 'console' || tone === 'porcelain')
+    return [...inverse, ...states];
   if (tone !== 'light') return inverse;
   return [
     ...inverse,
