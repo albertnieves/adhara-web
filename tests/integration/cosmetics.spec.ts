@@ -203,7 +203,7 @@ test('tienda: perfume y cosmético en la misma cesta y el mismo pedido', async (
     const buyer = `mixto-${id}@test.invalid`;
     await page.getByLabel('Nombre y apellidos').fill('Cliente mixto');
     await page.getByLabel('Email', { exact: true }).fill(buyer);
-    await page.getByText('He leído y acepto las').click();
+    await page.getByRole('checkbox', { name: /He leído y acepto las/ }).check();
     await page
       .getByRole('button', { name: 'Confirmar pedido y pagar' })
       .click();
