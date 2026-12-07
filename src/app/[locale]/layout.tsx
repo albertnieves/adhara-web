@@ -5,6 +5,7 @@ import { getMessages, getTranslations } from 'next-intl/server';
 import { draftMode } from 'next/headers';
 import { accountsEnabled } from '@/modules/account/server';
 import { BRAND_NAME } from '@/modules/brand';
+import { hasPublishedCosmetics } from '@/modules/catalog/server';
 import { checkoutEnabled } from '@/modules/checkout/server';
 import { routing } from '@/modules/i18n';
 import { requireLocale } from '@/modules/i18n/server';
@@ -51,10 +52,11 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   requireLocale(locale);
-  const [messages, t, draft] = await Promise.all([
+  const [messages, t, draft, cosmetics] = await Promise.all([
     getMessages(),
     getTranslations('nav'),
     draftMode(),
+    hasPublishedCosmetics(),
   ]);
   // Analítica y publicidad (DECISIONS §179): solo los proveedores con ID, y
   // nada en la vista previa del personal.
@@ -70,7 +72,11 @@ export default async function LocaleLayout({
           >
             {t('skip')}
           </a>
-          <Header cart={checkoutEnabled()} account={accountsEnabled()} />
+          <Header
+            cart={checkoutEnabled()}
+            account={accountsEnabled()}
+            cosmetics={cosmetics}
+          />
           <div id="contenido">{children}</div>
           <Footer />
           <LegalConsent vendors={activeVendors(tracking)} />

@@ -46,16 +46,22 @@ function LanguageLinks({
   );
 }
 
+/** «Cosmética» lleva un punto de acento mientras sea novedad; se quita a mano. */
+const COSMETICS_IS_NEW = true;
+
 /**
  * `cart`: con el checkout encendido (WEB_CHECKOUT), enlace a la cesta.
  * `account`: con la cuenta de cliente (CUSTOMER_ACCOUNTS), enlace a la cuenta.
+ * `cosmetics`: con algún cosmético publicado, enlace a la sección (§202).
  */
 export function Header({
   cart = false,
   account = false,
+  cosmetics = false,
 }: {
   cart?: boolean;
   account?: boolean;
+  cosmetics?: boolean;
 }) {
   const t = useTranslations('nav');
   const tSearch = useTranslations('search');
@@ -88,12 +94,14 @@ export function Header({
   }, [open]);
 
   const transparent = overlayPage && !scrolled && !open;
+  // En la cosmética, la cabecera toma el tono de la sección (§202).
+  const inCosmetics = pathname.startsWith('/cosmetica');
 
   return (
     <>
       <header
         // Sobre el vídeo de la portada, los semánticos del tono oscuro.
-        data-tone={transparent ? 'dark' : undefined}
+        data-tone={transparent ? 'dark' : inCosmetics ? 'porcelain' : undefined}
         className={`text-fg fixed inset-x-0 top-0 z-40 border-b transition-[background-color,color,border-color,backdrop-filter] duration-700 ease-(--ease-luxe) ${
           transparent
             ? 'border-transparent bg-transparent'
@@ -132,10 +140,27 @@ export function Header({
             >
               {t('scentCatalog')}
             </Link>
-            {/* Desde 1280 px: a 1024 px, en catalán, no cabía junto al logotipo. */}
+            {cosmetics && (
+              <Link
+                href="/cosmetica"
+                className="link-underline text-2xs tracking-caps-lg hidden items-center gap-2 uppercase lg:inline-flex"
+                aria-current={inCosmetics ? 'page' : undefined}
+              >
+                {t('cosmetics')}
+                {COSMETICS_IS_NEW && (
+                  <span className="bg-accent size-1.5 rounded-full">
+                    <span className="sr-only">{` · ${t('new')}`}</span>
+                  </span>
+                )}
+              </Link>
+            )}
+            {/*
+             * Desde 1280 px (con «Cosmética», desde 1536 px): a 1024 px, en
+             * catalán, no cabía junto al logotipo.
+             */}
             <Link
               href={{ pathname: '/', hash: 'experiencia' }}
-              className="link-underline text-2xs tracking-caps-lg hidden uppercase xl:inline"
+              className={`link-underline text-2xs tracking-caps-lg hidden uppercase ${cosmetics ? '2xl:inline' : 'xl:inline'}`}
             >
               {t('experience')}
             </Link>
@@ -216,6 +241,9 @@ export function Header({
                     href: '/catalogo-olfativo' as const,
                     label: t('scentCatalog'),
                   },
+                  ...(cosmetics
+                    ? [{ href: '/cosmetica' as const, label: t('cosmetics') }]
+                    : []),
                   { href: '/casas' as const, label: t('houses') },
                   ...(account
                     ? [{ href: '/cuenta' as const, label: t('accountLabel') }]

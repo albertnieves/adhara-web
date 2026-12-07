@@ -11,6 +11,7 @@ import {
 } from '@/modules/catalog';
 import {
   getAvailability,
+  listStorefrontCosmetics,
   listStorefrontProducts,
 } from '@/modules/catalog/server';
 import { checkoutEnabled } from '@/modules/checkout/server';
@@ -49,13 +50,16 @@ export default async function Home({
 }) {
   const { locale } = await params;
   requireLocale(locale);
-  const [t, tCatalog, products, editorial, store] = await Promise.all([
-    getTranslations('home'),
-    getTranslations('catalog'),
-    listStorefrontProducts(locale),
-    readStoreContent('home', locale),
-    readStoreContent('store', 'es'),
-  ]);
+  const [t, tCatalog, tCosmetics, products, cosmetics, editorial, store] =
+    await Promise.all([
+      getTranslations('home'),
+      getTranslations('catalog'),
+      getTranslations('cosmetics'),
+      listStorefrontProducts(locale),
+      listStorefrontCosmetics(locale),
+      readStoreContent('home', locale),
+      readStoreContent('store', 'es'),
+    ]);
   const content = editorial ? homeContent.parse(editorial.payload) : null;
   const details = store ? storeContent.parse(store.payload) : STORE_DEFAULTS;
   // Con la venta encendida, lo agotado no abre la portada (§195): los
@@ -66,6 +70,19 @@ export default async function Home({
         await getAvailability(products.map((product) => product.id)),
       )
     : new Set<string>();
+  // Banda de la cosmética (§202): tres, destacados primero y sin agotados.
+  const cosmeticsSoldOut = checkoutEnabled()
+    ? soldOutProductIds(
+        cosmetics,
+        await getAvailability(cosmetics.map((product) => product.id)),
+      )
+    : new Set<string>();
+  const skinRitual = [
+    ...cosmetics.filter((p) => p.featured),
+    ...cosmetics.filter((p) => !p.featured),
+  ]
+    .filter((p) => !cosmeticsSoldOut.has(p.id))
+    .slice(0, 3);
   const featured = availableFirst(
     products.some((p) => p.featured)
       ? products.filter((p) => p.featured)
@@ -197,6 +214,56 @@ export default async function Home({
             </Reveal>
           </div>
         </section>
+
+        {skinRitual.length > 0 && (
+          <section
+            data-tone="porcelain"
+            aria-labelledby="ritual-de-la-piel"
+            className="bg-surface text-fg"
+          >
+            <div className="mx-auto grid max-w-[90rem] items-center gap-14 px-5 py-28 sm:px-10 sm:py-36 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+              <Reveal className="max-w-md">
+                <Eyebrow className="flex items-center gap-2">
+                  <Star className="text-accent size-3" />
+                  {tCosmetics('homeEyebrow')}
+                </Eyebrow>
+                <Heading
+                  id="ritual-de-la-piel"
+                  level={2}
+                  size="h1"
+                  className="mt-4"
+                >
+                  {tCosmetics('homeTitleLead')}
+                  <br />
+                  <em className="text-accent-fg">
+                    {tCosmetics('homeTitleAccent')}
+                  </em>
+                </Heading>
+                <p className="text-fg-muted mt-8 text-lg leading-relaxed">
+                  {tCosmetics('homeBody')}
+                </p>
+                <Link
+                  href="/cosmetica"
+                  className={buttonClass('primary', 'lg', 'mt-10')}
+                >
+                  {tCosmetics('homeCta')}
+                </Link>
+              </Reveal>
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-10 sm:grid-cols-3 sm:gap-x-6">
+                {skinRitual.map((product, index) => (
+                  <Reveal
+                    as="li"
+                    key={product.id}
+                    delay={index * 0.12}
+                    className="min-w-0"
+                  >
+                    <ProductCard product={product} compact />
+                  </Reveal>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         {houses.length > 0 && (
           <section className="py-28 sm:py-36">

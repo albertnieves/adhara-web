@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Eyebrow, Heading, Price } from '@/components/ui';
-import type { StorefrontProduct } from '@/modules/catalog';
+import type { StorefrontCosmetic, StorefrontProduct } from '@/modules/catalog';
 import {
   heroMedia,
   lowestPrice,
@@ -14,7 +14,8 @@ import { CardStage } from './CardStage';
 /**
  * Tarjeta de la colección: la foto va en una vitrina que se inclina hacia el
  * cursor (`CardStage`) y, si hay una segunda imagen (la caja), aparece con un
- * fundido. Los perfumes con escena llevan la marca «Vista 3D». `compact` es la
+ * fundido. Los perfumes con escena llevan la marca «Vista 3D» y los cosméticos,
+ * su origen (§202), con la categoría en la línea de detalle. `compact` es la
  * de la cuadrícula de dos columnas del móvil; desde 640 px es igual que la
  * normal.
  */
@@ -24,7 +25,7 @@ export function ProductCard({
   compact = false,
   soldOut = false,
 }: {
-  product: StorefrontProduct;
+  product: StorefrontProduct | StorefrontCosmetic;
   priority?: boolean;
   compact?: boolean;
   /** Sin existencias de ningún formato: lo dice la tarjeta (§195). */
@@ -39,12 +40,15 @@ export function ProductCard({
   const sizes = product.variants.map(variantLabel).join(' · ');
   const inset = compact ? 'inset-3 sm:inset-6' : 'inset-6';
   const imageSizes = `(min-width: 1024px) 25vw, (min-width: 640px) 45vw, ${compact ? '45vw' : '90vw'}`;
+  const cosmetic = 'cosmetic' in product ? product.cosmetic : null;
+  const kindLabel = cosmetic
+    ? t(`cosmetics.category.${cosmetic.category}`)
+    : product.concentration
+      ? t(`concentration.${product.concentration}`)
+      : null;
 
   return (
-    <Link
-      href={productHref(product)}
-      className="group block min-w-0"
-    >
+    <Link href={productHref(product)} className="group block min-w-0">
       <CardStage
         media={media}
         alternate={alternate}
@@ -54,7 +58,12 @@ export function ProductCard({
         priority={priority}
         inset={inset}
       >
-        {findSceneSlug(product.unboxingScene) && (
+        {cosmetic && (
+          <span className="bg-surface-raised text-fg text-2xs tracking-caps absolute top-3 left-3 px-2 py-1 font-sans font-semibold uppercase">
+            {t(`cosmetics.origin.${cosmetic.originCountry}`)}
+          </span>
+        )}
+        {!cosmetic && findSceneSlug(product.unboxingScene) && (
           <span className="bg-surface-raised text-fg text-2xs tracking-caps absolute top-3 left-3 px-2 py-1 font-sans font-semibold uppercase">
             {t('product.scene3d')}
           </span>
@@ -71,12 +80,7 @@ export function ProductCard({
           {product.name}
         </Heading>
         <p className="text-fg-muted mt-1 text-xs">
-          {[
-            product.concentration
-              ? t(`concentration.${product.concentration}`)
-              : null,
-            sizes !== '—' ? sizes : null,
-          ]
+          {[kindLabel, sizes !== '—' ? sizes : null]
             .filter(Boolean)
             .join(' · ')}
         </p>

@@ -1,4 +1,5 @@
 import NextLink from 'next/link';
+import { hasPublishedCosmetics } from '@/modules/catalog/server';
 import { readStoreContent } from '@/modules/content/server';
 import { storeContent, STORE_DEFAULTS } from '@/modules/content';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -19,6 +20,7 @@ export async function Footer() {
   const legal = LEGAL_COPY[(await getLocale()) as Locale];
   const nav = await getTranslations('nav');
   const cookieChoice = activeVendors(serverTrackingConfig()).length > 0;
+  const cosmetics = await hasPublishedCosmetics();
   return (
     <footer
       data-tone="dark"
@@ -44,6 +46,13 @@ export async function Footer() {
                 {nav('scentCatalog')}
               </Link>
             </li>
+            {cosmetics && (
+              <li>
+                <Link href="/cosmetica" className="link-underline">
+                  {nav('cosmetics')}
+                </Link>
+              </li>
+            )}
             <li>
               <Link href="/casas" className="link-underline">
                 {nav('houses')}

@@ -1,5 +1,8 @@
 export { CatalogBrowser } from './ui/CatalogBrowser';
 export { CollectionDeck } from './ui/CollectionDeck';
+export { CosmeticFacts } from './ui/CosmeticFacts';
+export { CosmeticsBrowser } from './ui/CosmeticsBrowser';
+export { RoutineSteps } from './ui/RoutineSteps';
 export { deckCards } from './domain/collection-deck';
 export { FAQ_ANCHOR, Faq } from './ui/Faq';
 export { Footer } from './ui/Footer';
