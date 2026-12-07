@@ -1214,6 +1214,88 @@ export type Database = {
         };
         Relationships: [];
       };
+      product_cosmetic_details: {
+        Row: {
+          category: string;
+          inci: string | null;
+          origin_country: string;
+          pao_months: number | null;
+          product_id: string;
+          responsible_person: string | null;
+          routine_step: number | null;
+          skin_types: string[];
+          updated_at: string;
+        };
+        Insert: {
+          category: string;
+          inci?: string | null;
+          origin_country: string;
+          pao_months?: number | null;
+          product_id: string;
+          responsible_person?: string | null;
+          routine_step?: number | null;
+          skin_types?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          category?: string;
+          inci?: string | null;
+          origin_country?: string;
+          pao_months?: number | null;
+          product_id?: string;
+          responsible_person?: string | null;
+          routine_step?: number | null;
+          skin_types?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'product_cosmetic_details_product_id_fkey';
+            columns: ['product_id'];
+            isOneToOne: true;
+            referencedRelation: 'products';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      product_cosmetic_translations: {
+        Row: {
+          locale: string;
+          product_id: string;
+          purpose: string | null;
+          texture: string | null;
+          updated_at: string;
+          usage: string | null;
+          warnings: string | null;
+        };
+        Insert: {
+          locale: string;
+          product_id: string;
+          purpose?: string | null;
+          texture?: string | null;
+          updated_at?: string;
+          usage?: string | null;
+          warnings?: string | null;
+        };
+        Update: {
+          locale?: string;
+          product_id?: string;
+          purpose?: string | null;
+          texture?: string | null;
+          updated_at?: string;
+          usage?: string | null;
+          warnings?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'product_cosmetic_translations_product_id_fkey';
+            columns: ['product_id'];
+            isOneToOne: false;
+            referencedRelation: 'products';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       product_media: {
         Row: {
           alt: string | null;
@@ -1433,6 +1515,7 @@ export type Database = {
           created_at: string;
           featured: boolean;
           id: string;
+          kind: string;
           name: string;
           position: number;
           published_at: string | null;
@@ -1448,6 +1531,7 @@ export type Database = {
           created_at?: string;
           featured?: boolean;
           id?: string;
+          kind?: string;
           name: string;
           position?: number;
           published_at?: string | null;
@@ -1463,6 +1547,7 @@ export type Database = {
           created_at?: string;
           featured?: boolean;
           id?: string;
+          kind?: string;
           name?: string;
           position?: number;
           published_at?: string | null;
