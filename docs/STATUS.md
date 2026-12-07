@@ -1,4 +1,15 @@
-# Estado real — 06/12/2026
+# Estado real — 07/12/2026
+
+## Existencias de apertura desde los albaranes (07/12)
+
+Rama `claude/ecstatic-lamport-tjcutl`. A petición del titular: identificar los perfumes y su precio de compra unitario en las fotos de los albaranes, registrarlos y borrar lo anterior (de prueba). Decisión §202.
+
+- **Aplicado en `atelier-dev` (07/12, con permiso del titular):** `supabase/data/20261207_existencias_albaranes.sql` y los costes aparte (no se suben). 501 unidades en 167 formatos, todos con coste sin IVA; 23 perfumes nuevos en borrador. Comprobado después: suma 501, 167 costes, ningún formato con unidades sin coste, sin reservas, 47 de 50 publicados con unidades (a cero: Asad, Yara y Club de Nuit Intense Man LE) y la tabla `internal._inv_20261113` borrada.
+- **Decidido con el titular:** factura 2937 y presupuestos 05577–05582 son compras aparte; se borran solo existencias y costes; el albarán es sin IVA.
+- **Sin cargar:** los 4 lotes de la factura 2937 (2.129,16 €, contenido desconocido) y la pág. 2 del albarán 610220016.
+- **Sin código:** solo datos y documentos; no hacen falta `pnpm check` ni E2E.
+- **Decidido después (07/12):** Asad, Yara y CDN Intense LE siguen publicados (como «Agotado»); la pág. 2 del albarán no existe para el titular, así que esas líneas no se cargarán; los PVP de los borradores se fijan más adelante.
+- **Siguiente (titular):** contenido de los lotes, si se conoce; PVP y foto de los borradores que se quieran vender; recuento físico si algo no cuadra.
 
 ## Ayudante del panel sin IA de pago (05–06/12)
 
