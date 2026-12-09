@@ -340,12 +340,14 @@ export default async function ControlHome() {
         >
           Nueva tarea
         </Link>
-        <Link
-          href="/admin/control/costes/nuevo"
-          className={buttonClass('outline', 'md')}
-        >
-          Añadir coste
-        </Link>
+        <span className="hidden xl:contents">
+          <Link
+            href="/admin/control/costes/nuevo"
+            className={buttonClass('outline', 'md')}
+          >
+            Añadir coste
+          </Link>
+        </span>
       </ConsoleHeader>
 
       {featured && roadProgress ? (
@@ -513,7 +515,7 @@ export default async function ControlHome() {
         )}
       </ConsoleSection>
 
-      <div className="mt-10 grid gap-8 xl:grid-cols-3">
+      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-3">
         <ConsoleSection
           id="urgente"
           title="Lo urgente"
@@ -614,138 +616,145 @@ export default async function ControlHome() {
           )}
         </ConsoleSection>
       </div>
-      {hasSales ? (
-        <>
-          <ConsoleSection id="mes" title="Negocio este mes">
-            <div className="grid grid-cols-4 gap-3">
-              <KeyFigure
-                label="Ventas sin IVA"
-                value={euros(current.netSalesCents)}
-                note={`${signedPercent(salesChange)} frente a ${monthLongLabel(previous.month)} · ${current.soldUnits - current.returnedUnits} uds`}
-                href="/admin/control/negocio"
-              />
-              <KeyFigure
-                label="Margen bruto"
-                value={euros(current.grossMarginCents)}
-                note={`${percent(current.marginBp)} sobre ventas, tras el coste de lo vendido`}
-                href="/admin/control/negocio"
-              />
-              <KeyFigure
-                label="Costes del negocio"
-                value={euros(current.expensesCents)}
-                note={`Pagados este mes · fijos: ${euros(fixedBusiness)} al mes`}
-                href="/admin/control/costes"
-              />
-              <KeyFigure
-                label="Beneficio"
-                value={euros(current.profitCents)}
-                tone={current.profitCents < 0 ? 'alert' : 'default'}
-                note="Margen bruto − costes del negocio"
-                href="/admin/control/negocio"
-              />
-            </div>
-            {(current.estimatedGrossCents !== 0 ||
-              current.uncostedUnits > 0 ||
-              current.unpricedUnits > 0) && (
-              <p className="text-fg-muted mt-2 max-w-3xl text-xs leading-relaxed">
-                {current.estimatedGrossCents !== 0 &&
-                  `Incluye ${euros(current.estimatedGrossCents)} con IVA estimados con el PVP vigente (ventas sin precio cobrado). `}
-                {current.unpricedUnits > 0 &&
-                  `${current.unpricedUnits} uds vendidas sin precio ni PVP no cuentan. `}
-                {current.uncostedUnits > 0 &&
-                  `${current.uncostedUnits} uds sin coste: el margen real es menor.`}
-              </p>
-            )}
-            <div className="mt-6 grid grid-cols-2 gap-8">
-              <MonthBars
-                title="Beneficio por mes"
-                data={rows.map((r) => ({
-                  month: r.month,
-                  value: r.profitCents,
-                }))}
-                format={euros}
-                highlight={current.month}
-              />
-              <MonthBars
-                title="Ventas sin IVA por mes"
-                data={rows.map((r) => ({
-                  month: r.month,
-                  value: r.netSalesCents,
-                }))}
-                format={euros}
-                highlight={current.month}
-              />
-            </div>
-          </ConsoleSection>
-
-          <div className="mt-10 grid grid-cols-3 gap-8">
-            <ConsoleSection
-              id="suben"
-              title="Suben"
-              className=""
-              action={<MoreLink href="/admin/control/productos?tendencia=up" />}
-            >
-              <MoverList
-                rows={risers}
-                empty="Ningún perfume sube con datos suficientes."
-              />
-            </ConsoleSection>
-            <ConsoleSection
-              id="bajan"
-              title="Bajan"
-              className=""
-              action={
-                <MoreLink href="/admin/control/productos?tendencia=down" />
-              }
-            >
-              <MoverList
-                rows={fallers}
-                empty="Ningún perfume baja con datos suficientes."
-              />
-            </ConsoleSection>
-            <ConsoleSection
-              id="vistos"
-              title="Más vistos (7 días)"
-              className=""
-              action={<MoreLink href="/admin/control/atencion?periodo=7" />}
-            >
-              {mostViewed.length === 0 ? (
-                <p className="text-fg-muted text-sm">
-                  Sin visitas esta semana.
+      <p className="text-fg-muted border-border mt-10 border-y py-3 text-sm xl:hidden">
+        Ventas, productos y costes se ven en el ordenador.
+      </p>
+      <div className="hidden xl:block">
+        {hasSales ? (
+          <>
+            <ConsoleSection id="mes" title="Negocio este mes">
+              <div className="grid grid-cols-4 gap-3">
+                <KeyFigure
+                  label="Ventas sin IVA"
+                  value={euros(current.netSalesCents)}
+                  note={`${signedPercent(salesChange)} frente a ${monthLongLabel(previous.month)} · ${current.soldUnits - current.returnedUnits} uds`}
+                  href="/admin/control/negocio"
+                />
+                <KeyFigure
+                  label="Margen bruto"
+                  value={euros(current.grossMarginCents)}
+                  note={`${percent(current.marginBp)} sobre ventas, tras el coste de lo vendido`}
+                  href="/admin/control/negocio"
+                />
+                <KeyFigure
+                  label="Costes del negocio"
+                  value={euros(current.expensesCents)}
+                  note={`Pagados este mes · fijos: ${euros(fixedBusiness)} al mes`}
+                  href="/admin/control/costes"
+                />
+                <KeyFigure
+                  label="Beneficio"
+                  value={euros(current.profitCents)}
+                  tone={current.profitCents < 0 ? 'alert' : 'default'}
+                  note="Margen bruto − costes del negocio"
+                  href="/admin/control/negocio"
+                />
+              </div>
+              {(current.estimatedGrossCents !== 0 ||
+                current.uncostedUnits > 0 ||
+                current.unpricedUnits > 0) && (
+                <p className="text-fg-muted mt-2 max-w-3xl text-xs leading-relaxed">
+                  {current.estimatedGrossCents !== 0 &&
+                    `Incluye ${euros(current.estimatedGrossCents)} con IVA estimados con el PVP vigente (ventas sin precio cobrado). `}
+                  {current.unpricedUnits > 0 &&
+                    `${current.unpricedUnits} uds vendidas sin precio ni PVP no cuentan. `}
+                  {current.uncostedUnits > 0 &&
+                    `${current.uncostedUnits} uds sin coste: el margen real es menor.`}
                 </p>
-              ) : (
-                <ol className="divide-border border-border divide-y border-y">
-                  {mostViewed.map((r) => (
-                    <li key={r.productId}>
-                      <Link
-                        href={`/admin/control/productos/${r.productId}`}
-                        className={rowLink}
-                      >
-                        <span className="truncate">
-                          {productNames.get(r.productId) ?? 'Perfume'}
-                        </span>
-                        <span className="text-fg-muted shrink-0 font-mono text-xs tabular-nums">
-                          {integer(r.score)}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
               )}
+              <div className="mt-6 grid grid-cols-2 gap-8">
+                <MonthBars
+                  title="Beneficio por mes"
+                  data={rows.map((r) => ({
+                    month: r.month,
+                    value: r.profitCents,
+                  }))}
+                  format={euros}
+                  highlight={current.month}
+                />
+                <MonthBars
+                  title="Ventas sin IVA por mes"
+                  data={rows.map((r) => ({
+                    month: r.month,
+                    value: r.netSalesCents,
+                  }))}
+                  format={euros}
+                  highlight={current.month}
+                />
+              </div>
             </ConsoleSection>
-          </div>
-        </>
-      ) : (
-        <ConsoleSection id="mes" title="Negocio">
-          <p className="text-fg-muted border-border border-y py-3 text-sm">
-            Aún sin ventas registradas. Cuando las haya, aquí salen las ventas,
-            el margen y el beneficio del mes.{' '}
-            <Link href="/admin/control/negocio" className="text-fg underline">
-              Ventas y beneficio
-            </Link>
-          </p>
-        </ConsoleSection>
-      )}
+
+            <div className="mt-10 grid grid-cols-3 gap-8">
+              <ConsoleSection
+                id="suben"
+                title="Suben"
+                className=""
+                action={
+                  <MoreLink href="/admin/control/productos?tendencia=up" />
+                }
+              >
+                <MoverList
+                  rows={risers}
+                  empty="Ningún perfume sube con datos suficientes."
+                />
+              </ConsoleSection>
+              <ConsoleSection
+                id="bajan"
+                title="Bajan"
+                className=""
+                action={
+                  <MoreLink href="/admin/control/productos?tendencia=down" />
+                }
+              >
+                <MoverList
+                  rows={fallers}
+                  empty="Ningún perfume baja con datos suficientes."
+                />
+              </ConsoleSection>
+              <ConsoleSection
+                id="vistos"
+                title="Más vistos (7 días)"
+                className=""
+                action={<MoreLink href="/admin/control/atencion?periodo=7" />}
+              >
+                {mostViewed.length === 0 ? (
+                  <p className="text-fg-muted text-sm">
+                    Sin visitas esta semana.
+                  </p>
+                ) : (
+                  <ol className="divide-border border-border divide-y border-y">
+                    {mostViewed.map((r) => (
+                      <li key={r.productId}>
+                        <Link
+                          href={`/admin/control/productos/${r.productId}`}
+                          className={rowLink}
+                        >
+                          <span className="truncate">
+                            {productNames.get(r.productId) ?? 'Perfume'}
+                          </span>
+                          <span className="text-fg-muted shrink-0 font-mono text-xs tabular-nums">
+                            {integer(r.score)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </ConsoleSection>
+            </div>
+          </>
+        ) : (
+          <ConsoleSection id="mes" title="Negocio">
+            <p className="text-fg-muted border-border border-y py-3 text-sm">
+              Aún sin ventas registradas. Cuando las haya, aquí salen las
+              ventas, el margen y el beneficio del mes.{' '}
+              <Link href="/admin/control/negocio" className="text-fg underline">
+                Ventas y beneficio
+              </Link>
+            </p>
+          </ConsoleSection>
+        )}
+      </div>
     </main>
   );
 }

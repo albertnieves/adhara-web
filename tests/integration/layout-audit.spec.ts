@@ -15,8 +15,9 @@ import { admin, login, makeControlOwner, psql, user } from './support';
  * pantallas con sesión de administrador del sistema y MFA, a 390, 768, 1280
  * y 1440 px. Desde DS-11 exige además controles de 44 px de alto
  * (criterio 8) y ninguna infracción de axe (criterio 6). La consola del
- * titular (/admin/control) es solo para escritorio: sus pantallas se auditan
- * a 1280 y 1440 px, y el aviso que la sustituye por debajo, a 390 y 768.
+ * titular (/admin/control) se audita a 1280 y 1440 px; Hoy, Resumen, Hitos
+ * y Tareas, también a 390 y 768 (se usan en el móvil), y el aviso que
+ * sustituye al resto por debajo de 1280, a 390 y 768.
  */
 
 const ROUTES = [
@@ -65,6 +66,9 @@ const CONSOLE_ROUTES = [
   '/admin/control/atencion',
   '/admin/control/costes',
   '/admin/control/costes/nuevo',
+  '/admin/control/hoy',
+  '/admin/control/hitos',
+  '/admin/control/hitos/nuevo',
   '/admin/control/tareas',
   '/admin/control/tareas/nueva',
   '/admin/control/entregas',
@@ -335,12 +339,34 @@ test('consola: escritorio sin solapes ni desbordes y aviso por debajo de 1280 px
     },
   });
 
-  // Por debajo de 1280 px, la misma URL (200, sin redirigir) da el aviso con
-  // el enlace al panel de la tienda; el contenido de la consola no se ve.
+  // Por debajo de 1280 px, Hoy, Resumen, Hitos y Tareas se usan con pestañas
+  // abajo; el resto (200, sin redirigir) da el aviso con el enlace al panel.
   const reports = [...desktop.reports];
   const violations = [...desktop.violations];
+  const tabs = page.getByRole('navigation', { name: 'Consola en el móvil' });
+  const mobile = await auditAll(
+    page,
+    [
+      '/admin/control/hoy',
+      '/admin/control',
+      '/admin/control/hitos',
+      '/admin/control/tareas',
+    ],
+    [390, 768],
+    {
+      suffix: '-movil',
+      after: async () => {
+        await expect(tabs).toBeVisible();
+        await expect(nav).toBeHidden();
+        await expect(notice).toBeHidden();
+      },
+    },
+  );
+  reports.push(...mobile.reports);
+  violations.push(...mobile.violations);
+
   for (const width of [390, 768]) {
-    const small = await auditAll(page, ['/admin/control'], [width], {
+    const small = await auditAll(page, ['/admin/control/costes'], [width], {
       suffix: `-aviso-${width}`,
       after: async () => {
         await expect(notice).toBeVisible();
@@ -350,6 +376,7 @@ test('consola: escritorio sin solapes ni desbordes y aviso por debajo de 1280 px
         const box = await back.boundingBox();
         expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
         await expect(nav).toBeHidden();
+        await expect(tabs).toHaveCount(0);
       },
     });
     reports.push(...small.reports);

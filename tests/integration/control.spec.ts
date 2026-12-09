@@ -206,9 +206,9 @@ test('control: hitos, criterios contrastados con los datos y Hoy', async ({
     .getByRole('link', { name: task });
   await expect(own).toBeVisible();
   // La actividad del hito recoge el alta.
-  await expect(
-    page.getByRole('region', { name: 'Actividad' }),
-  ).toContainText('Nueva tarea');
+  await expect(page.getByRole('region', { name: 'Actividad' })).toContainText(
+    'Nueva tarea',
+  );
 
   // Se vuelve criterio con comprobación y se marca hecha: los datos no cuadran.
   await own.click();
@@ -256,6 +256,48 @@ test('control: hitos, criterios contrastados con los datos y Hoy', async ({
   await expect(page.getByRole('link', { name: milestone })).toHaveCount(0);
   await page.goto('/admin/control/tareas?ver=todas&hito=ninguno');
   await expect(page.getByRole('link', { name: task })).toBeVisible();
+});
+
+test('control: en el móvil, Hoy, tareas y el manifiesto de la app', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const email = await user('system_admin');
+  makeControlOwner(email);
+  await login(page, email);
+  const id = randomUUID().slice(0, 8);
+  const task = `Llamar a la asesoría ${id}`;
+
+  await page.goto('/admin/control/tareas');
+  const tabs = page.getByRole('navigation', { name: 'Consola en el móvil' });
+  await expect(tabs.getByRole('link', { name: 'Tareas' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await page.getByLabel('Añadir tarea').fill(task);
+  await page.getByRole('button', { name: 'Añadir', exact: true }).click();
+  const item = page.getByRole('listitem').filter({ hasText: task });
+  await expect(item).toBeVisible();
+  await item.getByRole('button', { name: /^Hecha/ }).click();
+  await expect(item).toHaveCount(0);
+
+  // Hoy, desde las pestañas.
+  await tabs.getByRole('link', { name: 'Hoy' }).click();
+  await expect(page).toHaveURL(/\/admin\/control\/hoy$/);
+  await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
+
+  // Las pantallas de ordenador dan el aviso con los atajos del móvil.
+  await page.goto('/admin/control/costes');
+  await expect(page.getByText('Solo en ordenador')).toBeVisible();
+  await expect(tabs).toHaveCount(0);
+
+  // El manifiesto se sirve al titular, sin caché compartida.
+  const manifest = await page.request.get('/admin/control/app.webmanifest');
+  expect(manifest.status()).toBe(200);
+  expect(manifest.headers()['cache-control']).toContain('no-store');
+  const body = (await manifest.json()) as { start_url: string; scope: string };
+  expect(body.start_url).toBe('/admin/control/hoy');
+  expect(body.scope).toBe('/admin/control');
 });
 
 test('consola: productos, atención, copias, estado, calidad y asistente', async ({
@@ -350,6 +392,8 @@ async function expectNoControl(page: Page) {
     '/admin/control',
     '/admin/control/costes',
     '/admin/control/negocio',
+    '/admin/control/hoy',
+    '/admin/control/hitos',
   ]) {
     await page.goto(path);
     await expect(
@@ -357,6 +401,8 @@ async function expectNoControl(page: Page) {
     ).toBeVisible();
     await expect(page.locator('[data-shell="console"]')).toHaveCount(0);
   }
+  const manifest = await page.request.get('/admin/control/app.webmanifest');
+  expect(manifest.status()).toBe(404);
 }
 
 test('control: el administrador de la tienda no lo ve', async ({ page }) => {

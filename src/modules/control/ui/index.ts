@@ -9,6 +9,8 @@ export {
 } from './ControlForms';
 export type { MilestoneOption } from './ControlForms';
 export { ConsoleNav } from './ConsoleNav';
+export { ConsoleShell } from './ConsoleShell';
+export { InstallApp } from './InstallApp';
 export { KeyFigure } from './KeyFigure';
 export { MonthBars } from './MonthBars';
 export type { MonthValue } from './MonthBars';

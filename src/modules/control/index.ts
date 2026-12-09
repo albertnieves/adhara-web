@@ -241,3 +241,4 @@ export type {
   CheckState,
   OpeningFacts,
 } from './domain/opening-checks';
+export { MOBILE_ROUTES, isMobileRoute } from './domain/mobile';

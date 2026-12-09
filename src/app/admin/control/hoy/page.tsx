@@ -17,6 +17,7 @@ import {
   ConsoleHeader,
   ConsoleSection,
   HealthBadge,
+  InstallApp,
   MilestoneRail,
   QuickAddTask,
   TaskRow,
@@ -88,6 +89,7 @@ export default async function TodayPage() {
         }`}
       />
 
+      <InstallApp />
       <QuickAddTask
         milestones={open.map((m) => ({ id: m.id, title: m.title }))}
         defaultMilestoneId={featured?.id ?? ''}
