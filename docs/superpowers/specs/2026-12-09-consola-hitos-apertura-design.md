@@ -50,11 +50,11 @@ Hoy la parte de proyecto es una lista plana de tareas y otra de entregas, **las 
 
 ## 5. Enfoques considerados
 
-| Enfoque                                                            | A favor                                         | En contra                                            |
-| ------------------------------------------------------------------ | ----------------------------------------------- | ---------------------------------------------------- |
-| A. Hitos editables, semáforo manual                                | Simple, sirve para cualquier hito               | El semáforo solo sabe lo que se le dice              |
-| **B. A + comprobaciones automáticas (elegido)**                    | El semáforo contrasta con los datos reales      | Más código; lee datos de pagos y envíos              |
-| C. Hitos fijos en el código                                        | Lo más rápido, sin migración                    | No se pueden crear hitos desde el panel              |
+| Enfoque                                         | A favor                                    | En contra                               |
+| ----------------------------------------------- | ------------------------------------------ | --------------------------------------- |
+| A. Hitos editables, semáforo manual             | Simple, sirve para cualquier hito          | El semáforo solo sabe lo que se le dice |
+| **B. A + comprobaciones automáticas (elegido)** | El semáforo contrasta con los datos reales | Más código; lee datos de pagos y envíos |
+| C. Hitos fijos en el código                     | Lo más rápido, sin migración               | No se pueden crear hitos desde el panel |
 
 ## 6. Diseño
 
@@ -62,16 +62,16 @@ Hoy la parte de proyecto es una lista plana de tareas y otra de entregas, **las 
 
 **`internal.control_milestones`**
 
-| Campo         | Tipo                 | Notas                                                                                     |
-| ------------- | -------------------- | ----------------------------------------------------------------------------------------- |
-| `id`          | uuid pk              |                                                                                           |
-| `title`       | text 1–120           |                                                                                           |
-| `description` | text ≤ 1000, null    |                                                                                           |
-| `target_on`   | date, null           | Fecha objetivo                                                                            |
-| `position`    | integer              | Orden en la lista                                                                         |
-| `featured`    | boolean, default no  | El hito del semáforo del Resumen. **Como mucho uno** (índice único parcial `where featured`) |
-| `archived`    | boolean, default no  | Hitos cerrados: fuera de la lista por defecto                                             |
-| `created_by`, `created_at`, `updated_at` |  | Como las otras tablas del control                                                     |
+| Campo                                    | Tipo                | Notas                                                                                        |
+| ---------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------- |
+| `id`                                     | uuid pk             |                                                                                              |
+| `title`                                  | text 1–120          |                                                                                              |
+| `description`                            | text ≤ 1000, null   |                                                                                              |
+| `target_on`                              | date, null          | Fecha objetivo                                                                               |
+| `position`                               | integer             | Orden en la lista                                                                            |
+| `featured`                               | boolean, default no | El hito del semáforo del Resumen. **Como mucho uno** (índice único parcial `where featured`) |
+| `archived`                               | boolean, default no | Hitos cerrados: fuera de la lista por defecto                                                |
+| `created_by`, `created_at`, `updated_at` |                     | Como las otras tablas del control                                                            |
 
 **`internal.control_tasks`**, tres columnas nuevas:
 
@@ -93,15 +93,15 @@ pgTAP (nuevo `supabase/tests/database/NN_control_milestones.test.sql`): sin `bus
 
 Cada comprobación da `ok`, `pendiente` o `sin_dato` (la lectura falló) y una frase con el dato:
 
-| Clave             | Cómo se mide                                                                                         | Ejemplo de frase                         |
-| ----------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `payment_live`    | `redsysConfig()` no nulo, entorno `live` y sin `WEB_CHECKOUT_TEST` (solo en el servidor; se expone el estado). Mide el despliegue que se está viendo: fuera de Production da `sin_dato` («Solo se comprueba en Production») | «Pago en pruebas (entorno test)»         |
-| `weights`         | formatos publicados con peso / formatos publicados                                                   | «0 de 50 formatos con peso»              |
-| `max_weight`      | peso máximo con envío ≥ 5 kg, como pide el plan del 27/11 (S2)                                       | «Peso máximo con envío: 1 kg»            |
-| `shipping_on`     | zona península activa y al menos un servicio activo para ella                                        | «Correos · Paq Estándar activo»          |
-| `test_orders`     | 0 pedidos en «esperando pago» con más de 24 h (los de prueba se cancelan antes de abrir)             | «4 pedidos sin pagar de más de 24 h»     |
-| `backups`         | última copia diaria correcta en < `BACKUP_STALE_HOURS`                                               | Reutiliza lo del Resumen                 |
-| `migrations`      | 0 migraciones del código sin aplicar                                                                 | Reutiliza `migrationDiff`                |
+| Clave          | Cómo se mide                                                                                                                                                                                                                | Ejemplo de frase                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `payment_live` | `redsysConfig()` no nulo, entorno `live` y sin `WEB_CHECKOUT_TEST` (solo en el servidor; se expone el estado). Mide el despliegue que se está viendo: fuera de Production da `sin_dato` («Solo se comprueba en Production») | «Pago en pruebas (entorno test)»     |
+| `weights`      | formatos publicados con peso / formatos publicados                                                                                                                                                                          | «0 de 50 formatos con peso»          |
+| `max_weight`   | peso máximo con envío ≥ 5 kg, como pide el plan del 27/11 (S2)                                                                                                                                                              | «Peso máximo con envío: 1 kg»        |
+| `shipping_on`  | zona península activa y al menos un servicio activo para ella                                                                                                                                                               | «Correos · Paq Estándar activo»      |
+| `test_orders`  | 0 pedidos en «esperando pago» con más de 24 h (los de prueba se cancelan antes de abrir)                                                                                                                                    | «4 pedidos sin pagar de más de 24 h» |
+| `backups`      | última copia diaria correcta en < `BACKUP_STALE_HOURS`                                                                                                                                                                      | Reutiliza lo del Resumen             |
+| `migrations`   | 0 migraciones del código sin aplicar                                                                                                                                                                                        | Reutiliza `migrationDiff`            |
 
 Lo que no se puede medir (confirmación escrita de Correos, asesoría, Firewall, GitHub) se queda manual.
 
@@ -172,15 +172,15 @@ Idempotente (por título), sin importes, con la procedencia en las notas («PLAN
 
 El usuario pide «profesional y ultra mejorado», integrar lo mejor de los CRM y tenerlo como app en el móvil. Decisiones de Claude (el usuario delegó el cómo):
 
-| Idea de referencia | De dónde | Cómo entra aquí |
-| --- | --- | --- |
-| Salud del proyecto: «En marcha / En riesgo / Retrasado» | Linear (project updates) | **Automática** por hito: retrasado si pasó la fecha sin completar; en riesgo si un criterio está bloqueado o «no cuadra», o si el trabajo que falta supera al tiempo que queda; si no, en marcha. Sale en la tarjeta del hito y en «Camino a…». |
-| Gráfico *burn-up* con previsión de fin | Jira / Linear | En la ficha del hito destacado: alcance (tareas creadas) frente a hechas por día, y fecha prevista por extrapolación lineal del ritmo de los últimos 14 días. |
-| «Mis tareas» / «Today» | Asana, HubSpot | Pantalla **Hoy** (`/admin/control/hoy`): vencidas, para hoy, esta semana, estancadas y criterios que no cuadran. Es la portada en el móvil. |
-| Tratos «podridos» (*rotting*) | Pipedrive | Tareas **estancadas**: abiertas en curso o bloqueadas sin cambios en 7 días; etiqueta «Sin movimiento hace N días». |
-| Línea de actividad | HubSpot | **Actividad reciente** del control a partir de `audit_log` (alta, cambio de estado, borrado de tareas e hitos), en el Resumen y en la ficha del hito. |
-| Alta rápida | Linear | Campo «Añadir tarea» arriba de Hoy, Tareas y la ficha del hito (título + hito; el resto por defecto). |
-| App en el móvil | — | **App instalable (PWA)** de la consola: manifiesto con `scope` y `start_url` en `/admin/control/hoy`, pantalla completa, icono y tema oscuro; aviso de cómo instalarla en iPhone. Datos en vivo con la misma sesión, MFA y permisos (un artefacto aparte copiaría datos privados fuera de la base y se quedaría desfasado). |
+| Idea de referencia                                      | De dónde                 | Cómo entra aquí                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Salud del proyecto: «En marcha / En riesgo / Retrasado» | Linear (project updates) | **Automática** por hito: retrasado si pasó la fecha sin completar; en riesgo si un criterio está bloqueado o «no cuadra», o si el trabajo que falta supera al tiempo que queda; si no, en marcha. Sale en la tarjeta del hito y en «Camino a…».                                                                             |
+| Gráfico _burn-up_ con previsión de fin                  | Jira / Linear            | En la ficha del hito destacado: alcance (tareas creadas) frente a hechas por día, y fecha prevista por extrapolación lineal del ritmo de los últimos 14 días.                                                                                                                                                               |
+| «Mis tareas» / «Today»                                  | Asana, HubSpot           | Pantalla **Hoy** (`/admin/control/hoy`): vencidas, para hoy, esta semana, estancadas y criterios que no cuadran. Es la portada en el móvil.                                                                                                                                                                                 |
+| Tratos «podridos» (_rotting_)                           | Pipedrive                | Tareas **estancadas**: abiertas en curso o bloqueadas sin cambios en 7 días; etiqueta «Sin movimiento hace N días».                                                                                                                                                                                                         |
+| Línea de actividad                                      | HubSpot                  | **Actividad reciente** del control a partir de `audit_log` (alta, cambio de estado, borrado de tareas e hitos), en el Resumen y en la ficha del hito.                                                                                                                                                                       |
+| Alta rápida                                             | Linear                   | Campo «Añadir tarea» arriba de Hoy, Tareas y la ficha del hito (título + hito; el resto por defecto).                                                                                                                                                                                                                       |
+| App en el móvil                                         | —                        | **App instalable (PWA)** de la consola: manifiesto con `scope` y `start_url` en `/admin/control/hoy`, pantalla completa, icono y tema oscuro; aviso de cómo instalarla en iPhone. Datos en vivo con la misma sesión, MFA y permisos (un artefacto aparte copiaría datos privados fuera de la base y se quedaría desfasado). |
 
 Descartado: hill charts de Basecamp (piden mover a mano cada tarea; poco valor con una sola persona) y notificaciones (fuera de alcance).
 

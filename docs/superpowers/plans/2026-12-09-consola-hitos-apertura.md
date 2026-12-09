@@ -32,12 +32,14 @@
 ### Task 1: Migración, pgTAP y tipos
 
 **Files:**
+
 - Create: `supabase/migrations/20261209120000_control_milestones.sql`
 - Create: `supabase/tests/database/29_control_milestones.test.sql`
 - Modify: `src/lib/supabase/database.types.ts` (regenerado)
 - Modify: `src/modules/control/domain/migrations.ts` (añadir `['20261209120000', 'control_milestones']`)
 
 **Interfaces:**
+
 - Produces (SQL):
   - Tabla `internal.control_milestones(id, title text 1–120, description text ≤1000 null, target_on date null, position integer not null default 0, featured boolean not null default false, archived boolean not null default false, created_by uuid, created_at, updated_at)`; índice único parcial `control_milestones_one_featured on (featured) where featured`; trigger `private.set_updated_at`.
   - `internal.control_tasks`: `milestone_id uuid references internal.control_milestones(id) on delete set null`, `criterion boolean not null default false`, `check_key text check (check_key in ('payment_live','weights','max_weight','shipping_on','test_orders','backups','migrations'))`, constraint `criterion_needs_milestone check (not criterion or milestone_id is not null)`.
@@ -67,6 +69,7 @@
 ### Task 2: Dominio — hitos, progreso y semáforo
 
 **Files:**
+
 - Create: `src/modules/control/domain/milestones.ts`
 - Create: `src/modules/control/domain/opening-checks.ts`
 - Modify: `src/modules/control/domain/work.ts` (`ControlTask` + `milestoneId: string | null; criterion: boolean; checkKey: CheckKey | null`)
@@ -75,6 +78,7 @@
 - Test: `tests/unit/control-milestones.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `CHECK_KEYS = ['payment_live','weights','max_weight','shipping_on','test_orders','backups','migrations'] as const`; `type CheckKey`; `CHECK_LABELS: Record<CheckKey,string>` («Pago en real», «Formatos con peso», «Peso máximo con envío», «Envío a la península», «Pedidos sin pagar», «Copia diaria», «Migraciones aplicadas»).
   - `type ControlMilestone = { id; title; description: string|null; targetOn: IsoDate|null; position: number; featured: boolean; archived: boolean; createdAt: string }`.
@@ -101,6 +105,7 @@
 ### Task 3: Servidor — lecturas, comprobaciones y acciones
 
 **Files:**
+
 - Modify: `src/modules/control/server/admin.ts` (`listTasks` con los campos nuevos; `listMilestones`)
 - Create: `src/modules/control/server/opening.ts`
 - Modify: `src/modules/control/server/actions.ts` (`saveTask` ampliado; `saveMilestone`, `deleteMilestone`)
@@ -108,6 +113,7 @@
 - Test: `tests/unit/control-opening.test.ts`
 
 **Interfaces:**
+
 - Consumes: tipos de la Tarea 2; `redsysConfig`, `checkoutTestMode` de `@/modules/payments/server`; `BACKUP_STALE_HOURS`, `hoursSince`, `migrationDiff`, `REPO_MIGRATIONS`; `listBackups`, `getSystemStatus` existentes.
 - Produces:
   - `listMilestones(supabase): Promise<ControlMilestone[]>`.
@@ -126,6 +132,7 @@
 ### Task 4: Pantallas de hitos y tareas
 
 **Files:**
+
 - Create: `src/app/admin/control/hitos/page.tsx`, `hitos/nuevo/page.tsx`, `hitos/[id]/page.tsx`
 - Create: `src/modules/control/ui/ProgressBar.tsx`, `src/modules/control/ui/CriterionDot.tsx`, `src/modules/control/ui/MilestoneCard.tsx`
 - Modify: `src/modules/control/ui/ControlForms.tsx` (`MilestoneForm`; `TaskForm` con hito, criterio y comprobación)
@@ -134,6 +141,7 @@
 - Modify: `src/modules/control/ui/index.ts`
 
 **Interfaces:**
+
 - Consumes: Tareas 2–3.
 - Produces:
   - `ProgressBar({ done, total, label }: { done: number; total: number; label: string })` — `role="progressbar"` con `aria-valuenow/max` y `aria-label`; texto «5 de 12».
@@ -153,10 +161,12 @@
 ### Task 5: Resumen con «Camino a…» primero
 
 **Files:**
+
 - Modify: `src/app/admin/control/page.tsx`
 - Create: `src/modules/control/ui/OpeningPath.tsx`
 
 **Interfaces:**
+
 - Consumes: `listMilestones`, `loadOpeningChecks`, `milestoneProgress`, `criterionState`, `daysToTarget`, `ProgressBar`, `CriterionDot`, `MilestoneCard`.
 - Produces: `OpeningPath({ milestone, tasks, checks, today }: { milestone: ControlMilestone | null; … })` — sin hito destacado: «Ningún hito destacado · Crear un hito →».
 
@@ -169,6 +179,7 @@
 ### Task 6: Consola en el móvil (Resumen de proyecto, Hitos y Tareas)
 
 **Files:**
+
 - Modify: `src/app/admin/control/layout.tsx`
 - Create: `src/modules/control/ui/ConsoleShell.tsx` (cliente, `usePathname`)
 - Modify: `src/modules/control/ui/ConsoleNav.tsx` (exportar `MOBILE_SECTIONS`)
@@ -176,6 +187,7 @@
 - Modify: `tests/integration/layout-audit.spec.ts`
 
 **Interfaces:**
+
 - Produces: `MOBILE_ROUTES = ['/admin/control', '/admin/control/hitos', '/admin/control/tareas'] as const` y `isMobileRoute(pathname: string): boolean` (exacta para `/admin/control`, prefijo para las otras) en `domain/labels.ts` o un `domain/mobile.ts` (puro, con prueba unitaria). `ConsoleShell` muestra por debajo de `xl`: barra superior (Consola, menú Resumen/Hitos/Tareas, salir) y el contenido si `isMobileRoute`, o el aviso «Solo en ordenador» con enlaces a las tres pantallas si no. En `xl` y más, el diseño de hoy sin cambios.
 
 - [ ] **Step 1:** Prueba unitaria de `isMobileRoute` (`/admin/control` sí, `/admin/control/costes` no, `/admin/control/tareas/abc` sí, `/admin/control/hitos/nuevo` sí). En `layout-audit.spec.ts`, auditar `/admin/control`, `/admin/control/hitos` y `/admin/control/tareas` también a 390 y 768 px, y una pantalla de ordenador a 390 px que muestre el aviso. En `control.spec.ts`, a 390 px: marcar una tarea como hecha desde `/admin/control/tareas`.
@@ -187,11 +199,13 @@
 ### Task 7: Carga de datos y documentación
 
 **Files:**
+
 - Create: `supabase/data/20261209_control_hitos_tareas.sql`
 - Delete: `supabase/data/20261010_control_inicial.sql`
 - Modify: `docs/DECISIONS.md` (§203), `docs/STATUS.md`, `docs/ADMIN_OPERATIONS.md`, `docs/DATABASE.md`; regenerar el índice de ayuda del ayudante si su script lo pide (`src/modules/assistant/domain/help-index.generated.ts`).
 
 **Interfaces:**
+
 - La carga: idempotente por título (`where not exists`); hitos «Abrir la venta online» (`featured`, `target_on '2026-12-16'`, posición 1), «Después de abrir» (2) y «Producción y mantenimiento» (3); tareas con `milestone_id` por subconsulta de título.
 - Tareas de «Abrir la venta online» (criterios = «Criterios para anunciar la venta» de `PLAN_APERTURA.md`): pase a producción de BBVA [Cliente, alta, criterio, `payment_live`]; pedido de prueba completo en Production (V2) [Cliente, alta, criterio]; poner la clave real, `live` y quitar `WEB_CHECKOUT_TEST` [Yo, alta, criterio, `payment_live`]; cancelar los pedidos de prueba 1002–1006 [Cliente, criterio, `test_orders`]; pesar los formatos (S1) [Cliente, alta, criterio, `weights`]; medir la caja y subir el peso máximo a 5 kg (S2) [Cliente, criterio, `max_weight`]; confirmación escrita de Correos para UN1266 (V3) [Cliente, alta, criterio]; comprobar el checkout con un perfume pesado (S3) [Yo, criterio, `shipping_on`]; asesoría: textos, factura o ticket y arbitraje (V4) [Cliente, alta, criterio]; Firewall de Vercel (S4) [Yo, criterio]; limpieza de secretos (S5) [Yo, alta, criterio]; proteger `main` (S6) [Yo]; compra real pequeña y devolución [Cliente, criterio]; decidir `SEO_INDEXING` [Cliente].
 - «Después de abrir»: costes de compra y márgenes; fotos propias o con derechos para el feed; IDs de analítica tras la asesoría; Baleares cuando Correos confirme el barco; contrato propio con Correos y primera factura; envío gratis temporal (`claude/epic-fermat-o5afnx`); formulario de contacto y cuentas de cliente; contenido de los 4 lotes de la factura 2937; PVP y foto de los borradores; quitar `ANTHROPIC_API_KEY` de Vercel.

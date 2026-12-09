@@ -1,4 +1,13 @@
-# Estado real — 07/12/2026
+# Estado real — 09/12/2026
+
+## Hitos, Hoy y la consola en el móvil (09/12)
+
+Rama `claude/kind-goodall-0rwjkx`. A petición del titular: mejorar el «CRM» (la consola `/admin/control`), apuntar lo pendiente para seguir el proyecto desde allí, hacerla más visual y útil, integrar lo mejor de otros gestores y tenerla en el móvil. Decisión §203; diseño y plan en `docs/superpowers/`.
+
+- **Hecho en el código:** hitos con criterios y comprobaciones automáticas contra los datos reales («No cuadra» si una tarea hecha contradice los datos), salud del hito, burn-up con previsión, pantalla Hoy, tareas por hito con alta rápida y días sin movimiento, actividad, Resumen con «Camino a…» arriba, y Hoy, Resumen, Hitos y Tareas en el móvil, instalables como app (sin service worker).
+- **Migración nueva:** `20261209120000_control_milestones`. **Sin aplicar en `atelier-dev`**: se aplica con permiso del titular, junto con la carga `supabase/data/20261209_control_hitos_tareas.sql` (3 hitos, 28 tareas con su procedencia y 41 entregas). Se retira `20261010_control_inicial.sql`, que nunca se aplicó.
+- **Comprobado en local** (Node 22, Supabase local con Docker): pgTAP 1226 pruebas en 30 archivos; `check-db-types` correcto; unitarias 976; `control.spec.ts` 6/6 (con hitos, «No cuadra», Hoy, móvil, manifiesto y 404 del no titular); auditoría de diseño de la consola a 390, 768, 1280 y 1440 px correcta. La carga aplicada dos veces en local: la segunda no inserta nada. Fallan en local dos pruebas del panel que esta rama no toca (`/admin/descuentos/lotes/nuevo` a 390 px y el fixture de «Stock a coste»).
+- **Siguiente:** permiso para aplicar migración y carga en `atelier-dev`; PR con la CI en verde.
 
 ## Existencias de apertura desde los albaranes (07/12)
 
@@ -689,7 +698,7 @@ La revisión visual con perfumes se hizo en local con un Supabase simulado que d
 
 ## Pendiente del usuario
 
-- **Control del negocio y consola (10–11/10):** sus migraciones ya están aplicadas (12/10) y tu cuenta es la única de la lista de titulares; si se quiere, cargar `20261010_control_inicial.sql`; configurar en Vercel, solo servidor, `CRON_SECRET` y `SUPABASE_SECRET_KEY` (si no lo están ya) para la copia diaria y, opcional, `SUPABASE_BACKUPS_TOKEN` (token personal de Supabase limitado a «Backups: Read»), sin pegar nada en el chat; descargar de vez en cuando una copia y guardarla fuera; que la asesoría confirme si la política de privacidad debe mencionar la medición anónima de visitas (DECISIONS §129); después, dar de alta los costes reales y completar importes y facturación de las entregas en `/admin/control`.
+- **Control del negocio y consola (10–11/10):** sus migraciones ya están aplicadas (12/10) y tu cuenta es la única de la lista de titulares; la carga de hitos, tareas y entregas es `20261209_control_hitos_tareas.sql` (§203, con permiso); configurar en Vercel, solo servidor, `CRON_SECRET` y `SUPABASE_SECRET_KEY` (si no lo están ya) para la copia diaria y, opcional, `SUPABASE_BACKUPS_TOKEN` (token personal de Supabase limitado a «Backups: Read»), sin pegar nada en el chat; descargar de vez en cuando una copia y guardarla fuera; que la asesoría confirme si la política de privacidad debe mencionar la medición anónima de visitas (DECISIONS §129); después, dar de alta los costes reales y completar importes y facturación de las entregas en `/admin/control`.
 
 0. **Catálogo olfativo y suscripción (09/10):** crear en Sender un token de API (y un grupo «Web») y ponerlos en Vercel, solo servidor, como `SENDER_API_TOKEN` y `SENDER_GROUP_ID`; activar en Sender la doble confirmación o un correo de bienvenida; y que la asesoría revise el texto de privacidad de la suscripción junto con los textos legales (punto 8).
 
