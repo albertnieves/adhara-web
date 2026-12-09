@@ -167,3 +167,21 @@ Idempotente (por título), sin importes, con la procedencia en las notas («PLAN
 
 - Fecha objetivo de «Abrir la venta online»: **16/12/2026** («en 1 semana»).
 - Responsable de las tareas del «Titular»: «yo o cliente». Criterio aplicado (decisión de Claude, editable en la consola): **Cliente** para lo del negocio (BBVA, Correos, asesoría, pesar formatos, medir la caja); **Yo** para lo técnico (Vercel, Firewall, secretos, GitHub, código).
+
+## 9. Ampliación tras investigar los mejores CRM y gestores (09/12, a petición del usuario)
+
+El usuario pide «profesional y ultra mejorado», integrar lo mejor de los CRM y tenerlo como app en el móvil. Decisiones de Claude (el usuario delegó el cómo):
+
+| Idea de referencia | De dónde | Cómo entra aquí |
+| --- | --- | --- |
+| Salud del proyecto: «En marcha / En riesgo / Retrasado» | Linear (project updates) | **Automática** por hito: retrasado si pasó la fecha sin completar; en riesgo si un criterio está bloqueado o «no cuadra», o si el trabajo que falta supera al tiempo que queda; si no, en marcha. Sale en la tarjeta del hito y en «Camino a…». |
+| Gráfico *burn-up* con previsión de fin | Jira / Linear | En la ficha del hito destacado: alcance (tareas creadas) frente a hechas por día, y fecha prevista por extrapolación lineal del ritmo de los últimos 14 días. |
+| «Mis tareas» / «Today» | Asana, HubSpot | Pantalla **Hoy** (`/admin/control/hoy`): vencidas, para hoy, esta semana, estancadas y criterios que no cuadran. Es la portada en el móvil. |
+| Tratos «podridos» (*rotting*) | Pipedrive | Tareas **estancadas**: abiertas en curso o bloqueadas sin cambios en 7 días; etiqueta «Sin movimiento hace N días». |
+| Línea de actividad | HubSpot | **Actividad reciente** del control a partir de `audit_log` (alta, cambio de estado, borrado de tareas e hitos), en el Resumen y en la ficha del hito. |
+| Alta rápida | Linear | Campo «Añadir tarea» arriba de Hoy, Tareas y la ficha del hito (título + hito; el resto por defecto). |
+| App en el móvil | — | **App instalable (PWA)** de la consola: manifiesto con `scope` y `start_url` en `/admin/control/hoy`, pantalla completa, icono y tema oscuro; aviso de cómo instalarla en iPhone. Datos en vivo con la misma sesión, MFA y permisos (un artefacto aparte copiaría datos privados fuera de la base y se quedaría desfasado). |
+
+Descartado: hill charts de Basecamp (piden mover a mano cada tarea; poco valor con una sola persona) y notificaciones (fuera de alcance).
+
+Cambios de datos por la ampliación: `admin_control_tasks()` devuelve también `updated_at`; nueva `admin_control_activity(p_limit integer default 30)` (solo lectura de `audit_log` con `entity in ('control_task','control_milestone')`, exige `business.control`). Las acciones de hitos registran `control.milestone_created/updated/deleted`.
