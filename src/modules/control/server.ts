@@ -9,6 +9,8 @@ export {
   listTasks,
 } from './server/admin';
 export { loadOpeningChecks, paymentCheck } from './server/opening';
+export { loadProject } from './server/project';
+export type { ProjectData } from './server/project';
 export { hasControlAccess, requireControl } from './server/access';
 export {
   listAttention,

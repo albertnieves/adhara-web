@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 type ConsoleSection = {
   href: string;
   label: string;
-  /** Grupo del menú; sin grupo, el enlace va arriba (Resumen). */
+  /** Grupo del menú; sin grupo, el enlace va arriba (Resumen y Hoy). */
   group?: string;
   /** Activo solo en su ruta exacta (el inicio de la consola). */
   exact?: boolean;
@@ -18,6 +18,10 @@ type ConsoleSection = {
  */
 const CONSOLE_SECTIONS: readonly ConsoleSection[] = [
   { href: '/admin/control', label: 'Resumen', exact: true },
+  { href: '/admin/control/hoy', label: 'Hoy' },
+  { href: '/admin/control/hitos', label: 'Hitos', group: 'Proyecto' },
+  { href: '/admin/control/tareas', label: 'Tareas', group: 'Proyecto' },
+  { href: '/admin/control/entregas', label: 'Entregas', group: 'Proyecto' },
   {
     href: '/admin/control/negocio',
     label: 'Ventas y beneficio',
@@ -26,8 +30,6 @@ const CONSOLE_SECTIONS: readonly ConsoleSection[] = [
   { href: '/admin/control/productos', label: 'Productos', group: 'Negocio' },
   { href: '/admin/control/atencion', label: 'Atención', group: 'Negocio' },
   { href: '/admin/control/costes', label: 'Costes', group: 'Negocio' },
-  { href: '/admin/control/tareas', label: 'Tareas', group: 'Proyecto' },
-  { href: '/admin/control/entregas', label: 'Entregas', group: 'Proyecto' },
   { href: '/admin/control/sistema', label: 'Estado', group: 'Sistema' },
   { href: '/admin/control/copias', label: 'Copias', group: 'Sistema' },
   { href: '/admin/control/asistente', label: 'Ayudante', group: 'Sistema' },
