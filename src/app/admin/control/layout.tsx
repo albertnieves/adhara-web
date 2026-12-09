@@ -5,7 +5,7 @@ import { Badge, Toaster } from '@/components/ui';
 import type { BadgeTone } from '@/components/ui';
 import { signOut } from '@/modules/auth/server';
 import { BRAND_NAME } from '@/modules/brand';
-import { madridToday } from '@/modules/control';
+import { CONSOLE_APP_COLORS, madridToday } from '@/modules/control';
 import { requireControl } from '@/modules/control/server';
 import { ConsoleNav, ConsoleShell } from '@/modules/control/ui';
 
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0b0d10',
+  themeColor: CONSOLE_APP_COLORS.theme,
   viewportFit: 'cover',
 };
 

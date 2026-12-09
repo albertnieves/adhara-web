@@ -242,3 +242,4 @@ export type {
   OpeningFacts,
 } from './domain/opening-checks';
 export { MOBILE_ROUTES, isMobileRoute } from './domain/mobile';
+export { CONSOLE_APP_COLORS } from './domain/app-colors';

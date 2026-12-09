@@ -20,6 +20,11 @@ export const PERMANENT_COLOR_EXCEPTIONS: Readonly<
     reason:
       'Página del botón de los enlaces de Auth: HTML suelto sin la hoja de estilos de la tienda ni etiquetas de terceros (refleja marfil, tinta, humo y oro profundo; en oscuro, noche, marfil, niebla y oro suave).',
   },
+  'src/modules/control/domain/app-colors.ts': {
+    count: 2,
+    reason:
+      'App instalable de la consola: el manifiesto y theme-color no leen variables CSS (refleja grafito y grafito hundido).',
+  },
   'src/modules/mail/domain/order-email.ts': {
     count: 5,
     reason:

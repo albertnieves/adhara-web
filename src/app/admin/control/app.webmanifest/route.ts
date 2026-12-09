@@ -1,4 +1,5 @@
 import { BRAND_NAME } from '@/modules/brand';
+import { CONSOLE_APP_COLORS } from '@/modules/control';
 import { requireControl } from '@/modules/control/server';
 
 /*
@@ -22,8 +23,8 @@ export async function GET() {
     scope: '/admin/control',
     display: 'standalone',
     orientation: 'any',
-    background_color: '#0f1216',
-    theme_color: '#0b0d10',
+    background_color: CONSOLE_APP_COLORS.background,
+    theme_color: CONSOLE_APP_COLORS.theme,
     icons: [
       { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
       { src: '/apple-icon.png', sizes: '180x180', type: 'image/png' },
