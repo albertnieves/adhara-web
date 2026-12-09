@@ -1,6 +1,6 @@
 # Consola: hitos y camino a la apertura — diseño
 
-Fecha: 09/12/2026 · Rama: `claude/kind-goodall-0rwjkx` · Estado: pendiente de aprobación del usuario.
+Fecha: 09/12/2026 · Rama: `claude/kind-goodall-0rwjkx` · Estado: aprobado por el usuario el 09/12/2026.
 
 ## 1. Intención y porqué
 
@@ -163,7 +163,7 @@ Idempotente (por título), sin importes, con la procedencia en las notas («PLAN
 - Cómo se resuelve el menú móvil (componente de cliente con `usePathname` o por página), siempre que las pantallas de ordenador no cambien.
 - Agrupación exacta de las entregas a partir de `STATUS.md`.
 
-## 8. Pendiente del usuario antes de construir
+## 8. Respuestas del usuario (09/12)
 
-- Fecha objetivo de «Abrir la venta online».
-- Las tareas que el plan pone a cargo del «Titular» (BBVA, Correos, asesoría, pesar…): ¿responsable «Yo» o «Cliente»?
+- Fecha objetivo de «Abrir la venta online»: **16/12/2026** («en 1 semana»).
+- Responsable de las tareas del «Titular»: «yo o cliente». Criterio aplicado (decisión de Claude, editable en la consola): **Cliente** para lo del negocio (BBVA, Correos, asesoría, pesar formatos, medir la caja); **Yo** para lo técnico (Vercel, Firewall, secretos, GitHub, código).
