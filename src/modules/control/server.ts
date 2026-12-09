@@ -1,11 +1,14 @@
 import 'server-only';
 
 export {
+  listActivity,
   listCosts,
   listDeliveries,
+  listMilestones,
   listMonthFacts,
   listTasks,
 } from './server/admin';
+export { loadOpeningChecks, paymentCheck } from './server/opening';
 export { hasControlAccess, requireControl } from './server/access';
 export {
   listAttention,

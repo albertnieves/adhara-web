@@ -9,6 +9,7 @@ import { describeDbError, fail, ok } from '@/modules/admin';
 import { requireControl } from './access';
 import {
   BILLING_STATUSES,
+  CHECK_KEYS,
   CONTROL_AREAS,
   CONTROL_ERRORS,
   COST_CATEGORIES,
@@ -51,6 +52,11 @@ const optionalDate = z
 
 const optionalId = z.union([z.uuid(), z.literal('')]);
 
+/** Casilla de un formulario: «on» si está marcada. */
+function checked(formData: FormData, name: string): boolean {
+  return formData.get(name) === 'on';
+}
+
 /** Importe en euros («80», «80,50») → céntimos; vacío → null. */
 const optionalEuros = z
   .string()
@@ -83,6 +89,9 @@ const taskInput = z.object({
   owner: z.enum(TASK_OWNERS),
   dueOn: optionalDate,
   notes: optionalText(2000),
+  milestoneId: optionalId,
+  criterion: z.boolean(),
+  checkKey: z.union([z.enum(CHECK_KEYS), z.literal('')]),
 });
 
 export async function saveTask(
@@ -99,11 +108,17 @@ export async function saveTask(
     owner: text(formData, 'owner'),
     dueOn: text(formData, 'dueOn'),
     notes: text(formData, 'notes'),
+    milestoneId: text(formData, 'milestoneId'),
+    criterion: checked(formData, 'criterion'),
+    checkKey: text(formData, 'checkKey'),
   });
   if (!parsed.success) {
     return fail(parsed.error.issues[0]?.message ?? 'Revisa los datos.');
   }
   const t = parsed.data;
+  if (t.criterion && !t.milestoneId) {
+    return fail('Un criterio tiene que pertenecer a un hito.');
+  }
   const { error } = await supabase.rpc('admin_control_save_task', {
     // La función acepta null (alta); el tipo generado no lo refleja.
     p_id: (t.id || null) as string,
@@ -114,11 +129,120 @@ export async function saveTask(
     p_owner: t.owner,
     p_due_on: t.dueOn ?? undefined,
     p_notes: t.notes ?? undefined,
+    p_milestone_id: t.milestoneId || undefined,
+    p_criterion: t.criterion,
+    p_check_key: t.checkKey || undefined,
   });
   if (error) return fail(describe(error));
   refresh();
   if (t.id) return ok('Tarea guardada.');
   redirect(`${CONTROL}/tareas`);
+}
+
+const quickTaskInput = z.object({
+  title: z.string().trim().min(1, 'Escribe la tarea.').max(200),
+  milestoneId: optionalId,
+  dueOn: optionalDate,
+});
+
+/**
+ * Alta rápida (como en Linear): solo el título y, si se da, el hito y la
+ * fecha; lo demás por defecto (proyecto, pendiente, normal, a mi cargo).
+ */
+export async function quickAddTask(
+  _: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireControl();
+  const parsed = quickTaskInput.safeParse({
+    title: text(formData, 'title'),
+    milestoneId: text(formData, 'milestoneId'),
+    dueOn: text(formData, 'dueOn'),
+  });
+  if (!parsed.success) {
+    return fail(parsed.error.issues[0]?.message ?? 'Revisa los datos.');
+  }
+  const t = parsed.data;
+  const { error } = await supabase.rpc('admin_control_save_task', {
+    p_id: null as unknown as string,
+    p_title: t.title,
+    p_area: 'project',
+    p_status: 'pending',
+    p_priority: 'normal',
+    p_owner: 'me',
+    p_due_on: t.dueOn ?? undefined,
+    p_milestone_id: t.milestoneId || undefined,
+  });
+  if (error) return fail(describe(error));
+  refresh();
+  return ok('Tarea añadida.');
+}
+
+// ---------------------------------------------------------------------------
+// Hitos
+// ---------------------------------------------------------------------------
+
+const milestoneInput = z.object({
+  id: optionalId,
+  title: z.string().trim().min(1, 'El nombre es obligatorio.').max(120),
+  description: optionalText(1000),
+  targetOn: optionalDate,
+  position: z.coerce
+    .number({ error: 'El orden no es válido.' })
+    .int('El orden no es válido.')
+    .min(0)
+    .max(10_000),
+  featured: z.boolean(),
+  archived: z.boolean(),
+});
+
+export async function saveMilestone(
+  _: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireControl();
+  const parsed = milestoneInput.safeParse({
+    id: text(formData, 'id'),
+    title: text(formData, 'title'),
+    description: text(formData, 'description'),
+    targetOn: text(formData, 'targetOn'),
+    position: text(formData, 'position') || '0',
+    featured: checked(formData, 'featured'),
+    archived: checked(formData, 'archived'),
+  });
+  if (!parsed.success) {
+    return fail(parsed.error.issues[0]?.message ?? 'Revisa los datos.');
+  }
+  const m = parsed.data;
+  const { error } = await supabase.rpc('admin_control_save_milestone', {
+    // La función acepta null (alta); el tipo generado no lo refleja.
+    p_id: (m.id || null) as string,
+    p_title: m.title,
+    p_description: m.description ?? undefined,
+    p_target_on: m.targetOn ?? undefined,
+    p_position: m.position,
+    p_featured: m.featured,
+    p_archived: m.archived,
+  });
+  if (error) return fail(describe(error));
+  refresh();
+  if (m.id) return ok('Hito guardado.');
+  redirect(`${CONTROL}/hitos`);
+}
+
+export async function deleteMilestone(
+  _: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireControl();
+  const id = z.uuid().safeParse(text(formData, 'id'));
+  if (!id.success) return fail('No se pudo borrar el hito.');
+  const { error } = await supabase.rpc('admin_control_delete_milestone', {
+    p_id: id.data,
+  });
+  if (error) return fail(describe(error));
+  refresh();
+  redirect(`${CONTROL}/hitos`);
 }
 
 const taskStatusInput = z.object({

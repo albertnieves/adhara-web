@@ -213,6 +213,7 @@ export {
   HEALTH_TONES,
   PACE_DAYS,
   STALE_DAYS,
+  activityVerb,
   burnup,
   criterionState,
   daysToTarget,
@@ -227,6 +228,7 @@ export {
 export type {
   BurnupPoint,
   CheckMap,
+  ControlActivity,
   ControlMilestone,
   CriterionState,
   FocusBuckets,

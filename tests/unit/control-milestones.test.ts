@@ -6,6 +6,7 @@ import type {
   ControlTask,
 } from '@/modules/control';
 import {
+  activityVerb,
   burnup,
   criterionState,
   daysToTarget,
@@ -393,5 +394,55 @@ describe('Hoy: en qué fijarse', () => {
     expect(titles(buckets.today)).toEqual(['hoy']);
     expect(titles(buckets.week)).toEqual(['semana']);
     expect(titles(buckets.stale)).toEqual(['estancada']);
+  });
+});
+
+describe('actividad del control', () => {
+  const base = {
+    id: 1,
+    entity: 'control_task' as const,
+    entityId: 'x',
+    title: 'Pesar los formatos',
+    status: null,
+    at: '2026-12-09T10:00:00Z',
+  };
+  it('describe cada cambio con un verbo', () => {
+    expect(activityVerb({ ...base, action: 'control.task_created' })).toBe(
+      'Nueva tarea',
+    );
+    expect(
+      activityVerb({ ...base, action: 'control.task_updated', status: 'done' }),
+    ).toBe('Tarea hecha');
+    expect(
+      activityVerb({
+        ...base,
+        action: 'control.task_updated',
+        status: 'blocked',
+      }),
+    ).toBe('Tarea bloqueada');
+    expect(
+      activityVerb({
+        ...base,
+        action: 'control.task_updated',
+        status: 'pending',
+      }),
+    ).toBe('Tarea actualizada');
+    expect(activityVerb({ ...base, action: 'control.task_deleted' })).toBe(
+      'Tarea borrada',
+    );
+    expect(
+      activityVerb({
+        ...base,
+        entity: 'control_milestone',
+        action: 'control.milestone_created',
+      }),
+    ).toBe('Nuevo hito');
+    expect(
+      activityVerb({
+        ...base,
+        entity: 'control_milestone',
+        action: 'control.milestone_deleted',
+      }),
+    ).toBe('Hito borrado');
   });
 });

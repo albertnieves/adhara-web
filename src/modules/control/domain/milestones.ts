@@ -310,3 +310,46 @@ export function focusBuckets(
   }
   return buckets;
 }
+
+// ---------------------------------------------------------------------------
+// Actividad (línea de tiempo como la de HubSpot, a partir de la auditoría)
+// ---------------------------------------------------------------------------
+
+export type ControlActivity = {
+  id: number;
+  action: string;
+  entity: 'control_task' | 'control_milestone';
+  entityId: string | null;
+  title: string | null;
+  status: string | null;
+  at: string;
+};
+
+const TASK_STATUS_VERBS: Readonly<Record<string, string>> = {
+  done: 'Tarea hecha',
+  blocked: 'Tarea bloqueada',
+  in_progress: 'Tarea en curso',
+};
+
+/** «Nueva tarea», «Tarea hecha», «Hito borrado»… */
+export function activityVerb(activity: ControlActivity): string {
+  switch (activity.action) {
+    case 'control.task_created':
+      return 'Nueva tarea';
+    case 'control.task_updated':
+      return (
+        (activity.status && TASK_STATUS_VERBS[activity.status]) ??
+        'Tarea actualizada'
+      );
+    case 'control.task_deleted':
+      return 'Tarea borrada';
+    case 'control.milestone_created':
+      return 'Nuevo hito';
+    case 'control.milestone_updated':
+      return 'Hito actualizado';
+    case 'control.milestone_deleted':
+      return 'Hito borrado';
+    default:
+      return 'Cambio';
+  }
+}
