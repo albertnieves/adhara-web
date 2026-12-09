@@ -48,6 +48,7 @@ export const REPO_MIGRATIONS: readonly (readonly [
   ['20261102150000', 'discount_batches'],
   ['20261102180000', 'promotions'],
   ['20261205120000', 'assistant_commands'],
+  ['20261209120000', 'control_milestones'],
 ];
 
 /** Última migración que espera este código. */

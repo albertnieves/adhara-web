@@ -2225,6 +2225,18 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_control_activity: {
+        Args: { p_limit?: number };
+        Returns: {
+          action: string;
+          at: string;
+          entity: string;
+          entity_id: string;
+          id: number;
+          status: string;
+          title: string;
+        }[];
+      };
       admin_control_assistant_usage: {
         Args: { p_from: string; p_to: string };
         Returns: {
@@ -2293,6 +2305,10 @@ export type Database = {
         Args: { p_id: string };
         Returns: undefined;
       };
+      admin_control_delete_milestone: {
+        Args: { p_id: string };
+        Returns: undefined;
+      };
       admin_control_delete_task: { Args: { p_id: string }; Returns: undefined };
       admin_control_deliveries: {
         Args: Record<PropertyKey, never>;
@@ -2340,6 +2356,20 @@ export type Database = {
         };
         Returns: number;
       };
+      admin_control_milestones: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          archived: boolean;
+          created_at: string;
+          description: string;
+          featured: boolean;
+          id: string;
+          position: number;
+          target_on: string;
+          title: string;
+          updated_at: string;
+        }[];
+      };
       admin_control_month_facts: {
         Args: { p_from: string; p_to: string };
         Returns: {
@@ -2357,6 +2387,17 @@ export type Database = {
           uncosted_received_units: number;
           uncosted_units: number;
           variant_id: string;
+        }[];
+      };
+      admin_control_opening_facts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          max_weight_g: number;
+          peninsula_active: boolean;
+          peninsula_services: number;
+          published_variants: number;
+          stale_unpaid_orders: number;
+          weighted_variants: number;
         }[];
       };
       admin_control_save_cost: {
@@ -2387,11 +2428,26 @@ export type Database = {
         };
         Returns: string;
       };
+      admin_control_save_milestone: {
+        Args: {
+          p_archived?: boolean;
+          p_description?: string;
+          p_featured?: boolean;
+          p_id: string;
+          p_position?: number;
+          p_target_on?: string;
+          p_title: string;
+        };
+        Returns: string;
+      };
       admin_control_save_task: {
         Args: {
           p_area: string;
+          p_check_key?: string;
+          p_criterion?: boolean;
           p_due_on?: string;
           p_id: string;
+          p_milestone_id?: string;
           p_notes?: string;
           p_owner: string;
           p_priority: string;
@@ -2412,10 +2468,13 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: {
           area: string;
+          check_key: string;
           completed_at: string;
           created_at: string;
+          criterion: boolean;
           due_on: string;
           id: string;
+          milestone_id: string;
           notes: string;
           owner: string;
           priority: string;
