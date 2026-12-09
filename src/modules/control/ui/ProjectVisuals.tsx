@@ -340,7 +340,7 @@ export function BurnupChart({
               y={y(t)}
               dy="0.32em"
               textAnchor="end"
-              className="fill-fg-muted font-mono text-[14px]"
+              className="fill-fg-muted font-mono text-sm"
             >
               {t}
             </text>
@@ -353,7 +353,7 @@ export function BurnupChart({
               x={x(i)}
               y={H - 6}
               textAnchor="middle"
-              className="fill-fg-muted text-[14px]"
+              className="fill-fg-muted text-sm"
             >
               {shortDayLabel(p.day)}
             </text>
@@ -373,7 +373,7 @@ export function BurnupChart({
             <text
               x={x(targetIndex) + 4}
               y={PAD.top + 8}
-              className="fill-fg-muted text-[14px]"
+              className="fill-fg-muted text-sm"
             >
               Objetivo
             </text>
@@ -397,7 +397,7 @@ export function BurnupChart({
           x={W - PAD.right + 8}
           y={y(last.scope)}
           dy="0.32em"
-          className="fill-fg text-[15px]"
+          className="fill-fg text-base"
         >
           {last.scope} en total
         </text>
@@ -408,7 +408,7 @@ export function BurnupChart({
             (Math.abs(y(last.done) - y(last.scope)) < 14 ? 14 : 0)
           }
           dy="0.32em"
-          className="fill-fg text-[15px]"
+          className="fill-fg text-base"
         >
           {last.done} hechas
         </text>
