@@ -5,6 +5,7 @@ import type { MonthFact } from '../domain/business';
 import type { ControlCost } from '../domain/costs';
 import {
   BILLING_STATUSES,
+  CHECK_KEYS,
   CONTROL_AREAS,
   COST_CATEGORIES,
   COST_FREQUENCIES,
@@ -47,6 +48,10 @@ export async function listTasks(supabase: Supabase): Promise<ControlTask[]> {
     notes: t.notes,
     completedAt: t.completed_at,
     createdAt: t.created_at,
+    updatedAt: t.updated_at,
+    milestoneId: t.milestone_id,
+    criterion: t.criterion,
+    checkKey: t.check_key === null ? null : pick(CHECK_KEYS, t.check_key),
   }));
 }
 

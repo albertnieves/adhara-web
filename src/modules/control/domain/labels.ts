@@ -40,6 +40,30 @@ export const TASK_OWNER_LABELS: Readonly<Record<TaskOwner, string>> = {
   other: 'Otra persona',
 };
 
+/**
+ * Comprobaciones con datos reales que pueden acompañar a una tarea (las
+ * mismas claves que el check de internal.control_tasks.check_key).
+ */
+export const CHECK_KEYS = [
+  'payment_live',
+  'weights',
+  'max_weight',
+  'shipping_on',
+  'test_orders',
+  'backups',
+  'migrations',
+] as const;
+export type CheckKey = (typeof CHECK_KEYS)[number];
+export const CHECK_LABELS: Readonly<Record<CheckKey, string>> = {
+  payment_live: 'Pago en real',
+  weights: 'Formatos con peso',
+  max_weight: 'Peso máximo con envío',
+  shipping_on: 'Envío a la península',
+  test_orders: 'Pedidos sin pagar',
+  backups: 'Copia diaria',
+  migrations: 'Migraciones aplicadas',
+};
+
 export const COST_CATEGORIES = [
   'hosting',
   'software',

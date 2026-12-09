@@ -3,6 +3,7 @@ import type { ControlCost } from './costs';
 import { costsBetween } from './costs';
 import type {
   BillingStatus,
+  CheckKey,
   ControlArea,
   DeliveryStatus,
   TaskOwner,
@@ -25,6 +26,13 @@ export type ControlTask = {
   notes: string | null;
   completedAt: string | null;
   createdAt: string;
+  /** Último cambio (para detectar tareas estancadas). */
+  updatedAt: string;
+  milestoneId: string | null;
+  /** Criterio para cerrar su hito. */
+  criterion: boolean;
+  /** Comprobación con datos reales que la acompaña. */
+  checkKey: CheckKey | null;
 };
 
 export type ControlDelivery = {

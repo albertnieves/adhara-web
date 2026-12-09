@@ -2,6 +2,8 @@ export {
   AREA_LABELS,
   BILLING_STATUSES,
   BILLING_STATUS_LABELS,
+  CHECK_KEYS,
+  CHECK_LABELS,
   CONTROL_AREAS,
   CONTROL_ERRORS,
   COST_CATEGORIES,
@@ -20,6 +22,7 @@ export {
 } from './domain/labels';
 export type {
   BillingStatus,
+  CheckKey,
   ControlArea,
   CostCategory,
   CostFrequency,
@@ -203,3 +206,36 @@ export {
   migrationDiff,
 } from './domain/migrations';
 export type { AppliedMigration, MigrationDiff } from './domain/migrations';
+export {
+  CRITERION_LABELS,
+  CRITERION_TONES,
+  HEALTH_LABELS,
+  HEALTH_TONES,
+  PACE_DAYS,
+  STALE_DAYS,
+  burnup,
+  criterionState,
+  daysToTarget,
+  focusBuckets,
+  forecastCompletion,
+  milestoneHealth,
+  milestoneProgress,
+  milestoneScope,
+  sortMilestones,
+  staleDays,
+} from './domain/milestones';
+export type {
+  BurnupPoint,
+  CheckMap,
+  ControlMilestone,
+  CriterionState,
+  FocusBuckets,
+  MilestoneHealth,
+  MilestoneProgress,
+} from './domain/milestones';
+export { MIN_MAX_WEIGHT_G, factChecks } from './domain/opening-checks';
+export type {
+  CheckResult,
+  CheckState,
+  OpeningFacts,
+} from './domain/opening-checks';
