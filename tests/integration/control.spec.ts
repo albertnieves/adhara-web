@@ -291,7 +291,11 @@ test('control: en el móvil, Hoy, tareas y el manifiesto de la app', async ({
   await expect(page.getByText('Solo en ordenador')).toBeVisible();
   await expect(tabs).toHaveCount(0);
 
-  // El manifiesto se sirve al titular, sin caché compartida.
+  // El manifiesto va en el <head>, se pide con la sesión y se sirve al
+  // titular, sin caché compartida.
+  const link = page.locator('head link[rel="manifest"]');
+  await expect(link).toHaveAttribute('href', '/admin/control/app.webmanifest');
+  await expect(link).toHaveAttribute('crossorigin', 'use-credentials');
   const manifest = await page.request.get('/admin/control/app.webmanifest');
   expect(manifest.status()).toBe(200);
   expect(manifest.headers()['cache-control']).toContain('no-store');
