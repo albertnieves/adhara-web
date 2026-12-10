@@ -1,4 +1,15 @@
-# Estado real — 07/12/2026
+# Estado real — 09/12/2026
+
+## Precios, fotos y publicación de las existencias (09/12)
+
+Rama `claude/beautiful-hypatia-5hpfdo`. A petición del titular: PVP redondos con el margen que indicó y sin pasar del precio de mercado en España, foto para los que no tienen y publicar los perfumes que hay en la tienda. Decisión §203.
+
+- **Aplicado en `atelier-dev` (09/12):** pasos 1 y 2 de `supabase/data/20261209_publicacion_existencias.sql` en un bloque todo o nada con control. 79 PVP en 78 borradores (79 cambios en `internal.price_change_log`), referencia de mercado en `product_sources` y 130 fotos oficiales provisionales (71 principales). Comprobado después: los 79 precios coinciden con el archivo y los 78 tienen foto principal. Siguen en borrador: no se ve nada en la tienda.
+- **Fotos:** 130 WebP en `public/media/brand-official/2026-12-09/` (≈5 MB), de la web de la marca o del distribuidor oficial, con su origen. Ninguna generada.
+- **Pendiente:** fusionar y desplegar (las fotos solo existen en producción tras el despliegue) y entonces aplicar el paso 3 (publicar los 78).
+- **Correos:** confirmación escrita de que admite perfumes con alcohol (titular, 09/12). Sigue faltando el peso de los formatos para enviar a domicilio.
+- **Para el titular:** marca y volumen de los borradores fuera de esta tanda («Marca por identificar», «Formato por confirmar», packs, Al Haramain Amber Oud) y el volumen de Mehwish (¿80 o 100 ml?).
+- **Sin código:** imágenes, datos y documentos.
 
 ## Existencias de apertura desde los albaranes (07/12)
 
