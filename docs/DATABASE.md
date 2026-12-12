@@ -58,7 +58,7 @@ Una migración por tema, aplicadas en `atelier-dev` con el conector de Supabase 
 | `20261102150000` | Códigos únicos por suscriptor: `discount_batches`, `discount_codes.batch_id`, `discount_code_recipients`, funciones `admin_*_discount_batch*` y la exportación del cliente con sus códigos (§185)                                                           |
 | `20261102180000` | Promociones automáticas: `promotions`, `orders.promotion_id` y `promotion_name`, `web_promotions_quote`, `web_order_create` con la mejor promoción y el descuento enseñado, `admin_*_promotion*` (§186)                                                     |
 | `20261205120000` | Ayudante sin IA de pago: historial de órdenes y deshacer (`assistant_commands`, §201)                                                                                                                                                                       |
-| `20261209120000` | Hitos de la consola: `internal.control_milestones`; tareas con hito, criterio y comprobación; `admin_control_milestones`, `admin_control_save_milestone`, `admin_control_delete_milestone`, `admin_control_opening_facts` y `admin_control_activity` (§203) |
+| `20261209120000` | Hitos de la consola: `internal.control_milestones`; tareas con hito, criterio y comprobación; `admin_control_milestones`, `admin_control_save_milestone`, `admin_control_delete_milestone`, `admin_control_opening_facts` y `admin_control_activity` (§204) |
 
 No hay `seed.sql`: los datos de referencia (permisos, matriz de roles, ubicación de la tienda, parámetros del vigilante) viven en las migraciones. Las cargas de datos reales están en `supabase/data/` y se aplicaron una vez en `atelier-dev`; no forman parte de `db reset`.
 

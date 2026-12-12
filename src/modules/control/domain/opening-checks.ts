@@ -1,7 +1,7 @@
 import type { CheckKey } from './labels';
 
 /**
- * Comprobaciones de la apertura con datos reales (DECISIONS §203): acompañan
+ * Comprobaciones de la apertura con datos reales (DECISIONS §204): acompañan
  * a las tareas criterio para que el semáforo no se ponga en verde si los
  * datos dicen otra cosa. `unknown` cuando no se pudo leer: nunca cuenta como
  * hecho.

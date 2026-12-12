@@ -151,7 +151,7 @@ Idempotente (por título), sin importes, con la procedencia en las notas («PLAN
 
 ### 6.5 Documentación
 
-`DECISIONS.md` §203; `STATUS.md` (nueva sección y «Pendiente del usuario» remite a la consola como fuente de los pendientes); `ADMIN_OPERATIONS.md` (hitos, criterios, comprobaciones y móvil); `DATABASE.md` (tabla y columnas nuevas); el índice de ayuda del ayudante se regenera si su guía cambia.
+`DECISIONS.md` §204; `STATUS.md` (nueva sección y «Pendiente del usuario» remite a la consola como fuente de los pendientes); `ADMIN_OPERATIONS.md` (hitos, criterios, comprobaciones y móvil); `DATABASE.md` (tabla y columnas nuevas); el índice de ayuda del ayudante se regenera si su guía cambia.
 
 ### 6.6 Verificación
 

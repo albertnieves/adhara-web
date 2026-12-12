@@ -6,7 +6,7 @@ import type { ControlTask } from './work';
 import { isOpenTask, isOverdue } from './work';
 
 /**
- * Hitos del proyecto (DECISIONS §203): progreso, semáforo de sus criterios,
+ * Hitos del proyecto (DECISIONS §204): progreso, semáforo de sus criterios,
  * salud (como las «project updates» de Linear), burn-up con previsión (Jira,
  * Linear) y lo que pide atención hoy (Asana «My Tasks», HubSpot «Today»,
  * tratos estancados de Pipedrive).

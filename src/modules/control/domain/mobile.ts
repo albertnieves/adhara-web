@@ -1,5 +1,5 @@
 /*
- * Pantallas de la consola que también se usan en el móvil (DECISIONS §203):
+ * Pantallas de la consola que también se usan en el móvil (DECISIONS §204):
  * Hoy, el Resumen del proyecto, Hitos y Tareas. El resto sigue siendo solo
  * para ordenador. Hoy va primero: es el inicio de la app instalada.
  */

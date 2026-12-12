@@ -68,7 +68,7 @@ export default async function ConsoleLayout({
       data-shell="console"
       className="bg-surface text-fg min-h-dvh print:min-h-0"
     >
-      {/* App instalable (DECISIONS §203): el manifiesto solo lo sirve al
+      {/* App instalable (DECISIONS §204): el manifiesto solo lo sirve al
           titular, así que se pide con su sesión. */}
       <link
         rel="manifest"

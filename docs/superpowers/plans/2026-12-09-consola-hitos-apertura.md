@@ -202,7 +202,7 @@
 
 - Create: `supabase/data/20261209_control_hitos_tareas.sql`
 - Delete: `supabase/data/20261010_control_inicial.sql`
-- Modify: `docs/DECISIONS.md` (§203), `docs/STATUS.md`, `docs/ADMIN_OPERATIONS.md`, `docs/DATABASE.md`; regenerar el índice de ayuda del ayudante si su script lo pide (`src/modules/assistant/domain/help-index.generated.ts`).
+- Modify: `docs/DECISIONS.md` (§204), `docs/STATUS.md`, `docs/ADMIN_OPERATIONS.md`, `docs/DATABASE.md`; regenerar el índice de ayuda del ayudante si su script lo pide (`src/modules/assistant/domain/help-index.generated.ts`).
 
 **Interfaces:**
 
@@ -215,9 +215,9 @@
 
 - [ ] **Step 1:** Escribir el archivo y aplicarlo en local: `psql "$(pnpm exec supabase status -o env | …DB_URL)" -f supabase/data/20261209_control_hitos_tareas.sql` dos veces → la segunda no inserta nada (contar filas antes y después).
 - [ ] **Step 2:** Revisar en local `/admin/control` con esos datos (captura a 1440 y 390 px).
-- [ ] **Step 3:** Documentación (DECISIONS §203: hitos, criterios, comprobaciones, móvil parcial, carga del 09/12 y retirada de la del 10/10).
+- [ ] **Step 3:** Documentación (DECISIONS §204: hitos, criterios, comprobaciones, móvil parcial, carga del 09/12 y retirada de la del 10/10).
 - [ ] **Step 4:** `pnpm check`, `pnpm format:check`, `pnpm scan:secrets` → PASS.
-- [ ] **Step 5: Commit** `Consola: carga de hitos, tareas y entregas, y documentación (§203)` y push.
+- [ ] **Step 5: Commit** `Consola: carga de hitos, tareas y entregas, y documentación (§204)` y push.
 
 ### Task 8: Aplicar en `atelier-dev` (solo con permiso)
 

@@ -9,7 +9,7 @@ import { factChecks } from '../domain/opening-checks';
 import { getSystemStatus, listBackups } from './system';
 
 /*
- * Comprobaciones de la apertura con datos reales (DECISIONS §203). Solo
+ * Comprobaciones de la apertura con datos reales (DECISIONS §204). Solo
  * estados y frases: el valor de una variable de entorno nunca sale de aquí.
  */
 

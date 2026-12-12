@@ -3,7 +3,7 @@ import { CONSOLE_APP_COLORS } from '@/modules/control';
 import { requireControl } from '@/modules/control/server';
 
 /*
- * Manifiesto de la app de la consola (DECISIONS §203): se instala desde el
+ * Manifiesto de la app de la consola (DECISIONS §204): se instala desde el
  * móvil o el ordenador y abre Hoy a pantalla completa. Solo lo recibe el
  * titular (si no, 404 como el resto de la consola) y no se guarda en
  * cachés compartidas. Sin service worker: nada de la consola queda guardado

@@ -31,7 +31,7 @@ import { TaskDoneToggle } from './ControlForms';
 import { madridDateTime } from '../domain/format';
 
 /*
- * Piezas visuales del proyecto (DECISIONS §203): semáforo de criterios,
+ * Piezas visuales del proyecto (DECISIONS §204): semáforo de criterios,
  * salud y progreso de los hitos, burn-up y actividad. Solo tokens del
  * sistema de diseño; el color acompaña siempre a un texto.
  */
