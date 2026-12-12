@@ -1,10 +1,11 @@
 'use client';
 
 import type { FormEvent } from 'react';
-import { startTransition, useActionState } from 'react';
+import { startTransition, useActionState, useEffect, useRef } from 'react';
 import { FormMessage, IDLE, useAdminAction } from '@/modules/admin';
 import type { ActionState } from '@/modules/admin';
 import {
+  Checkbox,
   Field,
   Input,
   Select,
@@ -17,6 +18,8 @@ import {
   AREA_LABELS,
   BILLING_STATUSES,
   BILLING_STATUS_LABELS,
+  CHECK_KEYS,
+  CHECK_LABELS,
   CONTROL_AREAS,
   COST_CATEGORIES,
   COST_CATEGORY_LABELS,
@@ -32,16 +35,23 @@ import {
   TASK_STATUS_LABELS,
 } from '../domain/labels';
 import type { ControlArea, TaskStatus } from '../domain/labels';
+import type { ControlMilestone } from '../domain/milestones';
 import type { ControlDelivery, ControlTask } from '../domain/work';
 import {
   deleteCost,
   deleteDelivery,
+  deleteMilestone,
   deleteTask,
+  quickAddTask,
   saveCost,
   saveDelivery,
+  saveMilestone,
   saveTask,
   setTaskStatus,
 } from '../server/actions';
+
+/** Hito elegible en un desplegable. */
+export type MilestoneOption = Pick<ControlMilestone, 'id' | 'title'>;
 
 /** Céntimos → «80,50» para un campo de importe. */
 function eurosValue(cents: number | null | undefined): string {
@@ -74,9 +84,13 @@ function Options<T extends string>({
 export function TaskForm({
   task,
   defaultArea = 'project',
+  milestones = [],
+  defaultMilestoneId = '',
 }: {
   task?: ControlTask;
   defaultArea?: ControlArea;
+  milestones?: readonly MilestoneOption[];
+  defaultMilestoneId?: string;
 }) {
   const { state, pending, onSubmit } = useAdminAction(saveTask);
   return (
@@ -113,6 +127,36 @@ export function TaskForm({
       <Field label="Fecha límite" hint="Opcional.">
         <Input name="dueOn" type="date" defaultValue={task?.dueOn ?? ''} />
       </Field>
+      <Field label="Hito" hint="La etapa del proyecto a la que pertenece.">
+        <Select
+          name="milestoneId"
+          defaultValue={task?.milestoneId ?? defaultMilestoneId}
+        >
+          <option value="">Sin hito</option>
+          {milestones.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.title}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field
+        label="Comprobación automática"
+        hint="Contrasta la tarea con los datos reales de la tienda."
+      >
+        <Select name="checkKey" defaultValue={task?.checkKey ?? ''}>
+          <option value="">Ninguna</option>
+          <Options values={CHECK_KEYS} labels={CHECK_LABELS} />
+        </Select>
+      </Field>
+      <div className="sm:col-span-2">
+        <Checkbox
+          name="criterion"
+          defaultChecked={task?.criterion ?? false}
+          label="Criterio para cerrar el hito"
+          hint="Cuenta en el progreso y en el semáforo del hito."
+        />
+      </div>
       <Field label="Notas" className="sm:col-span-2">
         <Textarea
           name="notes"
@@ -152,6 +196,144 @@ export function TaskDoneToggle({
         <span className="sr-only"> «{title}»</span>
       </SubmitButton>
       {state.status === 'error' && <FormMessage state={state} />}
+    </form>
+  );
+}
+
+/**
+ * Alta rápida (como en Linear): escribir y pulsar Intro. Se vacía al
+ * guardar para encadenar varias.
+ */
+export function QuickAddTask({
+  milestones = [],
+  defaultMilestoneId = '',
+  label = 'Añadir tarea',
+}: {
+  milestones?: readonly MilestoneOption[];
+  defaultMilestoneId?: string;
+  label?: string;
+}) {
+  const { state, pending, onSubmit } = useAdminAction(quickAddTask);
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.status !== 'ok' || !form.current) return;
+    form.current.reset();
+    form.current
+      .querySelector<HTMLInputElement>('input[name="title"]')
+      ?.focus();
+  }, [state]);
+  return (
+    <form
+      ref={form}
+      onSubmit={onSubmit}
+      className="border-border bg-surface-raised flex flex-wrap items-end gap-3 border px-3 py-3"
+    >
+      <Field label={label} className="min-w-0 flex-[3_1_16rem]">
+        <Input
+          name="title"
+          required
+          maxLength={200}
+          placeholder="Qué hay que hacer"
+          autoComplete="off"
+        />
+      </Field>
+      {milestones.length === 0 && defaultMilestoneId && (
+        <input type="hidden" name="milestoneId" value={defaultMilestoneId} />
+      )}
+      {milestones.length > 0 && (
+        <Field label="Hito" className="min-w-0 flex-[1_1_10rem]">
+          <Select name="milestoneId" defaultValue={defaultMilestoneId}>
+            <option value="">Sin hito</option>
+            {milestones.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.title}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
+      <Field label="Para el" className="min-w-0 flex-[1_1_9rem]">
+        <Input name="dueOn" type="date" />
+      </Field>
+      <SubmitButton pending={pending} pendingLabel="Añadiendo…">
+        Añadir
+      </SubmitButton>
+      <div className="basis-full empty:hidden">
+        <FormMessage state={state} />
+      </div>
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Hitos
+// ---------------------------------------------------------------------------
+
+export function MilestoneForm({
+  milestone,
+  nextPosition = 0,
+}: {
+  milestone?: ControlMilestone;
+  nextPosition?: number;
+}) {
+  const { state, pending, onSubmit } = useAdminAction(saveMilestone);
+  return (
+    <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2">
+      <input type="hidden" name="id" value={milestone?.id ?? ''} />
+      <Field label="Hito" className="sm:col-span-2">
+        <Input
+          name="title"
+          required
+          maxLength={120}
+          defaultValue={milestone?.title}
+          placeholder="Abrir la venta online"
+        />
+      </Field>
+      <Field label="Fecha objetivo" hint="Opcional.">
+        <Input
+          name="targetOn"
+          type="date"
+          defaultValue={milestone?.targetOn ?? ''}
+        />
+      </Field>
+      <Field label="Orden" hint="Los de número más bajo van primero.">
+        <Input
+          name="position"
+          type="number"
+          min={0}
+          max={10000}
+          inputMode="numeric"
+          defaultValue={milestone?.position ?? nextPosition}
+        />
+      </Field>
+      <Field label="Qué significa terminarlo" className="sm:col-span-2">
+        <Textarea
+          name="description"
+          rows={3}
+          maxLength={1000}
+          defaultValue={milestone?.description ?? ''}
+        />
+      </Field>
+      <div className="flex flex-col gap-3 sm:col-span-2">
+        <Checkbox
+          name="featured"
+          defaultChecked={milestone?.featured ?? false}
+          label="Destacar en el Resumen"
+          hint="Su camino sale arriba del todo. Solo puede haber uno."
+        />
+        <Checkbox
+          name="archived"
+          defaultChecked={milestone?.archived ?? false}
+          label="Archivado"
+          hint="Ya cerrado: sale de la lista de hitos abiertos."
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
+        <SubmitButton pending={pending}>
+          {milestone ? 'Guardar hito' : 'Crear hito'}
+        </SubmitButton>
+        <FormMessage state={state} />
+      </div>
     </form>
   );
 }
@@ -329,6 +511,7 @@ export function DeliveryForm({ delivery }: { delivery?: ControlDelivery }) {
 
 const DELETE_ACTIONS = {
   task: { action: deleteTask, noun: 'esta tarea' },
+  milestone: { action: deleteMilestone, noun: 'este hito' },
   cost: { action: deleteCost, noun: 'este coste' },
   delivery: { action: deleteDelivery, noun: 'esta entrega' },
 } as const satisfies Record<

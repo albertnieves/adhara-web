@@ -5,6 +5,7 @@ import type { MonthFact } from '../domain/business';
 import type { ControlCost } from '../domain/costs';
 import {
   BILLING_STATUSES,
+  CHECK_KEYS,
   CONTROL_AREAS,
   COST_CATEGORIES,
   COST_FREQUENCIES,
@@ -16,6 +17,7 @@ import {
 } from '../domain/labels';
 import type { MonthKey } from '../domain/months';
 import { addMonths, monthOf, monthStart } from '../domain/months';
+import type { ControlActivity, ControlMilestone } from '../domain/milestones';
 import type { ControlDelivery, ControlTask } from '../domain/work';
 
 /*
@@ -47,6 +49,49 @@ export async function listTasks(supabase: Supabase): Promise<ControlTask[]> {
     notes: t.notes,
     completedAt: t.completed_at,
     createdAt: t.created_at,
+    updatedAt: t.updated_at,
+    milestoneId: t.milestone_id,
+    criterion: t.criterion,
+    checkKey: t.check_key === null ? null : pick(CHECK_KEYS, t.check_key),
+  }));
+}
+
+export async function listMilestones(
+  supabase: Supabase,
+): Promise<ControlMilestone[]> {
+  const { data, error } = await supabase.rpc('admin_control_milestones');
+  if (error) throw new Error(error.message);
+  return data.map((m) => ({
+    id: m.id,
+    title: m.title,
+    description: m.description,
+    targetOn: m.target_on,
+    position: m.position,
+    featured: m.featured,
+    archived: m.archived,
+    createdAt: m.created_at,
+  }));
+}
+
+const ACTIVITY_ENTITIES = ['control_task', 'control_milestone'] as const;
+
+/** Últimos cambios de tareas e hitos, del más reciente al más antiguo. */
+export async function listActivity(
+  supabase: Supabase,
+  limit = 30,
+): Promise<ControlActivity[]> {
+  const { data, error } = await supabase.rpc('admin_control_activity', {
+    p_limit: limit,
+  });
+  if (error) throw new Error(error.message);
+  return data.map((a) => ({
+    id: a.id,
+    action: a.action,
+    entity: pick(ACTIVITY_ENTITIES, a.entity),
+    entityId: a.entity_id,
+    title: a.title,
+    status: a.status,
+    at: a.at,
   }));
 }
 

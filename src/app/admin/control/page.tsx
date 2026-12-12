@@ -33,7 +33,11 @@ import {
   signedPercent,
   sortDeliveries,
   sortTasks,
+  criterionState,
+  milestoneHealth,
+  milestoneProgress,
 } from '@/modules/control';
+import type { ControlTask, CriterionState } from '@/modules/control';
 import type { ProductMetrics } from '@/modules/control/server';
 import {
   getEnvStatus,
@@ -43,16 +47,25 @@ import {
   listCosts,
   listDataQuality,
   listDeliveries,
+  listActivity,
   listMonthFacts,
-  listTasks,
   loadProductMetrics,
+  loadProject,
   requireControl,
 } from '@/modules/control/server';
 import {
+  ActivityList,
   ConsoleHeader,
   ConsoleSection,
+  CriterionRow,
+  HealthBadge,
   KeyFigure,
+  MilestoneCard,
+  MilestoneRail,
   MonthBars,
+  TaskDoneToggle,
+  criterionView,
+  targetText,
 } from '@/modules/control/ui';
 import { VAT_GENERAL_BP } from '@/modules/pricing';
 import { Badge, buttonClass } from '@/components/ui';
@@ -80,6 +93,21 @@ function count(n: number, one: string, many: string) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
+/** Del más grave al cumplido: lo que falla arriba en el camino. */
+const CRITERION_URGENCY: Record<CriterionState, number> = {
+  mismatch: 0,
+  blocked: 1,
+  overdue: 2,
+  auto_done: 3,
+  in_progress: 4,
+  pending: 5,
+  unknown: 6,
+  done: 7,
+};
+
+/** Criterios que caben en el camino del Resumen; el resto, en el hito. */
+const ROAD_ROWS = 8;
+
 const rowLink =
   'hover:bg-surface-raised flex items-center justify-between gap-4 px-1 py-2 text-sm';
 
@@ -88,30 +116,34 @@ export default async function ControlHome() {
   const now = new Date();
   const today = madridToday(now);
   const months = monthsEndingAt(monthOf(today), 12);
-  const [facts, costs, tasks, deliveries] = await Promise.all([
-    listMonthFacts(supabase, months[0]!, months.at(-1)!),
-    listCosts(supabase),
-    listTasks(supabase),
-    listDeliveries(supabase),
-  ]);
+  const [facts, costs, { tasks, milestones, checks }, deliveries] =
+    await Promise.all([
+      listMonthFacts(supabase, months[0]!, months.at(-1)!),
+      listCosts(supabase),
+      loadProject(supabase),
+      listDeliveries(supabase),
+    ]);
   const [
     metricsResult,
     statusResult,
     qualityResult,
     attentionResult,
     backupsResult,
+    activityResult,
   ] = await Promise.allSettled([
     loadProductMetrics(supabase, today),
     getSystemStatus(supabase),
     listDataQuality(supabase),
     listAttention(supabase, addDays(today, -6), addDays(today, 1)),
     listBackups(supabase, 30),
+    listActivity(supabase, 8),
   ]);
   const metrics = settled(metricsResult);
   const status = settled(statusResult);
   const quality = settled(qualityResult);
   const attention = settled(attentionResult);
   const backups = settled(backupsResult);
+  const activity = settled(activityResult);
   const env = getEnvStatus();
 
   const rows = businessMonths(facts, costs, months, VAT_GENERAL_BP);
@@ -124,16 +156,42 @@ export default async function ControlHome() {
   const fixedProject = recurringMonthlyCents(costs, current.month, 'project');
   const salesChange = changeBp(current.netSalesCents, previous.netSalesCents);
 
-  const urgent = sortTasks(tasks)
-    .filter(
+  // Proyecto: el hito destacado, los demás abiertos y los criterios.
+  const openMilestones = milestones.filter((m) => !m.archived);
+  const featured = openMilestones.find((m) => m.featured) ?? null;
+  const otherMilestones = openMilestones.filter((m) => m !== featured);
+  const stateOf = (t: ControlTask) =>
+    criterionState(t, t.checkKey ? checks.get(t.checkKey) : undefined, today);
+  const mismatched = tasks.filter(
+    (t) => t.criterion && stateOf(t) === 'mismatch',
+  );
+  const road = featured
+    ? tasks
+        .filter((t) => t.milestoneId === featured.id && t.criterion)
+        .map((t) => ({ task: t, ...criterionView(t, checks, today) }))
+        .sort(
+          (a, b) =>
+            CRITERION_URGENCY[a.state] - CRITERION_URGENCY[b.state] ||
+            a.task.title.localeCompare(b.task.title, 'es'),
+        )
+    : [];
+  const roadProgress = featured
+    ? milestoneProgress(featured, tasks, checks, today)
+    : null;
+
+  const urgent = [
+    ...mismatched,
+    ...sortTasks(tasks).filter(
       (t) =>
         isOpenTask(t) &&
+        !mismatched.includes(t) &&
         (isOverdue(t, today) ||
           isDueSoon(t, today) ||
           t.priority === 'high' ||
           t.status === 'blocked'),
-    )
-    .slice(0, 6);
+    ),
+  ].slice(0, 6);
+  const hasSales = rows.some((r) => r.soldUnits > 0);
   const pendingDeliveries =
     sortDeliveries(deliveries).filter(isPendingDelivery);
   const overdueDeliveries = pendingDeliveries.filter((d) =>
@@ -142,6 +200,16 @@ export default async function ControlHome() {
 
   // Alertas: lo que pide atención hoy, de más a menos grave.
   const alerts: Alert[] = [];
+  if (mismatched.length > 0)
+    alerts.push({
+      tone: 'danger',
+      text: count(
+        mismatched.length,
+        'criterio no cuadra con los datos',
+        'criterios no cuadran con los datos',
+      ),
+      href: '/admin/control/hoy',
+    });
   const products = metrics?.rows ?? [];
   const stockout = products.filter((r) => r.available === 0 && r.units12 > 0);
   const lowCover = products.filter(
@@ -227,9 +295,14 @@ export default async function ControlHome() {
       text: `${count(highQuality.length, 'incidencia grave', 'incidencias graves')} de datos (sin PVP, sin imagen o stock que no cuadra)`,
       href: '/admin/control/calidad?gravedad=alta',
     });
-  const failed = [metrics, status, quality, attention, backups].filter(
-    (r) => r === null,
-  ).length;
+  const failed = [
+    metrics,
+    status,
+    quality,
+    attention,
+    backups,
+    activity,
+  ].filter((r) => r === null).length;
   if (failed > 0)
     alerts.push({
       tone: 'warning',
@@ -259,7 +332,7 @@ export default async function ControlHome() {
       <ConsoleHeader
         section={monthLongLabel(current.month)}
         title="Resumen"
-        description="Lo que pide atención hoy, el negocio del mes y el proyecto."
+        description="El camino del proyecto, lo que pide atención hoy y el negocio del mes."
       >
         <Link
           href="/admin/control/tareas/nueva"
@@ -267,15 +340,108 @@ export default async function ControlHome() {
         >
           Nueva tarea
         </Link>
-        <Link
-          href="/admin/control/costes/nuevo"
-          className={buttonClass('outline', 'md')}
-        >
-          Añadir coste
-        </Link>
+        <span className="hidden xl:contents">
+          <Link
+            href="/admin/control/costes/nuevo"
+            className={buttonClass('outline', 'md')}
+          >
+            Añadir coste
+          </Link>
+        </span>
       </ConsoleHeader>
 
-      <ConsoleSection id="alertas" title="Alertas" className="">
+      {featured && roadProgress ? (
+        <ConsoleSection
+          id="camino"
+          title={`Camino a ${featured.title}`}
+          className=""
+          action={
+            <MoreLink
+              href={`/admin/control/hitos/${featured.id}`}
+              label="Ver el hito"
+            />
+          }
+        >
+          <div className="border-border bg-surface-raised border px-5 py-5">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+              <p className="flex flex-wrap items-baseline gap-x-3">
+                <span className="font-mono text-4xl font-semibold tabular-nums">
+                  {roadProgress.done}
+                  <span className="text-fg-muted text-2xl">
+                    {' '}
+                    de {roadProgress.total}
+                  </span>
+                </span>
+                <span className="text-fg-muted text-sm">
+                  {roadProgress.basis === 'criteria' ? 'criterios' : 'tareas'}{' '}
+                  cumplidos
+                </span>
+              </p>
+              <p className="flex flex-wrap items-center gap-3 text-sm">
+                <HealthBadge
+                  health={milestoneHealth(featured, tasks, checks, today)}
+                />
+                {targetText(featured.targetOn, today) && (
+                  <span className="text-fg-muted">
+                    {targetText(featured.targetOn, today)}
+                  </span>
+                )}
+              </p>
+            </div>
+            <MilestoneRail
+              items={road.map((r) => ({
+                id: r.task.id,
+                title: r.task.title,
+                state: r.state,
+              }))}
+            />
+            {road.length === 0 ? (
+              <p className="text-fg-muted mt-4 text-sm">
+                Este hito aún no tiene criterios. Márcalos en sus tareas para
+                ver aquí qué falta y qué falla.
+              </p>
+            ) : (
+              <ul className="divide-border mt-4 grid gap-x-8 divide-y xl:grid-cols-2 xl:divide-y-0">
+                {road.slice(0, ROAD_ROWS).map((r) => (
+                  <CriterionRow
+                    key={r.task.id}
+                    task={r.task}
+                    state={r.state}
+                    detail={r.detail}
+                    action={
+                      r.state === 'auto_done' ? (
+                        <TaskDoneToggle
+                          id={r.task.id}
+                          status={r.task.status}
+                          title={r.task.title}
+                        />
+                      ) : undefined
+                    }
+                  />
+                ))}
+              </ul>
+            )}
+            {road.length > ROAD_ROWS && (
+              <Link
+                href={`/admin/control/hitos/${featured.id}`}
+                className="text-fg-muted mt-2 inline-flex min-h-11 items-center text-xs hover:underline"
+              >
+                Ver los {road.length} criterios
+              </Link>
+            )}
+          </div>
+        </ConsoleSection>
+      ) : (
+        <p className="text-fg-muted border-border border-y py-3 text-sm">
+          Ningún hito destacado.{' '}
+          <Link href="/admin/control/hitos" className="text-fg underline">
+            {openMilestones.length === 0 ? 'Crear un hito' : 'Destacar uno'}
+          </Link>{' '}
+          para ver aquí el camino hasta él.
+        </p>
+      )}
+
+      <ConsoleSection id="alertas" title="Alertas">
         {alerts.length === 0 ? (
           <p className="text-fg-muted border-border border-y py-3 text-sm">
             Nada urgente: sin roturas, tareas vencidas, copias atrasadas ni
@@ -303,117 +469,8 @@ export default async function ControlHome() {
         )}
       </ConsoleSection>
 
-      <ConsoleSection id="mes" title="Negocio este mes">
-        <div className="grid grid-cols-4 gap-3">
-          <KeyFigure
-            label="Ventas sin IVA"
-            value={euros(current.netSalesCents)}
-            note={`${signedPercent(salesChange)} frente a ${monthLongLabel(previous.month)} · ${current.soldUnits - current.returnedUnits} uds`}
-            href="/admin/control/negocio"
-          />
-          <KeyFigure
-            label="Margen bruto"
-            value={euros(current.grossMarginCents)}
-            note={`${percent(current.marginBp)} sobre ventas, tras el coste de lo vendido`}
-            href="/admin/control/negocio"
-          />
-          <KeyFigure
-            label="Costes del negocio"
-            value={euros(current.expensesCents)}
-            note={`Pagados este mes · fijos: ${euros(fixedBusiness)} al mes`}
-            href="/admin/control/costes"
-          />
-          <KeyFigure
-            label="Beneficio"
-            value={euros(current.profitCents)}
-            tone={current.profitCents < 0 ? 'alert' : 'default'}
-            note="Margen bruto − costes del negocio"
-            href="/admin/control/negocio"
-          />
-        </div>
-        {(current.estimatedGrossCents !== 0 ||
-          current.uncostedUnits > 0 ||
-          current.unpricedUnits > 0) && (
-          <p className="text-fg-muted mt-2 max-w-3xl text-xs leading-relaxed">
-            {current.estimatedGrossCents !== 0 &&
-              `Incluye ${euros(current.estimatedGrossCents)} con IVA estimados con el PVP vigente (ventas sin precio cobrado). `}
-            {current.unpricedUnits > 0 &&
-              `${current.unpricedUnits} uds vendidas sin precio ni PVP no cuentan. `}
-            {current.uncostedUnits > 0 &&
-              `${current.uncostedUnits} uds sin coste: el margen real es menor.`}
-          </p>
-        )}
-        <div className="mt-6 grid grid-cols-2 gap-8">
-          <MonthBars
-            title="Beneficio por mes"
-            data={rows.map((r) => ({ month: r.month, value: r.profitCents }))}
-            format={euros}
-            highlight={current.month}
-          />
-          <MonthBars
-            title="Ventas sin IVA por mes"
-            data={rows.map((r) => ({ month: r.month, value: r.netSalesCents }))}
-            format={euros}
-            highlight={current.month}
-          />
-        </div>
-      </ConsoleSection>
-
-      <div className="mt-10 grid grid-cols-3 gap-8">
-        <ConsoleSection
-          id="suben"
-          title="Suben"
-          className=""
-          action={<MoreLink href="/admin/control/productos?tendencia=up" />}
-        >
-          <MoverList
-            rows={risers}
-            empty="Ningún perfume sube con datos suficientes."
-          />
-        </ConsoleSection>
-        <ConsoleSection
-          id="bajan"
-          title="Bajan"
-          className=""
-          action={<MoreLink href="/admin/control/productos?tendencia=down" />}
-        >
-          <MoverList
-            rows={fallers}
-            empty="Ningún perfume baja con datos suficientes."
-          />
-        </ConsoleSection>
-        <ConsoleSection
-          id="vistos"
-          title="Más vistos (7 días)"
-          className=""
-          action={<MoreLink href="/admin/control/atencion?periodo=7" />}
-        >
-          {mostViewed.length === 0 ? (
-            <p className="text-fg-muted text-sm">Sin visitas esta semana.</p>
-          ) : (
-            <ol className="divide-border border-border divide-y border-y">
-              {mostViewed.map((r) => (
-                <li key={r.productId}>
-                  <Link
-                    href={`/admin/control/productos/${r.productId}`}
-                    className={rowLink}
-                  >
-                    <span className="truncate">
-                      {productNames.get(r.productId) ?? 'Perfume'}
-                    </span>
-                    <span className="text-fg-muted shrink-0 font-mono text-xs tabular-nums">
-                      {integer(r.score)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          )}
-        </ConsoleSection>
-      </div>
-
       <ConsoleSection id="proyecto" title="Proyecto">
-        <div className="grid grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <KeyFigure
             label="Tareas abiertas"
             value={counts.open}
@@ -441,9 +498,24 @@ export default async function ControlHome() {
             href="/admin/control/entregas"
           />
         </div>
+        {otherMilestones.length > 0 && (
+          <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {otherMilestones.map((m) => (
+              <li key={m.id}>
+                <MilestoneCard
+                  milestone={m}
+                  progress={milestoneProgress(m, tasks, checks, today)}
+                  health={milestoneHealth(m, tasks, checks, today)}
+                  today={today}
+                  href={`/admin/control/hitos/${m.id}`}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
       </ConsoleSection>
 
-      <div className="mt-10 grid grid-cols-2 gap-8">
+      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-3">
         <ConsoleSection
           id="urgente"
           title="Lo urgente"
@@ -454,7 +526,7 @@ export default async function ControlHome() {
         >
           {urgent.length === 0 ? (
             <p className="text-fg-muted text-sm">
-              Nada vencido, bloqueado ni de prioridad alta.
+              Nada vencido, bloqueado, de prioridad alta ni que no cuadre.
             </p>
           ) : (
             <ul className="divide-border border-border divide-y border-y">
@@ -467,8 +539,10 @@ export default async function ControlHome() {
                     <span className="min-w-0">
                       <span className="block truncate">{task.title}</span>
                       <span className="text-fg-muted block text-xs">
-                        {TASK_STATUS_LABELS[task.status]} ·{' '}
-                        {TASK_OWNER_LABELS[task.owner]} · prioridad{' '}
+                        {mismatched.includes(task)
+                          ? 'No cuadra con los datos'
+                          : TASK_STATUS_LABELS[task.status]}{' '}
+                        · {TASK_OWNER_LABELS[task.owner]} · prioridad{' '}
                         {TASK_PRIORITY_LABELS[task.priority].toLowerCase()}
                       </span>
                     </span>
@@ -529,6 +603,157 @@ export default async function ControlHome() {
             </ul>
           )}
         </ConsoleSection>
+        <ConsoleSection
+          id="actividad"
+          title="Actividad"
+          className=""
+          action={<MoreLink href="/admin/control/hitos" label="Hitos" />}
+        >
+          {activity === null ? (
+            <p className="text-fg-muted text-sm">No se pudo leer.</p>
+          ) : (
+            <ActivityList items={activity} now={now} />
+          )}
+        </ConsoleSection>
+      </div>
+      <p className="text-fg-muted border-border mt-10 border-y py-3 text-sm xl:hidden">
+        Ventas, productos y costes se ven en el ordenador.
+      </p>
+      <div className="hidden xl:block">
+        {hasSales ? (
+          <>
+            <ConsoleSection id="mes" title="Negocio este mes">
+              <div className="grid grid-cols-4 gap-3">
+                <KeyFigure
+                  label="Ventas sin IVA"
+                  value={euros(current.netSalesCents)}
+                  note={`${signedPercent(salesChange)} frente a ${monthLongLabel(previous.month)} · ${current.soldUnits - current.returnedUnits} uds`}
+                  href="/admin/control/negocio"
+                />
+                <KeyFigure
+                  label="Margen bruto"
+                  value={euros(current.grossMarginCents)}
+                  note={`${percent(current.marginBp)} sobre ventas, tras el coste de lo vendido`}
+                  href="/admin/control/negocio"
+                />
+                <KeyFigure
+                  label="Costes del negocio"
+                  value={euros(current.expensesCents)}
+                  note={`Pagados este mes · fijos: ${euros(fixedBusiness)} al mes`}
+                  href="/admin/control/costes"
+                />
+                <KeyFigure
+                  label="Beneficio"
+                  value={euros(current.profitCents)}
+                  tone={current.profitCents < 0 ? 'alert' : 'default'}
+                  note="Margen bruto − costes del negocio"
+                  href="/admin/control/negocio"
+                />
+              </div>
+              {(current.estimatedGrossCents !== 0 ||
+                current.uncostedUnits > 0 ||
+                current.unpricedUnits > 0) && (
+                <p className="text-fg-muted mt-2 max-w-3xl text-xs leading-relaxed">
+                  {current.estimatedGrossCents !== 0 &&
+                    `Incluye ${euros(current.estimatedGrossCents)} con IVA estimados con el PVP vigente (ventas sin precio cobrado). `}
+                  {current.unpricedUnits > 0 &&
+                    `${current.unpricedUnits} uds vendidas sin precio ni PVP no cuentan. `}
+                  {current.uncostedUnits > 0 &&
+                    `${current.uncostedUnits} uds sin coste: el margen real es menor.`}
+                </p>
+              )}
+              <div className="mt-6 grid grid-cols-2 gap-8">
+                <MonthBars
+                  title="Beneficio por mes"
+                  data={rows.map((r) => ({
+                    month: r.month,
+                    value: r.profitCents,
+                  }))}
+                  format={euros}
+                  highlight={current.month}
+                />
+                <MonthBars
+                  title="Ventas sin IVA por mes"
+                  data={rows.map((r) => ({
+                    month: r.month,
+                    value: r.netSalesCents,
+                  }))}
+                  format={euros}
+                  highlight={current.month}
+                />
+              </div>
+            </ConsoleSection>
+
+            <div className="mt-10 grid grid-cols-3 gap-8">
+              <ConsoleSection
+                id="suben"
+                title="Suben"
+                className=""
+                action={
+                  <MoreLink href="/admin/control/productos?tendencia=up" />
+                }
+              >
+                <MoverList
+                  rows={risers}
+                  empty="Ningún perfume sube con datos suficientes."
+                />
+              </ConsoleSection>
+              <ConsoleSection
+                id="bajan"
+                title="Bajan"
+                className=""
+                action={
+                  <MoreLink href="/admin/control/productos?tendencia=down" />
+                }
+              >
+                <MoverList
+                  rows={fallers}
+                  empty="Ningún perfume baja con datos suficientes."
+                />
+              </ConsoleSection>
+              <ConsoleSection
+                id="vistos"
+                title="Más vistos (7 días)"
+                className=""
+                action={<MoreLink href="/admin/control/atencion?periodo=7" />}
+              >
+                {mostViewed.length === 0 ? (
+                  <p className="text-fg-muted text-sm">
+                    Sin visitas esta semana.
+                  </p>
+                ) : (
+                  <ol className="divide-border border-border divide-y border-y">
+                    {mostViewed.map((r) => (
+                      <li key={r.productId}>
+                        <Link
+                          href={`/admin/control/productos/${r.productId}`}
+                          className={rowLink}
+                        >
+                          <span className="truncate">
+                            {productNames.get(r.productId) ?? 'Perfume'}
+                          </span>
+                          <span className="text-fg-muted shrink-0 font-mono text-xs tabular-nums">
+                            {integer(r.score)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </ConsoleSection>
+            </div>
+          </>
+        ) : (
+          <ConsoleSection id="mes" title="Negocio">
+            <p className="text-fg-muted border-border border-y py-3 text-sm">
+              Aún sin ventas registradas. Cuando las haya, aquí salen las
+              ventas, el margen y el beneficio del mes.{' '}
+              <Link href="/admin/control/negocio" className="text-fg underline">
+                Ventas y beneficio
+              </Link>
+            </p>
+          </ConsoleSection>
+        )}
       </div>
     </main>
   );

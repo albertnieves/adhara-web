@@ -152,6 +152,158 @@ test('control: venta con descuento, costes, tareas y entregas', async ({
   ).toHaveCount(0);
 });
 
+/** Perfume publicado con un formato sin peso: «Formatos con peso» no cuadra. */
+function publishedWithoutWeight() {
+  const id = randomUUID().slice(0, 8);
+  psql(`begin;
+    with b as (
+      insert into public.brands (slug, name)
+      values ('marca-hito-${id}', 'Marca hito ${id}') returning id
+    ), p as (
+      insert into public.products (brand_id, slug, name)
+      select b.id, 'perfume-hito-${id}', 'Perfume hito ${id}' from b returning id
+    )
+    insert into public.product_variants (product_id, size_ml, retail_price_cents)
+    select p.id, 100, 5000 from p;
+    update public.products set status = 'published'
+    where slug = 'perfume-hito-${id}';
+    commit;`);
+}
+
+test('control: hitos, criterios contrastados con los datos y Hoy', async ({
+  page,
+}) => {
+  const email = await user('system_admin');
+  makeControlOwner(email);
+  await login(page, email);
+  publishedWithoutWeight();
+  const id = randomUUID().slice(0, 8);
+  const milestone = `Abrir la venta ${id}`;
+  const task = `Pesar los formatos ${id}`;
+
+  // Alta de un hito destacado.
+  await page.goto('/admin/control/hitos');
+  const nav = page.getByRole('navigation', { name: 'Secciones de la consola' });
+  await expect(nav.getByRole('link', { name: 'Hitos' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await page.getByRole('link', { name: 'Nuevo hito' }).click();
+  await page.getByLabel('Hito', { exact: true }).fill(milestone);
+  await page.getByLabel('Fecha objetivo').fill('2030-01-31');
+  await page.getByLabel('Destacar en el Resumen').check();
+  await page.getByRole('button', { name: 'Crear hito' }).click();
+  await expect(page).toHaveURL(/\/admin\/control\/hitos$/);
+  await page.getByRole('link', { name: milestone }).click();
+  await expect(page.getByRole('heading', { name: milestone })).toBeVisible();
+
+  // Alta rápida dentro del hito.
+  await page.getByLabel('Añadir tarea al hito').fill(task);
+  await page.getByRole('button', { name: 'Añadir', exact: true }).click();
+  await expect(page.getByText('Tarea añadida.')).toBeVisible();
+  const own = page
+    .getByRole('region', { name: 'Tareas', exact: true })
+    .getByRole('link', { name: task });
+  await expect(own).toBeVisible();
+  // La actividad del hito recoge el alta.
+  await expect(page.getByRole('region', { name: 'Actividad' })).toContainText(
+    'Nueva tarea',
+  );
+
+  // Se vuelve criterio con comprobación y se marca hecha: los datos no cuadran.
+  await own.click();
+  await page.getByLabel('Comprobación automática').selectOption('weights');
+  await page.getByLabel('Criterio para cerrar el hito').check();
+  await page.getByLabel('Estado').selectOption('done');
+  await page.getByRole('button', { name: 'Guardar tarea' }).click();
+  await expect(page.getByText('Tarea guardada.')).toBeVisible();
+  const check = page.getByRole('region', { name: 'Comprobación' });
+  await expect(check).toContainText('No cuadra');
+  await expect(check).toContainText('formatos con peso');
+
+  await page.goto('/admin/control');
+  const road = page.getByRole('region', { name: `Camino a ${milestone}` });
+  await expect(road).toContainText('0 de 1');
+  await expect(road).toContainText('No cuadra');
+  await expect(page.getByRole('region', { name: 'Alertas' })).toContainText(
+    'no cuadra',
+  );
+
+  // Hoy: el criterio que no cuadra pide atención.
+  await page.goto('/admin/control/hoy');
+  await expect(
+    page.getByRole('region', { name: 'No cuadran con los datos' }),
+  ).toContainText(task);
+
+  // La lista de tareas se filtra por hito.
+  await page.goto('/admin/control/tareas?ver=todas');
+  await expect(
+    page
+      .getByRole('region', { name: milestone })
+      .getByRole('link', { name: task }),
+  ).toBeVisible();
+
+  // Borrar el hito deja la tarea sin hito y sin criterio.
+  await page.goto('/admin/control/hitos');
+  await page.getByRole('link', { name: milestone }).click();
+  await page.getByRole('link', { name: 'Editar el hito' }).click();
+  await page.getByRole('button', { name: 'Borrar' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Borrar' })
+    .click();
+  await expect(page).toHaveURL(/\/admin\/control\/hitos$/);
+  await expect(page.getByRole('link', { name: milestone })).toHaveCount(0);
+  await page.goto('/admin/control/tareas?ver=todas&hito=ninguno');
+  await expect(page.getByRole('link', { name: task })).toBeVisible();
+});
+
+test('control: en el móvil, Hoy, tareas y el manifiesto de la app', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const email = await user('system_admin');
+  makeControlOwner(email);
+  await login(page, email);
+  const id = randomUUID().slice(0, 8);
+  const task = `Llamar a la asesoría ${id}`;
+
+  await page.goto('/admin/control/tareas');
+  const tabs = page.getByRole('navigation', { name: 'Consola en el móvil' });
+  await expect(tabs.getByRole('link', { name: 'Tareas' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await page.getByLabel('Añadir tarea').fill(task);
+  await page.getByRole('button', { name: 'Añadir', exact: true }).click();
+  const item = page.getByRole('listitem').filter({ hasText: task });
+  await expect(item).toBeVisible();
+  await item.getByRole('button', { name: /^Hecha/ }).click();
+  await expect(item).toHaveCount(0);
+
+  // Hoy, desde las pestañas.
+  await tabs.getByRole('link', { name: 'Hoy' }).click();
+  await expect(page).toHaveURL(/\/admin\/control\/hoy$/);
+  await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
+
+  // Las pantallas de ordenador dan el aviso con los atajos del móvil.
+  await page.goto('/admin/control/costes');
+  await expect(page.getByText('Solo en ordenador')).toBeVisible();
+  await expect(tabs).toHaveCount(0);
+
+  // El manifiesto va en el <head>, se pide con la sesión y se sirve al
+  // titular, sin caché compartida.
+  const link = page.locator('head link[rel="manifest"]');
+  await expect(link).toHaveAttribute('href', '/admin/control/app.webmanifest');
+  await expect(link).toHaveAttribute('crossorigin', 'use-credentials');
+  const manifest = await page.request.get('/admin/control/app.webmanifest');
+  expect(manifest.status()).toBe(200);
+  expect(manifest.headers()['cache-control']).toContain('no-store');
+  const body = (await manifest.json()) as { start_url: string; scope: string };
+  expect(body.start_url).toBe('/admin/control/hoy');
+  expect(body.scope).toBe('/admin/control');
+});
+
 test('consola: productos, atención, copias, estado, calidad y asistente', async ({
   page,
 }) => {
@@ -244,6 +396,8 @@ async function expectNoControl(page: Page) {
     '/admin/control',
     '/admin/control/costes',
     '/admin/control/negocio',
+    '/admin/control/hoy',
+    '/admin/control/hitos',
   ]) {
     await page.goto(path);
     await expect(
@@ -251,6 +405,8 @@ async function expectNoControl(page: Page) {
     ).toBeVisible();
     await expect(page.locator('[data-shell="console"]')).toHaveCount(0);
   }
+  const manifest = await page.request.get('/admin/control/app.webmanifest');
+  expect(manifest.status()).toBe(404);
 }
 
 test('control: el administrador de la tienda no lo ve', async ({ page }) => {

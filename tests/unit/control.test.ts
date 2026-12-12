@@ -81,6 +81,10 @@ function task(partial: Partial<ControlTask>): ControlTask {
     notes: null,
     completedAt: null,
     createdAt: '2026-10-01T10:00:00Z',
+    updatedAt: '2026-10-01T10:00:00Z',
+    milestoneId: null,
+    criterion: false,
+    checkKey: null,
     ...partial,
   };
 }
