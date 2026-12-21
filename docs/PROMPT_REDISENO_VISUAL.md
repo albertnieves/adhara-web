@@ -67,6 +67,7 @@ Propón **tres direcciones claramente distintas entre sí**. Cada una lleva:
 **De dónde sale lo distintivo:** del mundo de la perfumería árabe. La resina de oud y el ámbar; el humo del bakhoor que sube y se deshace; el latón y el cobre de los quemadores; la celosía de la mashrabiya, que filtra la luz; las dunas de noche; el ritual de capas (aceite, perfume, humo); la pirámide olfativa como un viaje en el tiempo, de la salida al fondo. **Lo que no:** camellos, arabescos dorados por todas partes, tipos «orientales» de disfraz, lunas y lámparas de cuento, ni el dorado como respuesta a todo.
 
 **Prohibido por genérico**, salvo que lo justifiques para esta marca en concreto:
+
 - fondo crema con serif de alto contraste y acento terracota o dorado (es justo lo que hay ahora);
 - fondo casi negro con un único acento chillón;
 - maqueta de periódico con filetes finos y columnas densas;
@@ -75,7 +76,7 @@ Propón **tres direcciones claramente distintas entre sí**. Cada una lleva:
 - numeración 01 / 02 / 03 donde el contenido no sea una secuencia;
 - que cada sección entre deslizándose hacia arriba al aparecer y que todas las tarjetas hagan lo mismo al pasar el cursor.
 
-**Sugerencia de partida** (puede ser una de las tres, o descártala con motivo): *«Resina y humo»*. Una base cálida y profunda en varios tonos (madera de oud, ámbar, gris humo con un punto lila, hueso), no negro con un acento. La foto del frasco funciona como fuente de luz de la página. El momento memorable es un humo en WebGL que nace del frasco en la portada, reacciona al cursor y se aparta para descubrir el nombre del perfume. Al bajar, la pirámide olfativa del perfume destacado se recorre como un descenso de la salida al fondo, con la sección fija mientras dura. En móvil y con «reducir movimiento», una imagen fija bien compuesta.
+**Sugerencia de partida** (puede ser una de las tres, o descártala con motivo): _«Resina y humo»_. Una base cálida y profunda en varios tonos (madera de oud, ámbar, gris humo con un punto lila, hueso), no negro con un acento. La foto del frasco funciona como fuente de luz de la página. El momento memorable es un humo en WebGL que nace del frasco en la portada, reacciona al cursor y se aparta para descubrir el nombre del perfume. Al bajar, la pirámide olfativa del perfume destacado se recorre como un descenso de la salida al fondo, con la sección fija mientras dura. En móvil y con «reducir movimiento», una imagen fija bien compuesta.
 
 **Prototipo para el cliente.** Cuando el titular elija una dirección, construye antes que nada un prototipo navegable de la portada, solo la primera pantalla y el primer scroll, con el movimiento real. El cliente solo ha visto lo de fuera, así que lo que tiene que aprobar es lo que va a sentir. **Para aquí y espera el visto bueno** antes de seguir con la fase 2.
 
@@ -87,11 +88,11 @@ Propón **tres direcciones claramente distintas entre sí**. Cada una lleva:
    - revelado de titulares por líneas con máscara, que se mide tras cargar las fuentes y no deja saltos;
    - revelado de imagen con `clip-path` y una ligera escala;
    - parallax y progreso ligados al scroll (`useScroll` de motion o `animation-timeline` donde exista);
-   - secciones fijadas (*pinned*) que avanzan con el scroll sin secuestrarlo: siempre se puede seguir bajando;
+   - secciones fijadas (_pinned_) que avanzan con el scroll sin secuestrarlo: siempre se puede seguir bajando;
    - transiciones entre páginas y de elemento compartido (la foto viaja de la tarjeta a la ficha, punto A2) con la View Transitions API o `<ViewTransition>` de React si está disponible. Donde no exista, cambio normal;
    - microinteracciones: botón que responde al cursor sin perseguirlo, «añadido a la cesta» que se ve llegar al icono de la cesta, filtros que se reordenan con animación de diseño (`layout`) y estados de carga con forma.
    - Scroll suave opcional. Si lo pones, no rompe los anclajes, el foco con teclado, `position: sticky`, la restauración del scroll al volver ni el movimiento reducido (ahí se usa el scroll nativo).
-   Cada pieza respeta `prefers-reduced-motion` y toma duraciones y curvas de los tokens.
+     Cada pieza respeta `prefers-reduced-motion` y toma duraciones y curvas de los tokens.
 
 ## 8. Fase 3: pantallas, en este orden
 
