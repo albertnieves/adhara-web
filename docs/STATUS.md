@@ -11,7 +11,7 @@ Rama `claude/beautiful-cori-f45mt5`. A petición del usuario: quitar el carrusel
 - **Sin cambios** en datos, migraciones ni variables. Contra `atelier-dev`, solo lecturas.
   - **En curso:** cálculo de los fotogramas definitivos. Hasta que estén los 112 de cada encuadre, la portada enseña el más cercano y `hero-film.test.ts` falla en «archivos»; los de `portrait/` son de prueba y se sustituyen.
 - **Comprobado en local** (Node 22, build contra `atelier-dev`, solo lecturas): tipos, lint y build correctos; `home-film` y `cost-leak`, 32 correctas; auditoría de diseño y resto de la tienda sin fallos, salvo el filtro de `catalog-motion`, que necesita la marca de prueba de la CI. Lighthouse de la portada: móvil LCP 2,1 s, TBT 464 ms, CLS 0, 698 KB; escritorio LCP 0,2 s, 763 KB; accesibilidad 100 en los dos. Sin ejecutar: pgTAP y E2E del panel (sin Docker aquí).
-- **Para el titular:** ver la portada en un móvil real (fluidez) y decir si Khamrah es el protagonista que quiere.
+- **Para el titular:** ver la portada en un móvil real (fluidez). Khamrah, confirmado como protagonista (22/12).
 
 ## Precios, fotos y publicación de las existencias (09/12)
 

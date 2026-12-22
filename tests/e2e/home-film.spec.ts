@@ -122,5 +122,7 @@ test('«La experiencia» cambia con la hora y con el perfume', async ({
   if ((await section.getByRole('radio').count()) > 1) {
     await other.check({ force: true });
     await expect(other).toBeChecked();
+    // Las dunas se salen por los lados: la sección no debe correrse hacia ellas.
+    expect(await section.evaluate((el) => el.scrollLeft)).toBe(0);
   }
 });
