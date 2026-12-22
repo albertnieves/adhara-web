@@ -6,7 +6,7 @@ La portada de la tienda (`HeroFilm`, DECISIONS §204 y §205) abre con un vídeo
 
 ## Rehacerlo
 
-Python 3.13, `ffmpeg` y unas cuatro horas con cuatro núcleos. La escena tiene 112 momentos (0 a 111), que se calculan todos; lo que se mueve deprisa (la caída y el tapón) se calcula además imagen a imagen, y en lo lento las intermedias se interpolan (`flow.py`), porque ahí no se nota.
+Python 3.13, `ffmpeg` y unas cuatro horas con cuatro núcleos. La escena tiene 112 momentos (0 a 111), que se calculan todos; lo que se mueve deprisa (la gota, la caída y el tapón) se calcula además imagen a imagen, y en lo lento las intermedias se interpolan (`flow.py`), porque ahí no se nota.
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt

@@ -23,7 +23,7 @@ if __name__=='__main__':
             cache[k]=cv2.imread(f'{slow}/{k:03d}.png')
         return cache[k]
     # Una sola pasada con las dos salidas: MP4 para casi todos y WebM para los navegadores sin H.264.
-    tv=['-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-g','60','-an']
+    tv=['-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-g','500','-force_key_frames','0,3.5,12.6','-an']   # refrescos donde hay movimiento: en lo quieto se ven
     ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',size,'-r',str(FPS),'-i','-',
         '-vf','scale=out_color_matrix=bt709:out_range=tv',*tv,'-c:v','libx264','-preset','veryslow','-crf',crf,'-profile:v','high','-movflags','+faststart',dst+'.mp4',
         '-vf','scale=out_color_matrix=bt709:out_range=tv',*tv,'-c:v','libvpx-vp9','-crf','40','-b:v','0','-row-mt','1','-cpu-used','2',dst+'.webm'],stdin=subprocess.PIPE)
