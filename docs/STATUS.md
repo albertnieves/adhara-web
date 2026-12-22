@@ -1,4 +1,17 @@
-# Estado real — 09/12/2026
+# Estado real — 22/12/2026
+
+## Portada nueva: del alambique al frasco (22/12)
+
+Rama `claude/beautiful-cori-f45mt5`. A petición del usuario: quitar el carrusel 3D, cambiar «La experiencia» y rediseñar lo que ve la gente, empezando por una animación realista del perfume. Decisión §204.
+
+- **Portada:** secuencia al ritmo del scroll (gota, llenado y frasco de Khamrah al amanecer) con versión apaisada y vertical; termina en el perfume, con su precio y el enlace a la ficha. Se cambia de protagonista con [scripts/film/README.md](../scripts/film/README.md).
+- **«La experiencia»:** qué se huele de un perfume a cada hora, con las notas de su ficha y un control de tiempo.
+- **También:** selección de seis perfumes, entrada por familias olfativas, tienda física con «Cómo llegar», cabecera que cambia de tono con el cielo y recreaciones a toda la vitrina en las rejillas.
+- **Retirado:** carrusel 3D (`HeroCarousel`, `modules/unboxing/carousel`), sus textos y pruebas. La vista 3D de la ficha sigue igual.
+- **Sin cambios** en datos, migraciones ni variables. Contra `atelier-dev`, solo lecturas.
+  - **En curso:** cálculo de los fotogramas definitivos. Hasta que estén los 112 de cada encuadre, la portada enseña el más cercano y `hero-film.test.ts` falla en «archivos»; los de `portrait/` son de prueba y se sustituyen.
+- **Comprobado en local** (Node 22, build contra `atelier-dev`, solo lecturas): tipos, lint y build correctos; `home-film` y `cost-leak`, 32 correctas; auditoría de diseño y resto de la tienda sin fallos, salvo el filtro de `catalog-motion`, que necesita la marca de prueba de la CI. Lighthouse de la portada: móvil LCP 2,1 s, TBT 464 ms, CLS 0, 698 KB; escritorio LCP 0,2 s, 763 KB; accesibilidad 100 en los dos. Sin ejecutar: pgTAP y E2E del panel (sin Docker aquí).
+- **Para el titular:** ver la portada en un móvil real (fluidez) y decir si Khamrah es el protagonista que quiere.
 
 ## Precios, fotos y publicación de las existencias (09/12)
 
