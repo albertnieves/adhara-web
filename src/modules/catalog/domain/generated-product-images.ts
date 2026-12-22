@@ -1,7 +1,7 @@
 import type { StorefrontProduct } from './product';
 
 /** PR #59, 02/11/2026. Recreaciones, no fotografías verificadas.
- * Miss Sakura se incorpora el 11/11/2026 a petición del usuario.
+ * El 22/12/2026 se retiran seis que ya tienen foto real (DECISIONS §205).
  * Solo se enriquecen productos ya leídos con RLS; no se crea catálogo.
  */
 const originalSlugs = [
@@ -23,11 +23,9 @@ const originalSlugs = [
   'club-de-nuit-untold',
   'club-de-nuit-white-imperiale',
   'game-of-spades-blind-bid',
-  'game-of-spades-queen',
   'glitch',
   'little-garden',
   'miss-arrogate',
-  'miss-sakura',
   'odyssey-artisto',
   'odyssey-candee',
   'odyssey-limoni',
@@ -40,17 +38,13 @@ const originalSlugs = [
   'pharaoh-ramesses-ii',
   'queen-rose',
   'reef-19',
-  'reef-33-white',
   'reef-33',
   'risk-comete',
-  'voux-turquoise',
   'vulcan-baie',
   'vulcan-sable',
   'yara-aceite-concentrado',
   'yara-elixir',
-  'yara-moi-aceite-concentrado',
   'yara-moi',
-  'yara-tous-aceite-concentrado',
 ] as const;
 
 const additionalSlugs = [

@@ -1153,3 +1153,12 @@ A petición del usuario: la clienta no sabe desenvolverse con el panel (publicar
      - **Descartado:** responder con un modelo de pago (coste por consulta, §201), hacer el PDF en una herramienta de diseño (no se podría regenerar ni enlazar por página) y que el ayudante cambie la foto por su cuenta (hay que elegir archivo y procedencia: mejor llevar a la ficha).
      - **Botón «Pedir ayuda»** en la cabecera del panel: el atajo Ctrl+K no lo descubre quien no lo conoce. La conversación se conserva al cambiar de pantalla, para seguir los pasos en la ficha.
      - **Fallo corregido al hacer las capturas:** subir una foto con «Uso» en «Principal» fallaba si el perfume ya tenía principal (`product_media_one_hero`). Ahora entra en la galería y `admin_set_primary_media` las cambia. Es justo lo que la clienta quería hacer.
+
+## Fotos reales de los que faltaban — 22/12/2026
+
+205. **Los borradores a los que solo les faltaba la foto la reciben y se publican, y seis recreaciones de IA se sustituyen por la foto real.** A petición del titular (22/12): «quiero dejar todo listo para poder vender» y publicar «fotos a todos los perfumes que falten». Carga de datos `supabase/data/20261222_fotos_pendientes.sql`; rama `claude/fotos-que-faltan`.
+     - **Fotos:** 34 WebP de 21 perfumes en `public/media/brand-official/2026-12-22/`, con el criterio del §203 (marca, distribuidor oficial o foto del fabricante que publica Arabic Parfums; provisionales y con su página de origen). Fondo gris claro llevado a blanco y encuadre cuadrado; el producto no se retoca. Las de Orient Fragance miden 500 px: no se amplían.
+     - **Identificación:** por EAN donde el albarán lo trae; por nombre y a ojo en el resto. Musk Garden es el frasco de 100 ml: costó lo mismo que los otros «Garden» de 100 ml y el de 200 ml tiene otra forma. Pack Pride es el estuche de la variante 6290362348078.
+     - **Recreaciones retiradas:** Voux Turquoise, Miss Sakura (enseñaba el frasco «Intense», otro producto), Game of Spades Queen, Reef 33 White y los aceites Yara Moi y Yara Tous. Quedan 51 recreaciones; con esta carga, todos los publicados tienen además su foto real en la base.
+     - **Fuera:** Pack Club de Nuit Travel Blanco sigue en borrador; las fotos localizadas llevan la marca de agua de otra tienda y no se borra ni se publica.
+     - **Orden:** primero desplegar, después aplicar el SQL.
