@@ -32,6 +32,7 @@ export type {
   Hints,
   ParsedCommand,
   PriceRow,
+  ProductCard,
   ProductRef,
   RemovalReason,
   ReplyBlock,

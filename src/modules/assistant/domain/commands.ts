@@ -4,6 +4,7 @@ import type { ScentFamily, Season } from '@/modules/catalog';
 import type { MovementType } from '@/modules/inventory';
 import type { PriceEnding, PriceIssueCode } from '@/modules/pricing';
 import { PRICE_ISSUE_LABELS } from '@/modules/pricing';
+import type { ProductTarget } from '@/modules/manual';
 import type { DayRange } from './text';
 import { QUANTITY_MAX } from './text';
 
@@ -48,6 +49,8 @@ export type ParsedCommand =
   | { kind: 'orders_pending' }
   | { kind: 'catalog_pending' }
   | { kind: 'help'; question: string }
+  /** «¿Cuánto cuesta 9AM?», «abre 9AM»: la tarjeta del perfume. */
+  | { kind: 'product_query'; question: string }
   | { kind: 'receive'; lines: StockLineRef[] }
   | {
       kind: 'remove';
@@ -82,6 +85,7 @@ export const COMMAND_KINDS = [
   'orders_pending',
   'catalog_pending',
   'help',
+  'product_query',
   'receive',
   'remove',
   'stocktake',
@@ -100,10 +104,39 @@ export type Hints = {
   intent?: CommandKind;
 };
 
+/** Un perfume que se puede pulsar para ir a donde se cambia. */
+export type ProductCard = {
+  id: string;
+  label: string;
+  thumb: string | null;
+  /** Estado, precio y unidades; sin costes. */
+  facts: string[];
+  actions: { label: string; href: string }[];
+};
+
 export type ReplyBlock =
   | { kind: 'text'; text: string }
   | { kind: 'table'; columns: string[]; rows: string[][] }
-  | { kind: 'link'; label: string; href: string };
+  | { kind: 'link'; label: string; href: string; newTab?: boolean }
+  /** Pasos del manual; lo que va entre «» es un botón o un campo. */
+  | { kind: 'steps'; steps: string[] }
+  | { kind: 'tips'; tips: string[] }
+  | { kind: 'problems'; items: { message: string; solution: string }[] }
+  | { kind: 'products'; items: ProductCard[] }
+  /** Buscador de perfumes: elegir uno abre `target` con ese perfume. */
+  | {
+      kind: 'picker';
+      question: string;
+      query: string;
+      target: ProductTarget;
+    }
+  /** Otras guías, parecidas o las que siguen: cada una se pregunta al pulsar. */
+  | {
+      kind: 'related';
+      label: string;
+      questions: string[];
+      productId: string | null;
+    };
 
 export type StockLine = {
   variantId: string;
@@ -203,6 +236,8 @@ const hintsSchema = z.object({
 export const messageInput = z.object({
   text: z.string().trim().min(1).max(TEXT_MAX),
   hints: hintsSchema.optional(),
+  /** Ficha abierta en el panel, para entender «este perfume». */
+  productId: z.uuid().optional(),
 });
 
 const stockLine = (min: number) =>

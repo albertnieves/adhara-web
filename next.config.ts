@@ -6,6 +6,10 @@ const withNextIntl = createNextIntlPlugin('./src/modules/i18n/request.ts');
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // El manual del panel se sirve con sesión, fuera de public/.
+  outputFileTracingIncludes: {
+    '/admin/manual': ['./docs/manual/*.pdf'],
+  },
   experimental: {
     // Subida de imágenes desde el panel. Vercel limita el cuerpo de la
     // petición a 4,5 MB, así que el límite se queda por debajo.

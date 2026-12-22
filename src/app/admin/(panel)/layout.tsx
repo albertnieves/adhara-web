@@ -4,7 +4,11 @@ import { PanelNav } from '@/modules/admin/ui/PanelNav';
 import type { NavItem } from '@/modules/admin/ui/PanelNav';
 import { Toaster } from '@/components/ui';
 import { EXAMPLES } from '@/modules/assistant';
-import { AssistantShortcut } from '@/modules/assistant/ui/AssistantShortcut';
+import { AssistantProvider } from '@/modules/assistant/ui/AssistantProvider';
+import {
+  AssistantButton,
+  AssistantShortcut,
+} from '@/modules/assistant/ui/AssistantShortcut';
 import { ROLE_LABELS, isAllowed } from '@/modules/auth';
 import type { Permission } from '@/modules/auth';
 import { requireStaff, signOut } from '@/modules/auth/server';
@@ -158,6 +162,9 @@ export default async function PanelLayout({
           </button>
         </form>
       )}
+      <a href="/admin/manual" className={shortcut} target="_blank">
+        Manual del panel (PDF) ↗
+      </a>
       <Link href="/es" className={shortcut} target="_blank">
         Tienda pública ↗
       </Link>
@@ -168,7 +175,7 @@ export default async function PanelLayout({
     </>
   );
 
-  return (
+  const panel = (
     <div className="min-h-screen lg:grid lg:grid-cols-[15rem_1fr] print:block print:min-h-0">
       <aside
         data-tone="dark"
@@ -194,14 +201,17 @@ export default async function PanelLayout({
             </span>
             <span className="text-fg-muted"> · {ROLE_LABELS[staff.role]}</span>
           </p>
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="link-underline text-fg-muted tracking-caps inline-flex min-h-11 items-center text-xs uppercase"
-            >
-              Cerrar sesión
-            </button>
-          </form>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {examples && <AssistantButton />}
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="link-underline text-fg-muted tracking-caps inline-flex min-h-11 items-center text-xs uppercase"
+              >
+                Cerrar sesión
+              </button>
+            </form>
+          </div>
         </header>
         <div className="px-5 py-8 sm:px-10 sm:py-10 print:p-0">{children}</div>
       </div>
@@ -209,4 +219,5 @@ export default async function PanelLayout({
       <Toaster />
     </div>
   );
+  return examples ? <AssistantProvider>{panel}</AssistantProvider> : panel;
 }

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { randomInt } from 'node:crypto';
+import { MANUAL_PAGES } from '@/modules/manual';
 import { admin, login, psql, user } from './support';
 
 /*
@@ -192,4 +193,110 @@ test('doble clic en Confirmar suma una sola vez', async ({ page }) => {
   await page.getByRole('button', { name: 'Confirmar' }).dblclick();
   await expect(chat(page).getByRole('status')).toContainText('Quedan 9');
   expect(await onHand(product.slug)).toBe(9);
+});
+
+async function photos(slug: string) {
+  const { data, error } = await admin
+    .from('product_media')
+    .select('role, alt, product:products!inner(slug)')
+    .eq('product.slug', slug)
+    .order('position');
+  if (error) throw error;
+  return data.map((m) => `${m.role}: ${m.alt}`);
+}
+
+test('«quiero cambiar la imagen de…»: abre sus fotos y se elige otra principal', async ({
+  page,
+}) => {
+  const product = await seed([100], 1);
+  psql(
+    `insert into public.product_media (product_id, url, alt, role, origin, position)
+     select p.id, '/images/' || m.role || '.webp', m.alt, m.role, 'own_photo', m.position
+     from public.products p,
+       (values ('hero', 'Foto antigua', 0), ('gallery', 'Foto nueva', 1))
+         as m(role, alt, position)
+     where p.slug = :'slug';`,
+    { slug: product.slug },
+  );
+  await login(page, await user('store_admin'));
+  await page.goto('/admin/inventario');
+  await page.getByRole('button', { name: 'Pedir ayuda' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Ayudante' });
+  await say(page, `quiero cambiar la imagen de ${product.name}`);
+  await expect(
+    sheet.getByRole('list', { name: 'Cambiar la foto de un perfume' }),
+  ).toContainText('Imágenes');
+  await sheet.getByRole('link', { name: 'Abrir sus fotos' }).click();
+
+  await expect(sheet).toBeHidden();
+  await expect(
+    page.getByRole('heading', { name: product.name, level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Imágenes', exact: true }),
+  ).toBeInViewport();
+
+  await page
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('img', { name: 'Foto nueva' }) })
+    .getByRole('button', { name: 'Principal', exact: true })
+    .click();
+  await expect.poll(() => photos(product.slug)).toContain('hero: Foto nueva');
+  expect((await photos(product.slug)).sort()).toEqual([
+    'gallery: Foto antigua',
+    'hero: Foto nueva',
+  ]);
+
+  // Los pasos siguen ahí al volver a abrir la ayuda, y «este perfume» es el
+  // de la ficha.
+  await page.getByRole('button', { name: 'Pedir ayuda' }).click();
+  await expect(
+    sheet.getByText(`quiero cambiar la imagen de ${product.name}`),
+  ).toBeVisible();
+  await say(page, 'quiero cambiar el precio de este perfume');
+  await expect(
+    sheet.getByRole('list', { name: 'Perfumes' }).last(),
+  ).toContainText(product.name);
+});
+
+test('sin decir qué perfume, se elige en una lista con foto', async ({
+  page,
+}) => {
+  const product = await seed([100], 1);
+  await openAssistant(page);
+  await say(page, 'quiero cambiar el precio de un perfume');
+  await page
+    .getByLabel('¿Qué perfume es?', { exact: false })
+    .fill(product.name);
+  await page
+    .getByRole('list', { name: 'Perfumes' })
+    .getByRole('link', { name: product.name })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: product.name, level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Formatos y PVP', exact: true }),
+  ).toBeInViewport();
+});
+
+test('el ayudante enlaza la página del manual y el PDF es solo para el equipo', async ({
+  page,
+  playwright,
+}) => {
+  await openAssistant(page);
+  await say(page, '¿cómo hago un recuento?');
+  const link = chat(page).getByRole('link', { name: /manual/i });
+  await expect(link).toHaveAttribute(
+    'href',
+    `/admin/manual#page=${MANUAL_PAGES.recuento}`,
+  );
+  const pdf = await page.request.get('/admin/manual');
+  expect(pdf.headers()['content-type']).toBe('application/pdf');
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
+
+  const anonymous = await playwright.request.newContext();
+  const refused = await anonymous.get('http://localhost:3000/admin/manual');
+  expect(refused.headers()['content-type']).not.toBe('application/pdf');
+  await anonymous.dispose();
 });

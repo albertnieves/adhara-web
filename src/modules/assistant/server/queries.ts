@@ -28,7 +28,6 @@ import type {
 import {
   catalogPendingAnswer,
   dailyReportAnswer,
-  helpAnswer,
   movementsAnswer,
   orderAnswer,
   pendingOrdersAnswer,
@@ -39,7 +38,6 @@ import {
 import type { OrderAnswerInput } from '../domain/answers';
 import { refClarification } from '../domain/clarify';
 import { resolveRef } from '../domain/directory';
-import { searchHelp } from '../domain/help';
 import { normalize } from '../domain/text';
 import { collectDailyReport } from './daily-report';
 import { loadDirectory } from './directory';
@@ -61,8 +59,7 @@ export type QueryCommand = Extract<
       | 'daily_report'
       | 'order_query'
       | 'orders_pending'
-      | 'catalog_pending'
-      | 'help';
+      | 'catalog_pending';
   }
 >;
 
@@ -70,7 +67,7 @@ type Supabase = StaffContext['supabase'];
 
 const QUERY_PERMISSIONS: Record<
   QueryCommand['kind'],
-  { permission: Permission; what: string } | null
+  { permission: Permission; what: string }
 > = {
   stock_query: { permission: 'inventory.view', what: 'el stock' },
   movements_query: { permission: 'inventory.view', what: 'los movimientos' },
@@ -83,7 +80,6 @@ const QUERY_PERMISSIONS: Record<
     permission: 'catalog.edit',
     what: 'los pendientes del catálogo',
   },
-  help: null,
 };
 
 /** Pedidos que piden trabajo: cobrados, en preparación, a recoger o con aviso. */
@@ -360,7 +356,7 @@ export async function runQuery(
   const can = (permission: Permission) =>
     isAllowed({ role: staff.role, aal: 'aal2' }, permission);
   const needed = QUERY_PERMISSIONS[command.kind];
-  if (needed && !can(needed.permission))
+  if (!can(needed.permission))
     return plain('Sin permiso', `No tienes permiso para ver ${needed.what}.`);
 
   const { supabase } = staff;
@@ -388,7 +384,5 @@ export async function runQuery(
       return pendingOrders(supabase);
     case 'catalog_pending':
       return catalogPending(supabase);
-    case 'help':
-      return helpAnswer(searchHelp(command.question));
   }
 }

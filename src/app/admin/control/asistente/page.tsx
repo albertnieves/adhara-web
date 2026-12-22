@@ -40,6 +40,7 @@ const INTENTS: Record<CommandKind, string> = {
   orders_pending: 'Pedidos pendientes',
   catalog_pending: 'Pendientes del catálogo',
   help: 'Ayuda del panel',
+  product_query: 'Ficha de un perfume',
   receive: 'Entrada',
   remove: 'Retirada',
   stocktake: 'Recuento',
