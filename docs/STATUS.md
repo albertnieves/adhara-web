@@ -1,5 +1,12 @@
 # Estado real — 22/12/2026
 
+## Fotos reales de los que faltaban (22/12)
+
+Rama `claude/fotos-que-faltan`. Decisión §205. 34 fotos de 21 perfumes; seis recreaciones de IA retiradas; 15 borradores listos para publicar.
+
+- **Pendiente:** fusionar, desplegar y aplicar entonces `supabase/data/20261222_fotos_pendientes.sql` (fotos y publicación, todo o nada).
+- **Para el titular:** foto propia del Pack Club de Nuit Travel Blanco.
+
 ## Manual del panel en PDF y ayudante que enseña a usarlo (22/12)
 
 Rama `claude/gifted-lovelace-pvpf21`. A petición del usuario: la clienta no sabe usar el panel. Decisión §204.
