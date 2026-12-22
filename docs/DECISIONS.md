@@ -1157,3 +1157,11 @@ A petición del usuario: quitar el carrusel 3D de la primera página, cambiar a 
      - **La imagen editorial** solo se usa en la portada fija, como ya pasaba con el carrusel; la ayuda del panel lo dice.
      - **Arreglo de paso:** con «reducir movimiento», el brillo de las tarjetas (`CardStage`) no coincidía entre servidor y navegador y la página se volvía a pintar entera al cargar.
      - **Límites:** las proporciones del frasco son estimadas a partir de la foto oficial, y la fluidez está comprobada en un navegador sin tarjeta gráfica, no en un móvil real.
+
+205. **La secuencia de la portada se reproduce sola.** A petición del titular tras ver la vista previa (22/12): «que la animación fuese más fluida y requiera de menos interacción». Sustituye al avance con el scroll de la §204; lo demás de esa decisión sigue igual.
+     - **Vídeo mudo de 14,5 s en una sola pantalla:** empieza con la página ya cargada, se ve una vez y se queda en el frasco con su precio. No hay recorrido que bajar: quien no quiera esperar sigue por la página y el vídeo se para al salir de la pantalla. A 30 imágenes por segundo: lo rápido (la caída y el tapón) está calculado imagen a imagen y lo lento, interpolado. Un vídeo que solo avanza va fluido en todos los navegadores; el salto a trompicones que lo descartó en la §204 era al buscar un punto con el scroll.
+     - **Botón siempre a la vista:** «Pausar», «Reproducir» y «Ver otra vez» (WCAG 2.2.2, lo que se mueve solo más de cinco segundos). Al volver a la portada en la misma visita se ve el final, sin repetir; se recuerda en memoria, no en el navegador.
+     - **Cuándo no empieza solo:** con «reducir movimiento» o sin JavaScript, la versión quieta y ni se descarga; con ahorro de datos, conexión lenta o si el navegador lo impide (ahorro de batería del iPhone), espera al botón; si el vídeo falla, se ve el final.
+     - **Teclado:** al entrar en un texto, la secuencia se para donde se lee ese texto.
+     - **Textos:** la frase de la gota se acorta para que dé tiempo a leerla, y al final se añade el enlace a la colección. «Saltar la secuencia» sobra y se quita.
+     - **Peso:** un vídeo por encuadre en vez de 112 imágenes (MP4, y WebM para los navegadores sin H.264). Va después de la carga y con su propio límite en `scripts/lighthouse.ts`, aparte del de la página.

@@ -1,11 +1,14 @@
-"""Calcula los fotogramas de la secuencia de la portada (ver README.md).
+"""Calcula las imágenes de la secuencia de la portada (ver README.md).
 
-uso: python film.py CARPETA ANCHO ALTO MUESTRAS "expresión con los fotogramas"
-Se salta los PNG que ya existen; más alto que ancho, encuadre vertical.
+uso: python film.py CARPETA ANCHO ALTO MUESTRAS "expresión con los números"
+Los números son momentos de la escena (0 a 111); si la carpeta empieza por F,
+imágenes del vídeo (timeline.py). Se salta los PNG que ya existen; más alto que
+ancho, encuadre vertical.
 """
 import sys,time,os;sys.path.insert(0,'.')
 import bpy,numpy as np,math
 import scene as C,geom as G
+from timeline import moment,FAST
 from scipy.interpolate import PchipInterpolator as PC
 outdir=sys.argv[1];w,h,spp=map(int,sys.argv[2:5]);frames=eval(sys.argv[5]);os.makedirs(outdir,exist_ok=True)
 N=112;SP=C.SPOUT
@@ -68,6 +71,7 @@ def spheres(cs):
     return np.vstack(V),F
 for f in frames:
     fn=f'{outdir}/{f:03d}.png'
+    if outdir[0]=='F': f=moment(f)   # F*: imágenes del vídeo; el resto, momentos enteros
     if os.path.exists(fn): continue
     for o in tmp: bpy.data.meshes.remove(o.data)
     tmp=[]
@@ -78,7 +82,7 @@ for f in frames:
     c=1-ss5(94,105,f);S['cap'].location=(0,0,G.H+.04+c*15);S['cap'].hide_render=f<=94
     p=drop(f)
     if p: tmp.append(C.mesh('drop',*G.lathe(p,64),liqS));S['rc'].objects.link(tmp[-1])
-    su.h=states[f];lv=level(f);st=None;zt=streamtop(f);zh=streamhead(f)
+    i0=min(int(f),N-1);su.h=states[i0]+(states[min(i0+1,N-1)]-states[i0])*(f-i0);lv=level(f);st=None;zt=streamtop(f);zh=streamhead(f)
     rad=lambda z:.285*np.sqrt(1/np.sqrt(1+np.maximum(SP-z,0)*.55))*(1+.035*np.sin(z*2.6+f*2.1)+.02*np.sin(z*5.3+f*3.7))
     off=lambda z:(.03*np.sin(z*.7+f*.55)*np.clip((SP-z)/8,0,1),.03*np.cos(z*.6+f*.47)*np.clip((SP-z)/8,0,1))
     if f>=29 and zt>lv:
@@ -113,5 +117,5 @@ for f in frames:
     k=16;px,py=-k*math.sin(az),k*math.cos(az);S['panel'].scale=(26,17,1);C.aim(S['panel'],(px,py,6.2),(2*px,2*py,6.2))
     dd=ss(56,104,f);S['panelE'].default_value=(2.1*(1-dd)+.55*dd)*ss(30,46,f);S['panelC'].default_value=(1,.62+.3*dd,.30+.5*dd,1)
     dof=S['cam'].data.dof;dof.focus_distance=D-(4*ss(28,40,f));dof.aperture_fstop=float(np.interp(D,[8,12,46,72,90],[1.6,1.3,.35,.32,.3]))
-    s.render.resolution_x=w;s.render.resolution_y=h;s.cycles.samples=spp;s.cycles.seed=f;s.render.filepath=os.path.abspath(fn)
+    s.render.resolution_x=w;s.render.resolution_y=h;s.cycles.samples=spp;s.cycles.seed=int(f*8);s.render.filepath=os.path.abspath(fn)
     t=time.time();bpy.ops.render.render(write_still=True);print('RENDER',f,round(time.time()-t,1),flush=True)

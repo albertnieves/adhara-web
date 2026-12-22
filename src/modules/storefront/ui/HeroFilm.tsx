@@ -4,22 +4,22 @@ import { useTranslations } from 'next-intl';
 import {
   useEffect,
   useRef,
+  useState,
   useSyncExternalStore,
   type FocusEvent,
   type ReactNode,
 } from 'react';
-import { Heading, Price, buttonClass } from '@/components/ui';
+import { Heading, Icon, Price, buttonClass } from '@/components/ui';
 import type { Cents } from '@/lib/money';
 import { Link } from '@/modules/i18n';
 import {
   FILM_CUES,
   HERO_FILM,
   PORTRAIT_QUERY,
-  framePath,
-  progressOf,
+  stillPath,
 } from '../domain/hero-film';
 import { sentenceCase, type SkinPhase } from '../domain/skin-story';
-import { startFilm } from './film-engine';
+import { startFilm, type FilmPlayer, type FilmState } from './film-player';
 import { RisingWords } from './Hero';
 
 const TITLE_ID = 'portada-titulo';
@@ -65,19 +65,19 @@ const cue = (name: keyof typeof FILM_CUES) => ({
   'data-cue-out': FILM_CUES[name][1],
 });
 
-function Still({ index, eager }: { index: number; eager: boolean }) {
+function Still({ still }: { still: 'start' | 'end' }) {
   const { width, height } = HERO_FILM.shots.landscape;
   return (
     <picture>
-      <source media={PORTRAIT_QUERY} srcSet={framePath('portrait', index)} />
-      {/* Sin next/image: ya está a su tamaño y debe coincidir con el lienzo. */}
+      <source media={PORTRAIT_QUERY} srcSet={stillPath('portrait', still)} />
+      {/* Sin next/image: ya está a su tamaño y debe coincidir con el vídeo. */}
       <img
-        src={framePath('landscape', index)}
+        src={stillPath('landscape', still)}
         alt=""
         width={width}
         height={height}
-        fetchPriority={eager ? 'high' : undefined}
-        loading={eager ? undefined : 'lazy'}
+        fetchPriority={still === 'start' ? 'high' : undefined}
+        loading={still === 'start' ? undefined : 'lazy'}
         decoding="async"
         className="film-picture"
       />
@@ -87,11 +87,11 @@ function Still({ index, eager }: { index: number; eager: boolean }) {
 
 /**
  * Portada: una gota cae del alambique y llena el frasco del perfume
- * protagonista al ritmo del scroll, de noche a amanecer (DECISIONS §204). La
- * imagen se queda quieta mientras la sección pasa por debajo y los textos
- * entran y salen con ella.
+ * protagonista, de noche a amanecer (DECISIONS §204 y §205). Se reproduce sola,
+ * una vez, y ocupa una pantalla: quien no quiera esperar sigue bajando. El
+ * botón la pausa o la repite.
  *
- * Con «reducir movimiento» o sin JavaScript no hay recorrido: la noche con el
+ * Con «reducir movimiento» o sin JavaScript no hay vídeo: la noche con el
  * titular, los textos seguidos y el frasco terminado (clases `film-*` de
  * globals.css). Todo el texto está en el HTML en los dos casos.
  */
@@ -112,39 +112,33 @@ export function HeroFilm({
 }) {
   const t = useTranslations();
   const section = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const player = useRef<FilmPlayer>(null);
+  const [state, setState] = useState<FilmState>('idle');
   const portrait = useMedia(PORTRAIT_QUERY);
   const reduced = useMedia(REDUCED);
 
   useEffect(() => {
-    if (reduced || !section.current || !canvas.current) return;
-    return startFilm({
+    if (reduced || !section.current || !video.current) return;
+    const film = startFilm({
       section: section.current,
-      canvas: canvas.current,
+      video: video.current,
       shot: portrait ? 'portrait' : 'landscape',
-      lite: savesData(),
+      autoplay: !savesData(),
+      onState: setState,
     });
+    player.current = film;
+    return () => {
+      player.current = null;
+      film.stop();
+    };
   }, [portrait, reduced]);
 
-  /** Con el tabulador, la página baja hasta el texto que recibe el foco. */
+  /** Con el tabulador, la secuencia se para donde se lee lo que recibe el foco. */
   const follow = (event: FocusEvent<HTMLElement>) => {
     const text = event.target.closest<HTMLElement>('[data-cue-in]');
-    const root = section.current;
-    if (reduced || !root || text?.dataset.shown !== 'no') return;
-    const box = root.getBoundingClientRect();
-    const from = Number(text.dataset.cueIn);
-    const to = Number(text.dataset.cueOut);
-    // El último texto se queda; los demás, en mitad de su tramo.
-    const frame =
-      from === 0 ? 0 : to === HERO_FILM.frames - 1 ? to : (from + to) / 2;
-    window.scrollTo({
-      top:
-        box.top +
-        window.scrollY +
-        progressOf(frame) *
-          (box.height - (canvas.current?.offsetHeight ?? window.innerHeight)),
-      behavior: 'instant',
-    });
+    if (text && event.target.matches(':focus-visible'))
+      player.current?.show(text);
   };
 
   const tiers: { phase: SkinPhase; label: string }[] = [
@@ -164,8 +158,17 @@ export function HeroFilm({
       onFocusCapture={follow}
     >
       <div className="film-stage">
-        <Still index={0} eager />
-        <canvas ref={canvas} aria-hidden className="film-picture film-canvas" />
+        <Still still="start" />
+        <video
+          ref={video}
+          muted
+          playsInline
+          disablePictureInPicture
+          preload="none"
+          tabIndex={-1}
+          aria-hidden
+          className="film-picture film-video"
+        />
 
         <div {...cue('title')} data-shown="yes" className="film-cue film-night">
           <div className="film-copy">
@@ -180,12 +183,6 @@ export function HeroFilm({
               <Link href="/catalogo" className={buttonClass('primary', 'lg')}>
                 {cta}
               </Link>
-              <a
-                href="#seleccion"
-                className="film-motion-only link-underline text-sm"
-              >
-                {t('home.filmSkip')}
-              </a>
             </div>
           </div>
           <span
@@ -226,7 +223,7 @@ export function HeroFilm({
           className="film-cue film-dawn text-fg"
         >
           <div className="film-still">
-            <Still index={HERO_FILM.frames - 1} eager={false} />
+            <Still still="end" />
           </div>
           <div className="film-copy">
             <p className="text-base">{product.brand}</p>
@@ -251,20 +248,44 @@ export function HeroFilm({
                 />
               )}
             </p>
-            <Link
-              href={{
-                pathname: '/perfume/[slug]',
-                params: { slug: product.slug },
-              }}
-              className={buttonClass('primary', 'lg', 'mt-7')}
-            >
-              {t('home.filmProductCta', { name: product.name })}
-            </Link>
+            <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <Link
+                href={{
+                  pathname: '/perfume/[slug]',
+                  params: { slug: product.slug },
+                }}
+                className={buttonClass('primary', 'lg')}
+              >
+                {t('home.filmProductCta', { name: product.name })}
+              </Link>
+              <Link href="/catalogo" className="link-underline text-sm">
+                {cta}
+              </Link>
+            </div>
             <p className="mt-6 max-w-xs text-xs leading-relaxed">
               {t('home.filmRecreation')}
             </p>
           </div>
         </div>
+
+        <button
+          type="button"
+          hidden={state === 'idle'}
+          onClick={() => player.current?.toggle()}
+          className="film-control text-fg text-xs"
+        >
+          <Icon
+            name={state === 'playing' ? 'pause' : 'play'}
+            className="size-4"
+          />
+          {t(
+            state === 'playing'
+              ? 'home.filmPause'
+              : state === 'ended'
+                ? 'home.filmReplay'
+                : 'home.filmPlay',
+          )}
+        </button>
       </div>
     </section>
   );

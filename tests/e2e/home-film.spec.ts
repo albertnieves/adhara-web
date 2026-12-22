@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /*
- * Portada con la secuencia del scroll y «La experiencia» (DECISIONS §204).
+ * Portada con el vídeo del perfume y «La experiencia» (DECISIONS §204 y §205).
  * Necesita a su protagonista publicado: en la CI entra con lighthouse.sql y se
  * ejecuta en su propio paso; en el resto de pruebas la portada es la fija y
  * estas se omiten.
@@ -21,77 +21,80 @@ async function openHome(page: Page) {
   return film;
 }
 
-/** Lleva la página a un punto de la secuencia (0 a 1). */
-const seek = (page: Page, progress: number) =>
-  page.evaluate((value) => {
-    const box = document
-      .querySelector('[data-hero-film]')!
-      .getBoundingClientRect();
-    window.scrollTo({
-      top: box.top + window.scrollY + value * (box.height - innerHeight),
-      behavior: 'instant',
-    });
-  }, progress);
+const PRODUCT = '[data-cue-in="12"]';
+const TITLE = '[data-cue-in="0"]';
 
-test('la secuencia avanza con el scroll y acaba en el perfume', async ({
-  page,
-}) => {
+/** Lleva el vídeo cerca de su final para no esperarlo entero. */
+const nearEnd = (page: Page) =>
+  page.locator('[data-hero-film] video').evaluate((video) => {
+    (video as HTMLVideoElement).currentTime = 14;
+  });
+
+test('la secuencia empieza sola y acaba en el perfume', async ({ page }) => {
   const film = await openHome(page);
-  const title = page.getByRole('heading', { level: 1 });
   const buy = film.getByRole('link', { name: /^Ver / });
-  await expect(title).toBeInViewport();
-  await expect(film.locator('[data-cue-in="86"]')).toHaveCSS('opacity', '0');
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+  await expect(film.getByRole('button', { name: 'Pausar' })).toBeVisible();
+  await expect(film.locator('video')).toHaveAttribute('data-ready', '');
+  await expect(film.locator(PRODUCT)).toHaveCSS('opacity', '0');
 
-  await seek(page, 1);
-  await expect(film.locator('canvas')).toHaveAttribute('data-ready', '');
-  await expect(film.locator('[data-cue-in="86"]')).toHaveCSS('opacity', '1');
-  await expect(film.locator('[data-cue-in="0"]')).toHaveCSS('opacity', '0');
-  await expect(buy).toBeInViewport();
-  // Sobre el amanecer la cabecera va en tinta, y al pasarla, en su fondo.
+  await nearEnd(page);
   await expect(
-    page.locator('body > header, header').first(),
-  ).not.toHaveAttribute('data-tone', 'dark');
+    film.getByRole('button', { name: 'Ver otra vez' }),
+  ).toBeVisible();
+  await expect(film.locator(PRODUCT)).toHaveCSS('opacity', '1');
+  await expect(film.locator(TITLE)).toHaveCSS('opacity', '0');
+  // Ocupa una pantalla: nadie ha tenido que mover la página.
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(buy).toBeInViewport();
+  // Sobre el amanecer la cabecera va en tinta.
+  await expect(page.locator('header').first()).not.toHaveAttribute(
+    'data-tone',
+    'dark',
+  );
   await buy.click();
   await expect(page).toHaveURL(/\/es\/perfume\//);
+  // Al volver no se repite: se ve el perfume y se puede poner otra vez.
+  await page.getByRole('link', { name: 'Inicio' }).first().click();
+  await expect(film.locator(PRODUCT)).toHaveCSS('opacity', '1');
+  await film.getByRole('button', { name: 'Ver otra vez' }).click();
+  await expect(film.locator(TITLE)).toHaveCSS('opacity', '1');
 });
 
-test('con el tabulador se llega al perfume y la página lo acompaña', async ({
-  page,
-}) => {
+test('se puede pausar y se para al salir de la pantalla', async ({ page }) => {
   const film = await openHome(page);
-  // El lienzo listo indica que la secuencia ya escucha.
-  await seek(page, 0.01);
-  await expect(film.locator('canvas')).toHaveAttribute('data-ready', '');
-  const buy = film.getByRole('link', { name: /^Ver / });
-  await film.getByRole('link', { name: 'Saltar la secuencia' }).focus();
+  const video = film.locator('video');
+  await film.getByRole('button', { name: 'Pausar' }).click();
+  await expect(film.getByRole('button', { name: 'Reproducir' })).toBeVisible();
+  await expect(video).toHaveJSProperty('paused', true);
+  await film.getByRole('button', { name: 'Reproducir' }).click();
+  await expect(video).toHaveJSProperty('paused', false);
+  await page.locator('#familias-titulo').scrollIntoViewIfNeeded();
+  await expect(video).toHaveJSProperty('paused', true);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(video).toHaveJSProperty('paused', false);
+});
+
+test('con el tabulador se llega al perfume', async ({ page }) => {
+  const film = await openHome(page);
+  await expect(film.locator('video')).toHaveAttribute('data-ready', '');
+  await film.getByRole('link', { name: 'Descubrir' }).first().focus();
   await page.keyboard.press('Tab');
-  await expect(buy).toBeFocused();
-  await expect(film.locator('[data-cue-in="86"]')).toHaveCSS('opacity', '1');
+  await expect(film.getByRole('link', { name: /^Ver / })).toBeFocused();
+  await expect(film.locator(PRODUCT)).toHaveCSS('opacity', '1');
 });
 
-test('se puede saltar la secuencia', async ({ page }) => {
-  const film = await openHome(page);
-  await film.getByRole('link', { name: 'Saltar la secuencia' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Por dónde empezar' }),
-  ).toBeInViewport();
-});
-
-test('con movimiento reducido no hay recorrido y se lee todo', async ({
-  page,
-}) => {
+test('con movimiento reducido no hay vídeo y se lee todo', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const film = await openHome(page);
-  await expect(film.locator('canvas')).toBeHidden();
-  for (const cue of await film.locator('[data-cue-in]').all())
-    await expect(cue).toHaveCSS('opacity', '1');
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
-  await film.getByRole('link', { name: /^Ver / }).scrollIntoViewIfNeeded();
+  const film = await openHome(page);
+  await expect(film.locator('video')).toBeHidden();
+  await expect(film.getByRole('button')).toHaveCount(0);
+  for (const cue of await film.locator('[data-cue-in]').all())
+    await expect(cue).toHaveCSS('opacity', '1');
   await page.waitForTimeout(500);
-  expect(
-    requests.filter((url) => url.includes('/media/film/')).length,
-  ).toBeLessThan(3);
+  expect(requests.filter((url) => /\.(mp4|webm)$/.test(url))).toEqual([]);
 });
 
 test.describe('sin JavaScript', () => {

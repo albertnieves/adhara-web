@@ -6,7 +6,7 @@
 -- three.js no se descarga hasta pulsar «Abrir la caja en 3D».
 --
 -- Y el protagonista de la portada (`HERO_FILM.slug`, §204) con su pirámide:
--- con él, la portada es la secuencia del scroll y no la fija. La mide
+-- con él, la portada es la del vídeo y no la fija. La mide
 -- Lighthouse y la prueba tests/e2e/home-film.spec.ts.
 begin;
 

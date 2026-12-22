@@ -80,7 +80,7 @@ const config: NextConfig = {
         ],
       },
       ...indexingHeaders(),
-      // Fotogramas de la portada: la carpeta lleva la versión, así que un año.
+      // Vídeo de la portada: la carpeta lleva la versión, así que un año.
       {
         source: '/media/film/:path*',
         headers: [

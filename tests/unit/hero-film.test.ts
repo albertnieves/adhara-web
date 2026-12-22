@@ -1,27 +1,28 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   FILM_CUES,
   HERO_FILM,
+  cueMoment,
   cueOpacity,
   filmTone,
-  frameAt,
-  framePath,
-  loadOrder,
-  nearestFrame,
-  progressOf,
+  stillPath,
+  videoPath,
 } from '@/modules/storefront/domain/hero-film';
 
 /*
- * Secuencia de la portada (DECISIONS §204): qué fotograma toca en cada punto
- * del scroll, en qué orden se piden y que los archivos existen, pesan lo
- * previsto y tienen el tamaño que se dibuja.
+ * Secuencia de la portada (DECISIONS §204 y §205): qué se lee en cada momento
+ * del vídeo y que los archivos existen, pesan lo previsto y tienen el tamaño y
+ * la duración que se esperan.
  */
 
 const PUBLIC = fileURLToPath(new URL('../../public', import.meta.url));
-const LAST = HERO_FILM.frames - 1;
+const END = HERO_FILM.duration;
+const KB = 1024;
+/** Los de `mediaKB` en scripts/lighthouse.ts. */
+const LIMIT = { landscape: 3500, portrait: 2000 };
 
 /** Ancho y alto de un WebP con pérdida (cabecera VP8). */
 function webpSize(file: string) {
@@ -34,83 +35,68 @@ function webpSize(file: string) {
   };
 }
 
-describe('fotograma según el scroll', () => {
-  it('va del primero al último y el frasco se queda quieto al final', () => {
-    expect(frameAt(-1)).toBe(0);
-    expect(frameAt(0)).toBe(0);
-    expect(frameAt(0.95)).toBe(LAST);
-    expect(frameAt(1)).toBe(LAST);
-    expect(frameAt(0.2)).toBeLessThan(frameAt(0.21));
-  });
-
-  it('progressOf lleva de vuelta al mismo fotograma', () => {
-    for (const frame of [0, 24, 60, LAST])
-      expect(frameAt(progressOf(frame))).toBeCloseTo(frame);
-  });
-});
-
-describe('descarga', () => {
-  it('pide todos una sola vez, primero uno de cada ocho y el final', () => {
-    const order = loadOrder();
-    expect(order).toHaveLength(HERO_FILM.frames);
-    expect(new Set(order).size).toBe(HERO_FILM.frames);
-    expect(order.slice(0, 4)).toEqual([0, 8, 16, 24]);
-    expect(order.indexOf(LAST)).toBeLessThan(16);
-  });
-
-  it('con ahorro de datos, uno de cada cuatro', () => {
-    const order = loadOrder(HERO_FILM.frames, 4);
-    expect(order.length).toBeLessThan(HERO_FILM.frames / 3);
-    expect(order).toContain(LAST);
-  });
-
-  it('enseña el más cercano de los que han llegado', () => {
-    expect(nearestFrame(10, [])).toBeNull();
-    expect(nearestFrame(10, [0, 8, 16])).toBe(8);
-    expect(nearestFrame(13, [0, 8, 16])).toBe(16);
-  });
-});
+/** Duración de un MP4 (mvhd) y si el índice va antes que las imágenes. */
+function mp4Info(file: string) {
+  const data = readFileSync(file);
+  const mvhd = data.indexOf('mvhd') + 4;
+  return {
+    seconds: data.readUInt32BE(mvhd + 16) / data.readUInt32BE(mvhd + 12),
+    streams: data.indexOf('moov') < data.indexOf('mdat'),
+    audio: data.includes('soun'),
+  };
+}
 
 describe('textos', () => {
   it('el titular está desde el principio y el producto se queda al final', () => {
     expect(cueOpacity(0, ...FILM_CUES.title)).toBe(1);
-    expect(cueOpacity(LAST, ...FILM_CUES.title)).toBe(0);
+    expect(cueOpacity(END, ...FILM_CUES.title)).toBe(0);
     expect(cueOpacity(0, ...FILM_CUES.product)).toBe(0);
-    expect(cueOpacity(LAST, ...FILM_CUES.product)).toBe(1);
+    expect(cueOpacity(END, ...FILM_CUES.product)).toBe(1);
   });
 
   it('nunca hay dos bloques a la vez', () => {
     const { title, drop, notes, product } = FILM_CUES;
-    const blocks = [title, drop, notes, product];
-    for (let frame = 0; frame <= LAST; frame++) {
-      const shown = blocks.filter(
-        ([from, to]) => cueOpacity(frame, from, to) > 0,
+    for (let time = 0; time <= END; time += 0.05) {
+      const shown = [title, drop, notes, product].filter(
+        ([from, to]) => cueOpacity(time, from, to) > 0,
       );
-      expect(shown.length, `fotograma ${frame}`).toBeLessThanOrEqual(1);
+      expect(shown.length, `segundo ${time}`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('cada bloque da tiempo a leerlo y el teclado lo encuentra entero', () => {
+    for (const [from, to] of Object.values(FILM_CUES)) {
+      expect(to - from).toBeGreaterThanOrEqual(2.5);
+      expect(cueOpacity(cueMoment(from, to), from, to)).toBe(1);
     }
   });
 
   it('la cabecera pasa a tinta al amanecer', () => {
     expect(filmTone(0)).toBe('night');
-    expect(filmTone(LAST)).toBe('dawn');
+    expect(filmTone(END)).toBe('dawn');
   });
 });
 
 describe('archivos', () => {
   for (const shot of ['landscape', 'portrait'] as const) {
-    it(`${shot}: están todos, a su tamaño y dentro del peso`, () => {
-      let total = 0;
-      for (let i = 0; i < HERO_FILM.frames; i++) {
-        const file = join(PUBLIC, framePath(shot, i));
-        expect(existsSync(file), framePath(shot, i)).toBe(true);
+    it(`${shot}: el vídeo dura lo previsto, va mudo y cabe en su peso`, () => {
+      const file = join(PUBLIC, videoPath(shot, 'mp4'));
+      const { seconds, streams, audio } = mp4Info(file);
+      expect(Math.abs(seconds - END)).toBeLessThan(0.1);
+      expect(streams).toBe(true);
+      expect(audio).toBe(false);
+      expect(statSync(file).size / KB).toBeLessThan(LIMIT[shot]);
+      const webm = join(PUBLIC, videoPath(shot, 'webm'));
+      expect(statSync(webm).size / KB).toBeLessThan(LIMIT[shot]);
+    });
+
+    it(`${shot}: primera y última imagen a su tamaño`, () => {
+      for (const still of ['start', 'end'] as const) {
+        const file = join(PUBLIC, stillPath(shot, still));
         expect(webpSize(file)).toEqual(HERO_FILM.shots[shot]);
-        total += statSync(file).size;
+        // La primera es la imagen principal de la página (LCP).
+        expect(statSync(file).size / KB).toBeLessThan(60);
       }
-      // Los 112: unos 3 MB en apaisado y la mitad en vertical.
-      expect(total / 1024).toBeLessThan(shot === 'landscape' ? 4500 : 3000);
-      // El primero es la imagen principal de la página (LCP).
-      const first = statSync(join(PUBLIC, framePath(shot, 0))).size;
-      expect(first / 1024).toBeLessThan(40);
     });
   }
 });

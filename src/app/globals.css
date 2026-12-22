@@ -467,8 +467,8 @@
    * Secuencia de la portada (HeroFilm, DECISIONS §204). Lo de fuera de la
    * consulta es la versión quieta: la noche con el titular, los textos
    * seguidos y el frasco terminado, para quien pide menos movimiento o no
-   * tiene JavaScript. Dentro, la imagen se queda fija y los textos entran y
-   * salen con el valor `--cue` que escribe film-engine.ts.
+   * tiene JavaScript. Dentro, el vídeo llena una pantalla y los textos entran
+   * y salen con el valor `--cue` que escribe film-player.ts.
    */
   .film,
   .film-stage {
@@ -482,7 +482,8 @@
     object-fit: cover;
     object-position: 64% 82%;
   }
-  .film-canvas,
+  .film-video,
+  .film-control,
   .film-motion-only {
     display: none;
   }
@@ -527,7 +528,7 @@
   }
   @media (min-aspect-ratio: 1/1) {
     .film-copy > * {
-      max-width: 46%;
+      max-width: 40%;
     }
   }
   /* Entre cuadrado y 3:2 el encuadre corre a la derecha para dejar sitio. */
@@ -564,24 +565,32 @@
   }
 
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .film {
-      height: 480svh;
-    }
     .film-stage {
-      position: sticky;
-      top: 0;
-      height: 100lvh;
+      height: 100svh;
+      min-height: 34rem;
       overflow: clip;
     }
     .film-picture {
       height: 100%;
     }
-    .film-canvas {
+    .film-video {
       display: block;
       opacity: 0;
     }
-    .film-canvas[data-ready] {
+    .film-video[data-ready] {
       opacity: 1;
+    }
+    /* Sobre la noche en claro y sobre el amanecer en tinta, como los textos. */
+    .film-control:not([hidden]) {
+      position: absolute;
+      right: 1.25rem;
+      bottom: 1rem;
+      z-index: 3;
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
     }
     .film-motion-only {
       display: revert;
@@ -589,10 +598,12 @@
     .film-still {
       display: none;
     }
+    .film[data-film='end'] .film-still {
+      display: block;
+    }
     .film-cue {
       position: absolute;
-      inset: 0 0 auto;
-      height: 100svh;
+      inset: 0;
       opacity: var(--cue, 0);
     }
     .film-cue[data-cue-in='0'] {
