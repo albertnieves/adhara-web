@@ -2,9 +2,9 @@
 
 ## Portada nueva: del alambique al frasco (22/12)
 
-Rama `claude/beautiful-cori-f45mt5`. A petición del usuario: quitar el carrusel 3D, cambiar «La experiencia» y rediseñar lo que ve la gente, empezando por una animación realista del perfume. Decisiones §204 y §205.
+Rama `claude/beautiful-cori-f45mt5`. A petición del usuario: quitar el carrusel 3D, cambiar «La experiencia» y rediseñar lo que ve la gente, empezando por una animación realista del perfume. Decisiones §206 a §208.
 
-- **Portada:** vídeo mudo de 14,5 s que empieza solo (gota, llenado y frasco de Khamrah al amanecer), con versión apaisada y vertical y botón de pausa; termina en el perfume, con su precio y el enlace a la ficha. Se cambia de protagonista con [scripts/film/README.md](../scripts/film/README.md).
+- **Portada:** vídeo mudo (gota, llenado y frasco de Khamrah al amanecer) que en ordenador avanza con un scroll corto y en móvil se reproduce solo, con botón de pausa; termina en el perfume, con su precio y el enlace a la ficha. Se cambia de protagonista con [scripts/film/README.md](../scripts/film/README.md).
 - **«La experiencia»:** qué se huele de un perfume a cada hora, con las notas de su ficha y un control de tiempo.
 - **También:** selección de seis perfumes, entrada por familias olfativas, tienda física con «Cómo llegar», cabecera que cambia de tono con el cielo y recreaciones a toda la vitrina en las rejillas.
 - **Retirado:** carrusel 3D (`HeroCarousel`, `modules/unboxing/carousel`), sus textos y pruebas. La vista 3D de la ficha sigue igual.

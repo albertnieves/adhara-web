@@ -4,16 +4,20 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   FILM_CUES,
+  HANG,
   HERO_FILM,
+  chaseRate,
   cueMoment,
   cueOpacity,
   filmTone,
+  momentScroll,
+  scrollMoment,
   stillPath,
   videoPath,
 } from '@/modules/storefront/domain/hero-film';
 
 /*
- * Secuencia de la portada (DECISIONS §204 y §205): qué se lee en cada momento
+ * Secuencia de la portada (DECISIONS §206 a §208): qué se lee en cada momento
  * del vídeo y que los archivos existen, pesan lo previsto y tienen el tamaño y
  * la duración que se esperan.
  */
@@ -22,7 +26,7 @@ const PUBLIC = fileURLToPath(new URL('../../public', import.meta.url));
 const END = HERO_FILM.duration;
 const KB = 1024;
 /** Los de `mediaKB` en scripts/lighthouse.ts. */
-const LIMIT = { landscape: 3500, portrait: 2000 };
+const LIMIT = { landscape: 4500, portrait: 2000 };
 
 /** Ancho y alto de un WebP con pérdida (cabecera VP8). */
 function webpSize(file: string) {
@@ -74,6 +78,29 @@ describe('textos', () => {
   it('la cabecera pasa a tinta al amanecer', () => {
     expect(filmTone(0)).toBe('night');
     expect(filmTone(END)).toBe('dawn');
+  });
+});
+
+describe('con el scroll', () => {
+  it('empieza con la gota formada y acaba antes de que la portada se vaya', () => {
+    expect(scrollMoment(0)).toBe(HANG);
+    expect(cueOpacity(HANG, ...FILM_CUES.title)).toBe(1);
+    expect(scrollMoment(0.9)).toBe(END);
+    expect(scrollMoment(1)).toBe(END);
+  });
+
+  it('va y vuelve entre el recorrido y el momento', () => {
+    for (const time of [HANG, 4, 8, 12, END])
+      expect(scrollMoment(momentScroll(time))).toBeCloseTo(time, 5);
+    // Lo que va antes de la gota formada se ve arriba del todo.
+    expect(momentScroll(0)).toBe(0);
+  });
+
+  it('corre más cuanto más lejos está y llega frenando', () => {
+    expect(chaseRate(0.1)).toBe(0.5);
+    expect(chaseRate(0.4)).toBe(1);
+    expect(chaseRate(1)).toBe(2);
+    expect(chaseRate(5)).toBe(6);
   });
 });
 

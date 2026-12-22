@@ -14,7 +14,7 @@ import {
 } from '@/modules/storefront/domain/skin-story';
 
 /*
- * «La experiencia» de la portada (DECISIONS §204): tiempo, fases y qué
+ * «La experiencia» de la portada (DECISIONS §206): tiempo, fases y qué
  * perfumes entran. Las notas salen siempre de la ficha.
  */
 

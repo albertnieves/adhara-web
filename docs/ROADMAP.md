@@ -85,9 +85,9 @@ Lo que falta para vender es sobre todo configuración y trámites del titular, d
 
 **Colección y catálogo olfativo con movimiento y 3D — hecho (10/11, §189):** tarjetas-vitrina, entrada con el scroll, abanico 3D en la colección y pirámide olfativa 3D en el catálogo olfativo, sin WebGL.
 
-**Portada nueva — hecho (22/12, §204):** sustituye al carrusel un vídeo corto que empieza solo (una gota llena el frasco de Khamrah, §205), «La experiencia» enseña cómo cambia un perfume con las horas y se entra a la colección por familias. **Falta:** decidir si el protagonista va rotando (cada uno es una secuencia nueva, `scripts/film/README.md`).
+**Portada nueva — hecho (22/12, §206):** sustituye al carrusel un vídeo corto (una gota llena el frasco de Khamrah), solo en móvil y con un scroll corto en ordenador (§207–208), «La experiencia» enseña cómo cambia un perfume con las horas y se entra a la colección por familias. **Falta:** decidir si el protagonista va rotando (cada uno es una secuencia nueva, `scripts/film/README.md`).
 
-**Portada con carrusel 3D — hecho (09/11, §188), retirada el 22/12 (§204):** los perfumes con escena giran en la primera pantalla, con fotos en los navegadores sin GPU. Desde §199, three.js solo se descarga con tarjeta gráfica y con la portada ya cargada, y la foto del perfume del frente se ve mientras llega.
+**Portada con carrusel 3D — hecho (09/11, §188), retirada el 22/12 (§206):** los perfumes con escena giran en la primera pantalla, con fotos en los navegadores sin GPU. Desde §199, three.js solo se descarga con tarjeta gráfica y con la portada ya cargada, y la foto del perfume del frente se ve mientras llega.
 
 **Seis escenas más — hecho (11/11, §191):** Asad Bourbon, Asad Elixir, Yara Elixir, Yara Moi, Club de Nuit Intense e Iconic, sobre los moldes del piloto y con la foto oficial como frente (pendientes de activar en los datos).
 

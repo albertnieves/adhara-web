@@ -16,6 +16,9 @@ S=set(FAST);PLAN=plan()
 def second(f): return next(i for i,(_,g) in enumerate(PLAN) if g>=f)/FPS
 if __name__=='__main__':
     slow,quick,size,dst,crf=sys.argv[1:6];w,h=map(int,size.split('x'))
+    # Con «scroll», refrescos muy seguidos para poder ir hacia atrás sin esperar; si no, solo donde hay
+    # movimiento. En el frasco ya quieto nunca: se verían.
+    keys='expr:lt(t,13.5)*gte(n,n_forced*8)' if sys.argv[6:]==['scroll'] else '0,3.5,12.6'
     have=sorted(int(x[:3]) for x in os.listdir(slow));cache={};pair={}
     def img(k):
         if k not in cache:
@@ -23,9 +26,9 @@ if __name__=='__main__':
             cache[k]=cv2.imread(f'{slow}/{k:03d}.png')
         return cache[k]
     # Una sola pasada con las dos salidas: MP4 para casi todos y WebM para los navegadores sin H.264.
-    tv=['-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-g','500','-force_key_frames','0,3.5,12.6','-an']   # refrescos donde hay movimiento: en lo quieto se ven
+    tv=['-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-g','500','-force_key_frames',keys,'-an']
     ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',size,'-r',str(FPS),'-i','-',
-        '-vf','scale=out_color_matrix=bt709:out_range=tv',*tv,'-c:v','libx264','-preset','veryslow','-crf',crf,'-profile:v','high','-movflags','+faststart',dst+'.mp4',
+        '-vf','scale=out_color_matrix=bt709:out_range=tv',*tv,'-c:v','libx264','-preset','veryslow','-crf',crf,'-profile:v','high','-sc_threshold','0','-movflags','+faststart',dst+'.mp4',
         '-vf','scale=out_color_matrix=bt709:out_range=tv',*tv,'-c:v','libvpx-vp9','-crf','40','-b:v','0','-row-mt','1','-cpu-used','2',dst+'.webm'],stdin=subprocess.PIPE)
     for n,f in PLAN:
         q=f'{quick}/{n:03d}.png' if n is not None else ''

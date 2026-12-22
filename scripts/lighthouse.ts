@@ -36,7 +36,7 @@ type Page = {
 /** Una página de cada plantilla de la tienda. */
 const PAGES: Page[] = [
   // Con el protagonista de lighthouse.sql la portada abre con su vídeo
-  // (§205), que se pide con la página ya cargada: va con su propio límite.
+  // (§207–208), que se pide con la página ya cargada: va con su propio límite.
   { name: 'Portada', path: '/es' },
   { name: 'Colección', path: '/es/catalogo' },
   // Perfume con escena 3D (tests/fixtures/lighthouse.sql): three.js no se
@@ -79,7 +79,7 @@ const BUDGETS: Record<Factor, Budget> = {
   escritorio: {
     scriptKB: 330,
     totalKB: 900,
-    mediaKB: 3500,
+    mediaKB: 4500,
     cls: 0.1,
     lcpMs: 2500,
     tbtMs: 300,

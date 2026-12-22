@@ -7,7 +7,7 @@ import {
 } from '@/modules/catalog';
 
 /*
- * «La experiencia» de la portada (DECISIONS §204): qué queda de un perfume
+ * «La experiencia» de la portada (DECISIONS §206): qué queda de un perfume
  * según pasa el tiempo. Los tiempos son los generales de la pirámide olfativa
  * (minutos, horas, resto del día) y se presentan como orientativos; las notas
  * son las de la ficha de cada perfume.

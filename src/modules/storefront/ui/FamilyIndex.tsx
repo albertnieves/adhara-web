@@ -5,7 +5,7 @@ import { Link } from '@/modules/i18n';
 import { Reveal } from './Reveal';
 
 /**
- * Entrada a la colección por cómo huele (DECISIONS §204): las familias con más
+ * Entrada a la colección por cómo huele (DECISIONS §206): las familias con más
  * perfumes, cada una con lo que se reconoce en ella y un enlace al recorrido
  * olfativo ya respondido con esa familia.
  */

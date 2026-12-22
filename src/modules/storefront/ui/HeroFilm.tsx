@@ -16,10 +16,12 @@ import {
   FILM_CUES,
   HERO_FILM,
   PORTRAIT_QUERY,
+  SCROLL_QUERY,
   stillPath,
 } from '../domain/hero-film';
 import { sentenceCase, type SkinPhase } from '../domain/skin-story';
 import { startFilm, type FilmPlayer, type FilmState } from './film-player';
+import { startFilmScroll } from './film-scroll';
 import { RisingWords } from './Hero';
 
 const TITLE_ID = 'portada-titulo';
@@ -87,9 +89,9 @@ function Still({ still }: { still: 'start' | 'end' }) {
 
 /**
  * Portada: una gota cae del alambique y llena el frasco del perfume
- * protagonista, de noche a amanecer (DECISIONS §204 y §205). Se reproduce sola,
- * una vez, y ocupa una pantalla: quien no quiera esperar sigue bajando. El
- * botón la pausa o la repite.
+ * protagonista, de noche a amanecer (DECISIONS §206 a §208). En ordenador la gota
+ * se forma sola y un scroll corto hace el resto; en móvil y tableta se
+ * reproduce sola, una vez, en una pantalla y con su botón de pausa.
  *
  * Con «reducir movimiento» o sin JavaScript no hay vídeo: la noche con el
  * titular, los textos seguidos y el frasco terminado (clases `film-*` de
@@ -116,23 +118,26 @@ export function HeroFilm({
   const player = useRef<FilmPlayer>(null);
   const [state, setState] = useState<FilmState>('idle');
   const portrait = useMedia(PORTRAIT_QUERY);
+  const scroll = useMedia(SCROLL_QUERY);
   const reduced = useMedia(REDUCED);
 
   useEffect(() => {
     if (reduced || !section.current || !video.current) return;
-    const film = startFilm({
+    const stage = {
       section: section.current,
       video: video.current,
-      shot: portrait ? 'portrait' : 'landscape',
+      shot: portrait ? ('portrait' as const) : ('landscape' as const),
       autoplay: !savesData(),
-      onState: setState,
-    });
+    };
+    const film = scroll
+      ? startFilmScroll(stage)
+      : startFilm({ ...stage, onState: setState });
     player.current = film;
     return () => {
       player.current = null;
       film.stop();
     };
-  }, [portrait, reduced]);
+  }, [portrait, scroll, reduced]);
 
   /** Con el tabulador, la secuencia se para donde se lee lo que recibe el foco. */
   const follow = (event: FocusEvent<HTMLElement>) => {
@@ -270,7 +275,7 @@ export function HeroFilm({
 
         <button
           type="button"
-          hidden={state === 'idle'}
+          hidden={scroll || state === 'idle'}
           onClick={() => player.current?.toggle()}
           className="film-control text-fg text-xs"
         >

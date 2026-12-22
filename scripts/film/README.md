@@ -1,6 +1,6 @@
 # Secuencia de la portada
 
-La portada de la tienda (`HeroFilm`, DECISIONS §204 y §205) abre con un vídeo mudo de 14,5 segundos: una gota cae de un alambique de cobre y llena el frasco del perfume protagonista, de noche a amanecer. Estos guiones lo calculan con Blender (trazado de rayos, sin tarjeta gráfica). No forman parte de la web: solo hacen falta para rehacerlo.
+La portada de la tienda (`HeroFilm`, DECISIONS §206 a §208) abre con un vídeo mudo de 14,5 segundos, que en móvil va solo y en ordenador sigue al scroll: una gota cae de un alambique de cobre y llena el frasco del perfume protagonista, de noche a amanecer. Estos guiones lo calculan con Blender (trazado de rayos, sin tarjeta gráfica). No forman parte de la web: solo hacen falta para rehacerlo.
 
 **Procedencia:** es una recreación en 3D de elaboración propia. El frasco de Khamrah (Lattafa) está modelado a partir de su foto oficial (`public/media/pilot/khamrah`), con proporciones estimadas, y las letras de la placa están trazadas a mano sobre ella. No es una fotografía del producto: la portada lo dice al pie y enlaza a la ficha. No se usa en el feed, en el JSON-LD ni en las tarjetas sociales.
 
@@ -21,7 +21,7 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 ```bash
-.venv/bin/python assemble.py L FL 1440x810 ../../public/media/film/khamrah-v2/landscape 24
+.venv/bin/python assemble.py L FL 1440x810 ../../public/media/film/khamrah-v2/landscape 23 scroll
 ```
 
 ```bash

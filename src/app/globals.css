@@ -464,7 +464,7 @@
   }
 
   /*
-   * Secuencia de la portada (HeroFilm, DECISIONS §204). Lo de fuera de la
+   * Secuencia de la portada (HeroFilm, DECISIONS §206). Lo de fuera de la
    * consulta es la versión quieta: la noche con el titular, los textos
    * seguidos y el frasco terminado, para quien pide menos movimiento o no
    * tiene JavaScript. Dentro, el vídeo llena una pantalla y los textos entran
@@ -625,6 +625,16 @@
       inset: auto 0 0;
       height: 22%;
       background: linear-gradient(0deg, var(--color-surface), transparent);
+    }
+    /* Con ratón, la secuencia avanza en poco más de una pantalla de scroll. */
+    @media (min-aspect-ratio: 1001/1000) and (hover: hover) and (pointer: fine) {
+      .film {
+        height: 230svh;
+      }
+      .film-stage {
+        position: sticky;
+        top: 0;
+      }
     }
     @media (max-aspect-ratio: 1/1) {
       .film-night::before {

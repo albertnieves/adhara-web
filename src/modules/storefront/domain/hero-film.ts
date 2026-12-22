@@ -1,7 +1,7 @@
 /*
- * Secuencia de la portada (DECISIONS §204 y §205): una gota cae del alambique
- * y llena el frasco del perfume protagonista. Es un vídeo corto y mudo que se
- * reproduce solo; aquí van los tiempos de lo que se escribe encima, en
+ * Secuencia de la portada (DECISIONS §206 a §208): una gota cae del alambique
+ * y llena el frasco del perfume protagonista. Es un vídeo corto y mudo: se
+ * reproduce solo y, en ordenador, sigue al scroll (§208). Aquí van los tiempos de lo que se escribe encima, en
  * segundos y sin navegador.
  */
 
@@ -26,6 +26,13 @@ export const HERO_FILM = {
 
 /** Pantallas más altas que anchas: la versión vertical. */
 export const PORTRAIT_QUERY = '(max-aspect-ratio: 1/1)';
+
+/**
+ * Con ratón y pantalla apaisada, la secuencia avanza con el scroll. La misma
+ * consulta alarga la sección en globals.css.
+ */
+export const SCROLL_QUERY =
+  '(min-aspect-ratio: 1001/1000) and (hover: hover) and (pointer: fine)';
 
 /** MP4, que casi todos leen con ayuda del equipo; WebM para los que no pueden. */
 export const videoPath = (shot: FilmShot, type: 'mp4' | 'webm') =>
@@ -75,4 +82,29 @@ export function filmTone(time: number): FilmTone {
 export function cueMoment(from: number, to: number): number {
   if (from <= 0) return 0;
   return to >= HERO_FILM.duration ? to : (from + to) / 2;
+}
+
+/** Hasta aquí va sola: la gota ya está formada y espera al scroll. */
+export const HANG = 2.4;
+
+/** Parte del recorrido en la que ya está todo; el resto deja verlo quieto. */
+const SETTLED = 0.88;
+
+/** Momento de la secuencia que toca en un punto del recorrido (0 a 1). */
+export function scrollMoment(progress: number): number {
+  const done = clamp01(progress / SETTLED);
+  return HANG + (HERO_FILM.duration - HANG) * done;
+}
+
+/** Punto del recorrido en el que se ve un momento. */
+export function momentScroll(time: number): number {
+  return SETTLED * clamp01((time - HANG) / (HERO_FILM.duration - HANG));
+}
+
+/** Velocidades del vídeo: pocas, porque cambiarla a cada paso da tirones. */
+const RATES = [0.5, 1, 1.5, 2, 3, 4, 6] as const;
+
+/** Velocidad para alcanzar al scroll: más cuanto más lejos, y llega frenando. */
+export function chaseRate(gap: number): number {
+  return RATES.findLast((rate) => gap / 0.4 >= rate) ?? RATES[0];
 }

@@ -31,7 +31,7 @@ const OPACITY: Record<SkinPhase, string> = {
 };
 
 /**
- * «La experiencia» (DECISIONS §204): qué se huele de un perfume a cada hora.
+ * «La experiencia» (DECISIONS §206): qué se huele de un perfume a cada hora.
  * Las tres dunas son la presencia orientativa de la salida, el corazón y el
  * fondo; el control mueve el sol por encima, cambia la frase y anochece. Las
  * tres listas de notas están siempre a la vista.
