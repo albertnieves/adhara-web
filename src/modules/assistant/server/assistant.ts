@@ -14,9 +14,9 @@ import type {
   ParsedCommand,
 } from '../domain/commands';
 import { interpret } from '../domain/interpret';
-import { suggest } from '../domain/phrases';
 import { invertStockPlan } from '../domain/undo';
 import { loadDirectory } from './directory';
+import { answerFromManual } from './guides';
 import type { CommandStatus } from './history';
 import {
   encodePlan,
@@ -135,6 +135,7 @@ async function reply(
   command: ParsedCommand,
   text: string,
   hints: Hints,
+  openProductId: string | undefined,
   now: Date,
 ): Promise<AssistantReply> {
   switch (command.kind) {
@@ -146,7 +147,6 @@ async function reply(
     case 'order_query':
     case 'orders_pending':
     case 'catalog_pending':
-    case 'help':
       return runQuery(staff, command, hints, now);
     case 'receive':
     case 'remove':
@@ -171,25 +171,35 @@ async function reply(
       return undo(staff, now);
     case 'invalid':
       return { kind: 'error', message: command.message };
+    case 'help':
+      return answerFromManual(staff, command.question, { openProductId });
+    case 'product_query':
+      return answerFromManual(staff, command.question, {
+        openProductId,
+        preferProduct: true,
+      });
     case 'unknown':
-      return {
-        kind: 'not_understood',
-        message: 'No te he entendido.',
-        suggestions: suggest(text, canFor(staff), 3),
-      };
+      return answerFromManual(staff, text, { openProductId, strict: true });
   }
 }
 
 export async function handleMessage(
   staff: StaffContext,
-  input: { text: string; hints?: Hints },
+  input: { text: string; hints?: Hints; productId?: string },
   now: Date,
 ): Promise<AssistantReply> {
   const hints: Hints = input.hints ?? { pins: {} };
   const command = interpret(input.text, madridDay(now), hints);
   let result: AssistantReply;
   try {
-    result = await reply(staff, command, input.text, hints, now);
+    result = await reply(
+      staff,
+      command,
+      input.text,
+      hints,
+      input.productId,
+      now,
+    );
   } catch (cause) {
     console.error('assistant message', cause);
     result = { kind: 'error', message: FAILED };

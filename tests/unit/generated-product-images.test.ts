@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   GENERATED_PRODUCT_SLUGS,
@@ -55,7 +55,6 @@ describe('imágenes generadas de la PR #59', () => {
     expect(urls.sort()).toEqual(
       files.map((file) => `/media/generated-products/${file}`).sort(),
     );
-    expect(GENERATED_PRODUCT_SLUGS).toContain('miss-sakura');
   });
 
   it('añade la recreación como principal sin perder originales ni cambiar datos comerciales', () => {
@@ -71,15 +70,21 @@ describe('imágenes generadas de la PR #59', () => {
     expect(withGeneratedProductImage(result)).toBe(result);
   });
 
-  it('ilustra Miss Sakura con su recreación', () => {
-    const result = withGeneratedProductImage({
-      ...product,
-      slug: 'miss-sakura',
-      media: [],
-    });
-    expect(heroMedia(result)?.url).toBe(
-      '/media/generated-products/2026-11-02/miss-sakura.webp',
-    );
+  it('no pone recreación a los seis que ya tienen foto real (§205)', () => {
+    for (const slug of [
+      'game-of-spades-queen',
+      'miss-sakura',
+      'reef-33-white',
+      'voux-turquoise',
+      'yara-moi-aceite-concentrado',
+      'yara-tous-aceite-concentrado',
+    ]) {
+      const real = { ...product, slug };
+      expect(withGeneratedProductImage(real)).toBe(real);
+      expect(
+        existsSync(`public/media/brand-official/2026-12-22/${slug}-1.webp`),
+      ).toBe(true);
+    }
   });
 
   it('no asigna imágenes a un perfume fuera de la selección', () => {

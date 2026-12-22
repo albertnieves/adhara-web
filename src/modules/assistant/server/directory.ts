@@ -89,12 +89,56 @@ export async function loadDirectory(supabase: Supabase): Promise<Directory> {
     });
 }
 
-/** «Nombre» y «Casa Nombre» de cada perfume no archivado, sin repetir. */
-export async function assistantNames(staff: StaffContext): Promise<string[]> {
+/** Foto principal de cada perfume; sin foto, no aparece. */
+export async function heroImages(
+  supabase: Supabase,
+  productIds?: readonly string[],
+): Promise<Map<string, string>> {
+  const rows = await fetchAll((from, to) => {
+    const query = supabase
+      .from('product_media')
+      .select('product_id, url')
+      .eq('role', 'hero')
+      .order('product_id')
+      .range(from, to);
+    return productIds ? query.in('product_id', [...productIds]) : query;
+  });
+  return new Map(rows.map((row) => [row.product_id, row.url]));
+}
+
+/** Un perfume en el buscador del ayudante. */
+export type DirectoryEntry = {
+  id: string;
+  name: string;
+  label: string;
+  draft: boolean;
+  thumb: string | null;
+};
+
+/**
+ * Para la caja del ayudante: nombres que se sugieren al escribir y los
+ * perfumes que se pueden elegir. Sin precios ni costes.
+ */
+export async function assistantCatalog(
+  staff: StaffContext,
+): Promise<{ names: string[]; products: DirectoryEntry[] }> {
+  const [directory, images] = await Promise.all([
+    loadDirectory(staff.supabase),
+    heroImages(staff.supabase),
+  ]);
   const names = new Set<string>();
-  for (const product of await loadDirectory(staff.supabase)) {
+  for (const product of directory) {
     names.add(product.name);
     names.add(`${product.brandName} ${product.name}`);
   }
-  return [...names].sort((a, b) => a.localeCompare(b, 'es'));
+  return {
+    names: [...names].sort((a, b) => a.localeCompare(b, 'es')),
+    products: directory.map((product) => ({
+      id: product.productId,
+      name: product.name,
+      label: `${product.brandName} ${product.name}`,
+      draft: product.status === 'draft',
+      thumb: images.get(product.productId) ?? null,
+    })),
+  };
 }

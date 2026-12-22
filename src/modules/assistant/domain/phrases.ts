@@ -8,6 +8,16 @@ import { normalize } from './text';
  */
 
 export const EXAMPLES: readonly { text: string; permission: Permission }[] = [
+  {
+    text: 'Quiero cambiar la foto de un perfume',
+    permission: 'media.edit',
+  },
+  { text: '¿Cómo publico un perfume nuevo?', permission: 'catalog.publish' },
+  {
+    text: 'Quiero cambiar el precio de un perfume',
+    permission: 'pricing.edit_retail',
+  },
+  { text: '¿Cuánto cuesta Khamrah?', permission: 'catalog.edit' },
   { text: 'Han entrado 50 de Mandarin Sky', permission: 'inventory.receive' },
   { text: 'Retira 2 de Khamrah, rotos', permission: 'inventory.adjust' },
   { text: 'Quita 1 de Asad para tester', permission: 'inventory.adjust' },

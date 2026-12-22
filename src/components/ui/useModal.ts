@@ -46,7 +46,8 @@ export function useModal(open: boolean) {
     return () => {
       dialog.removeEventListener('keydown', wrap);
       if (dialog.open) dialog.close();
-      if (opener?.isConnected) opener.focus();
+      // Sin mover la página: se puede cerrar porque se va a otro apartado.
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
     };
   }, [open]);
   return ref;

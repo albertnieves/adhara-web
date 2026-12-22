@@ -22,6 +22,7 @@
     "ops:environment": "node scripts/check-deployment-environment.ts",
     "ops:health": "node scripts/check-site-health.ts",
     "test:db": "supabase test db --local",
+    "manual": "node scripts/local-env.ts pnpm exec playwright test --config playwright.manual.config.ts",
     "test:e2e:local": "node scripts/local-env.ts pnpm exec playwright test --config playwright.local.config.ts",
     "build:local": "node scripts/local-env.ts pnpm build"
   },

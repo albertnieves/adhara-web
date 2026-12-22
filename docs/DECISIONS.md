@@ -1141,6 +1141,28 @@ A petición del usuario («a partir de ahora el agente no irá enlazado con api 
      - **Fuera (siguen en borrador):** «Marca por identificar» (23), «Formato por confirmar» (incluido el tercer formato de Liquid Brun), los packs y Al Haramain Amber Oud (no se sabe la edición). El titular revisa marca y volumen en la caja.
      - **Correos:** el titular informa (09/12) de que Correos ha confirmado por escrito que admite perfumes con alcohol. Para enviar a domicilio sigue faltando el peso de los formatos.
 
+## Manual del panel y ayudante que enseña a usarlo — 22/12/2026
+
+A petición del usuario: la clienta no sabe desenvolverse con el panel (publicar perfumes, cambiar precios y el resto de funciones). Pide un manual en PDF «con imágenes, paso a paso» y que el ayudante responda a todas las preguntas de ese PDF, por ejemplo «quiero cambiar la imagen a este perfume», con la opción de pulsar el perfume para editarlo. Rama `claude/gifted-lovelace-pvpf21`.
+
+204. **Un solo texto para el manual y el ayudante: `src/modules/manual`.**
+     - **Por qué:** dos textos (un PDF hecho aparte y las respuestas del ayudante) acaban diciendo cosas distintas. Cada guía tiene pasos, consejos, avisos con su solución, permiso, pantalla y las formas de preguntarla; de ahí salen el PDF y las respuestas.
+     - **PDF:** `pnpm manual` recorre el panel con Playwright contra Supabase local, con datos de ejemplo, saca las capturas con el número de cada paso y monta `docs/manual/manual-del-panel.pdf` (A4, 67 páginas). Sin librerías nuevas. Se sube al repositorio porque la Preview y Production no pueden generarlo. Límite de 4 MB: Vercel corta las respuestas de más de 4,5. Lo sirve `/admin/manual`, solo al personal con sesión.
+     - **Que no se quede viejo:** una prueba compara la huella del texto con la del PDF y falla si se cambió una guía sin repetir `pnpm manual`; otra comprueba que cada «texto entre comillas» de los pasos existe en el código del panel. Un cambio de aspecto sin cambio de texto no lo detecta ninguna: hay que repetir las capturas a mano.
+     - **Ayudante:** sigue sin IA de pago (§201). Busca la guía por términos y sinónimos y el perfume en el catálogo real. Con un perfume claro enseña su ficha (foto, estado, precio y unidades) y un botón al apartado exacto; con varios, los enseña todos; sin ninguno, una lista con foto y buscador. «Este perfume» es el de la ficha abierta. Las órdenes de stock y rebajas no cambian y siguen pidiendo confirmación. Guías y botones respetan los permisos del rol.
+     - **Descartado:** responder con un modelo de pago (coste por consulta, §201), hacer el PDF en una herramienta de diseño (no se podría regenerar ni enlazar por página) y que el ayudante cambie la foto por su cuenta (hay que elegir archivo y procedencia: mejor llevar a la ficha).
+     - **Botón «Pedir ayuda»** en la cabecera del panel: el atajo Ctrl+K no lo descubre quien no lo conoce. La conversación se conserva al cambiar de pantalla, para seguir los pasos en la ficha.
+     - **Fallo corregido al hacer las capturas:** subir una foto con «Uso» en «Principal» fallaba si el perfume ya tenía principal (`product_media_one_hero`). Ahora entra en la galería y `admin_set_primary_media` las cambia. Es justo lo que la clienta quería hacer.
+
+## Fotos reales de los que faltaban — 22/12/2026
+
+205. **Los borradores a los que solo les faltaba la foto la reciben y se publican, y seis recreaciones de IA se sustituyen por la foto real.** A petición del titular (22/12): «quiero dejar todo listo para poder vender» y publicar «fotos a todos los perfumes que falten». Carga de datos `supabase/data/20261222_fotos_pendientes.sql`; rama `claude/fotos-que-faltan`.
+     - **Fotos:** 34 WebP de 21 perfumes en `public/media/brand-official/2026-12-22/`, con el criterio del §203 (marca, distribuidor oficial o foto del fabricante que publica Arabic Parfums; provisionales y con su página de origen). Fondo gris claro llevado a blanco y encuadre cuadrado; el producto no se retoca. Las de Orient Fragance miden 500 px: no se amplían.
+     - **Identificación:** por EAN donde el albarán lo trae; por nombre y a ojo en el resto. Musk Garden es el frasco de 100 ml: costó lo mismo que los otros «Garden» de 100 ml y el de 200 ml tiene otra forma. Pack Pride es el estuche de la variante 6290362348078.
+     - **Recreaciones retiradas:** Voux Turquoise, Miss Sakura (enseñaba el frasco «Intense», otro producto), Game of Spades Queen, Reef 33 White y los aceites Yara Moi y Yara Tous. Quedan 51 recreaciones; con esta carga, todos los publicados tienen además su foto real en la base.
+     - **Fuera:** Pack Club de Nuit Travel Blanco sigue en borrador; las fotos localizadas llevan la marca de agua de otra tienda y no se borra ni se publica.
+     - **Orden:** primero desplegar, después aplicar el SQL.
+
 ## Portada nueva: del alambique al frasco — 22/12/2026
 
 A petición del usuario: quitar el carrusel 3D de la primera página, cambiar a fondo «La experiencia», dar otro enfoque a la web y rediseñar lo que ve la gente; que empiece con «alguna animación o scrolling realista relacionado con el perfume, la decantación o creación del líquido hasta que entra en el frasco del perfume que nosotros seleccionemos». Rama `claude/beautiful-cori-f45mt5`.

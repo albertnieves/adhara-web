@@ -9,9 +9,28 @@ Rama `claude/beautiful-cori-f45mt5`. A petición del usuario: quitar el carrusel
 - **También:** selección de seis perfumes, entrada por familias olfativas, tienda física con «Cómo llegar», cabecera que cambia de tono con el cielo y recreaciones a toda la vitrina en las rejillas.
 - **Retirado:** carrusel 3D (`HeroCarousel`, `modules/unboxing/carousel`), sus textos y pruebas. La vista 3D de la ficha sigue igual.
 - **Sin cambios** en datos, migraciones ni variables. Contra `atelier-dev`, solo lecturas.
-  - **En curso:** cálculo de los fotogramas definitivos. Hasta que estén los 112 de cada encuadre, la portada enseña el más cercano y `hero-film.test.ts` falla en «archivos»; los de `portrait/` son de prueba y se sustituyen.
+- **En curso:** cálculo del vídeo definitivo de móvil; hasta que esté, `hero-film.test.ts` falla en «portrait» y en móvil se ve directamente el frasco.
 - **Comprobado en local** (Node 22, build contra `atelier-dev`, solo lecturas): tipos, lint y build correctos; `home-film` y `cost-leak`, 32 correctas; auditoría de diseño y resto de la tienda sin fallos, salvo el filtro de `catalog-motion`, que necesita la marca de prueba de la CI. Lighthouse de la portada: móvil LCP 2,1 s, TBT 464 ms, CLS 0, 698 KB; escritorio LCP 0,2 s, 763 KB; accesibilidad 100 en los dos. Sin ejecutar: pgTAP y E2E del panel (sin Docker aquí).
+- **Pendiente:** el manual (`modules/manual/domain/chapters/contenido.ts`) dice que la imagen editorial no se ve «mientras la portada enseñe el carrusel 3D»; ahora es el vídeo. Cambiarlo junto con `pnpm manual`, que necesita Supabase local.
 - **Para el titular:** ver la portada en un móvil real (fluidez). Khamrah, confirmado como protagonista (22/12).
+
+## Fotos reales de los que faltaban (22/12)
+
+Rama `claude/fotos-que-faltan`. Decisión §205. 34 fotos de 21 perfumes; seis recreaciones de IA retiradas; 15 borradores listos para publicar.
+
+- **Pendiente:** fusionar, desplegar y aplicar entonces `supabase/data/20261222_fotos_pendientes.sql` (fotos y publicación, todo o nada).
+- **Para el titular:** foto propia del Pack Club de Nuit Travel Blanco.
+
+## Manual del panel en PDF y ayudante que enseña a usarlo (22/12)
+
+Rama `claude/gifted-lovelace-pvpf21`. A petición del usuario: la clienta no sabe usar el panel. Decisión §204.
+
+- **Manual:** [docs/manual/manual-del-panel.pdf](manual/manual-del-panel.pdf), 67 páginas, 58 tareas en 11 capítulos con capturas numeradas, avisos con su solución, permisos por rol y glosario. Se abre desde el menú del panel. Se regenera con `pnpm manual` (Supabase local y `pnpm build:local`). Precios, pedidos y clientes de las imágenes son de ejemplo.
+- **Ayudante:** responde a cada tarea del manual con los pasos, el perfume del que se habla con un botón a su apartado (o una lista con foto para elegirlo) y la página del PDF. Botón «Pedir ayuda» en todas las pantallas.
+- **Corregido:** subir una foto como «Principal» fallaba si el perfume ya tenía una. Prueba unitaria; la subida real no se puede probar en local (el almacén local usa `http` y la tabla exige `https`).
+- **Sin migraciones** ni cambios en datos o variables.
+- **Comprobado en local** (Node 24.16.0, Supabase local): lint, tipos, 1455 unitarias en 91 archivos y build, correctos; `format:check`, `scan:secrets` y `check-db-types`, correctos; pgTAP, 1196 pruebas con la base limpia (ejecutadas con `psql`: la imagen de `pg_prove` no se pudo descargar); tienda pública (`test:e2e`), 320 correctas y 80 omitidas; panel con sesión (`test:e2e:local`), 73 correctas y 3 omitidas. Sin ejecutar: Lighthouse y axe, que los repite la CI.
+- **Siguiente:** PR, CI y desplegar. Tras el despliegue, probar en el panel real a cambiar la foto principal de un perfume.
 
 ## Precios, fotos y publicación de las existencias (09/12)
 

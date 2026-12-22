@@ -291,7 +291,7 @@ const RECEIVE =
 const REMOVE =
   /\s(?:retira|retirar|retirame|quita|quitar|quitame|saca|sacar|resta|restar|da de baja|dar de baja)\s/;
 const DAMAGE =
-  /\s(?:se han roto|se ha roto|rot[oa]s?|rotura|mermas?|dañad[oa]s?|danad[oa]s?|estropead[oa]s?|caducad[oa]s?|perdid[oa]s?|por rotura|por merma)\s/g;
+  /\s(?:(?:se )?(?:me |nos )?(?:he|ha|han|hemos) (?:roto|caido|perdido|estropeado|dañado)|(?:he|hemos) tirado|rot[oa]s?|rotura|mermas?|dañad[oa]s?|danad[oa]s?|estropead[oa]s?|caducad[oa]s?|perdid[oa]s?|por rotura|por merma)\s/g;
 const TESTER = /\s(?:para |como |de )?testers?\s/g;
 const OTHER = /\s(?:por )?(?:otro motivo|regalo|muestras?|ajuste)\s/g;
 const NOTE = /\s(?:motivo|porque)\s(.+)$/;
@@ -403,9 +403,69 @@ type Rule = {
 };
 
 const HAS_NUMBER = /\s-?\d+\s/;
+
+/*
+ * Preguntas de «cómo se hace»: las responde el manual del panel. Van antes
+ * que las órdenes para que «quiero cambiar la foto» o «añade un perfume
+ * nuevo» no se lean como movimientos de stock.
+ */
 const QUESTION_START =
-  /^ (?:como|donde|para que|que es|que significa|se puede|puedo|ayuda|explica|explicame)\s/;
+  /^ (?:como (?!(?:va|van|vamos|esta|estan)\s)|donde\s|para que\s|que es\s|que significa\s|que hago\s|que pasa si\s|se puede\s|puedo\s|puedes\s|ayuda\s|explica\s|explicame\s|por que\s|quien\s)/;
+const TROUBLE =
+  /\s(?:no (?:me deja|puedo|se puede|funciona|aparece|sale|se ve|encuentro|coincide|cuadra|ha llegado|llega|se como|tiene)|he olvidado|me he equivocado|he perdido|error)\s/;
+/** Cosas del panel que no son un perfume ni unidades. */
+const PANEL_OBJECT =
+  /\s(?:fotos?|imagen(?:es)?|textos?|descripcion(?:es)?|traduccion(?:es)?|etiquetas?|codigos?|cupon(?:es)?|promocion(?:es)?|plantillas?|suscriptor(?:es)?|proveedor(?:es)?|transportistas?|emplead[oa]s?|usuarios?|contraseña|horarios?|telefono|direccion|portada|mercancia|manual|costes?|cuentas?|mensajes?|correos?|emails?|sku|ean|clientes?|notas|formato nuevo|nuevo formato|(?:un|otro) (?:formato|tamaño|perfume|producto)|perfumes? nuevos?|nuevos? perfumes?|(?:nueva|otra|una) marca|marca nueva)\s/;
+const WITHOUT =
+  /\ssin (?:fotos?|imagen(?:es)?|descripcion|textos?|precio|perfil)\s/;
+const CHANGE =
+  /\s(?:cambi\w*|modific\w*|edit\w*|corrig\w*|correg\w*|actualiz\w*|sub(?:e|ir|o)|pon|poner|ponle)\s/;
+const CHANGEABLE =
+  /\s(?:precios?|pvp|nombre|marca|datos?|stock|existencias|unidades|orden|alerta|peso)\s/;
+const NOT_STOCK =
+  /\scuant[oa]s? (?:gano|ganamos|me cuesta|pesa|dinero|tarda)\s/;
+
+function isHowTo(p: string): boolean {
+  return (
+    QUESTION_START.test(p) ||
+    TROUBLE.test(p) ||
+    NOT_STOCK.test(p) ||
+    (PANEL_OBJECT.test(p) && !WITHOUT.test(p) && !HAS_UNITS.test(p)) ||
+    (CHANGE.test(p) && CHANGEABLE.test(p) && !parsePercentBp(p)) ||
+    // «Añade stock a 9AM», sin decir cuánto.
+    (/\s(?:stock|unidades|existencias)\s/.test(p) &&
+      RECEIVE.test(p) &&
+      !HAS_NUMBER.test(p)) ||
+    // «Baja el precio de 9AM a 30 euros»: es un cambio de precio, no una rebaja.
+    (/\s(?:baja|bajar) (?:el|los) precios?\s/.test(p) && !parsePercentBp(p))
+  );
+}
+/** «Han entrado 6 de…» es una orden aunque nombre al proveedor. */
+const HAS_UNITS =
+  /\s(?:han|ha|hemos|he) (?:entrado|llegado|recibido) (?:\S+ )?\d+\s/;
+
+/** Cómo empieza quien pide algo; se quita y se lee lo que sigue. */
+const WANT =
+  /^ (?:hola |buenas |oye |por favor )?(?:(?:yo )?(?:quiero|queria|quisiera|necesito|querria)|me gustaria|ayudame a|tengo que (?!pedir|comprar|reponer)|tenemos que (?!pedir|comprar|reponer)|voy a|vamos a|hay que (?!pedir|comprar|reponer)|puedes) /;
+const LOOK =
+  /^ (?:que me digas|saber|ver|consultar|conocer|mirar|decirme|dime|enseñarme|cuant[oa]s?|que) /;
+/** Órdenes que se entienden también detrás de «quiero». */
+const ORDERS = new Set<CommandKind>([
+  'receive',
+  'remove',
+  'stocktake',
+  'reorder_point',
+  'sale',
+  'end_sale',
+]);
+
+const PRODUCT_QUERY =
+  /^ (?:(?:que|cual es el) (?:precio|pvp)|precio|pvp|cuanto (?:cuesta|cuestan|vale|valen)|a cuanto (?:esta|estan|vendemos)|abre|abrir|abreme|busca|buscar|buscame|edita|editar|ficha|la ficha|ver la ficha) /;
 const ORDER_NUMBER = /\spedido\s(?:n(?:umero|o|º)?\.?\s)?#?\s?(\d{3,})\s/;
+
+/** «Abrir el manual», «editar la foto de…»: eso no es abrir una ficha. */
+const PANEL_OBJECT_NAMED =
+  /\s(?:fotos?|imagen(?:es)?|textos?|descripcion|etiquetas?|manual|portada|clientes?|pedidos?|informes?|envios?)\s/;
 
 const RULES: readonly Rule[] = [
   {
@@ -425,6 +485,11 @@ const RULES: readonly Rule[] = [
     }),
   },
   {
+    kind: 'product_query',
+    test: (p) => PRODUCT_QUERY.test(p) && !PANEL_OBJECT_NAMED.test(p),
+    build: (text) => ({ kind: 'product_query', question: text }),
+  },
+  {
     kind: 'orders_pending',
     test: (p) =>
       /\spedidos\s/.test(p) &&
@@ -435,7 +500,7 @@ const RULES: readonly Rule[] = [
   },
   {
     kind: 'help',
-    test: (p) => QUESTION_START.test(p),
+    test: (p) => isHowTo(p),
     build: (text) => ({ kind: 'help', question: text }),
   },
   {
@@ -589,6 +654,19 @@ export function interpret(
       };
     const forced = RULES.find((rule) => rule.kind === hints.intent);
     if (forced) return forced.build(clean, today, hints);
+  }
+  const want = padded.match(WANT)?.[0];
+  if (want) {
+    const rest = padded.slice(want.length - 1);
+    const look = rest.match(LOOK)?.[0];
+    const plain = rest.trim();
+    const command = plain ? interpret(plain, today, hints) : null;
+    if (command && (look || ORDERS.has(command.kind))) return command;
+    if (command?.kind === 'product_query') return command;
+    // «Quiero deshacer lo último» y «quiero el pedido 1043» siguen valiendo.
+    if (command?.kind === 'undo' || command?.kind === 'order_query')
+      return command;
+    return { kind: 'help', question: plain || clean };
   }
   const rule = RULES.find((candidate) => candidate.test(padded));
   if (rule) return rule.build(clean, today, hints);
