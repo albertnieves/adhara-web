@@ -60,12 +60,14 @@ export function SkinStory({
   const lower = (names: string[]) =>
     names.map((name) => name.toLocaleLowerCase(locale));
 
+  // overflow-clip y no hidden: las dunas se salen por los lados y, al enfocar
+  // un perfume, el navegador desplazaría la sección hacia ellas.
   return (
     <section
       id="experiencia"
       aria-labelledby={`${id}-title`}
       data-tone={TONES[phase]}
-      className={`text-fg relative scroll-mt-18 overflow-hidden transition-colors duration-1000 ease-(--ease-luxe) motion-reduce:transition-none ${phase === 'top' ? 'bg-surface-sunken' : 'bg-surface'}`}
+      className={`text-fg relative scroll-mt-18 overflow-clip transition-colors duration-1000 ease-(--ease-luxe) motion-reduce:transition-none ${phase === 'top' ? 'bg-surface-sunken' : 'bg-surface'}`}
     >
       <div className="mx-auto max-w-[90rem] px-5 pt-24 sm:px-10 sm:pt-32">
         <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
