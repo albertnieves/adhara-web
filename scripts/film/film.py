@@ -98,7 +98,8 @@ for f in frames:
         else:
             zz=np.arange(st[0]-.1,st[1]+.05,.045);rs=np.maximum(r(zz),.001);cx,cy=o(zz);ph=np.linspace(0,2*np.pi,48,endpoint=False)
             m=(rs>.002);zz,rs,cx,cy=zz[m],rs[m],cx[m],cy[m]
-            parts=[None,G.loft([np.c_[a_+q*np.cos(ph),b_+q*np.sin(ph),np.full(48,z_)] for a_,b_,q,z_ in zip(cx,cy,rs,zz)])]
+            # Al nacer (29), el hilo aún no tiene largo.
+            parts=[] if len(zz)<2 else [None,G.loft([np.c_[a_+q*np.cos(ph),b_+q*np.sin(ph),np.full(48,z_)] for a_,b_,q,z_ in zip(cx,cy,rs,zz)])]
         for i,P in enumerate(parts):
             if P: tmp.append(C.mesh('liq',P[0],P[1],S['liq'] if i==0 else liqS));S['rc'].objects.link(tmp[-1])
         if F0+4<f<92:
