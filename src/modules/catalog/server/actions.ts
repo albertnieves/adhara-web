@@ -714,20 +714,40 @@ export async function uploadMedia(
     .from('product_media')
     .select('id', { count: 'exact', head: true })
     .eq('product_id', m.productId);
-  const { error } = await supabase.from('product_media').insert({
-    product_id: m.productId,
-    url: publicUrl.publicUrl,
-    alt: m.alt,
-    role: m.role,
-    origin: m.origin,
-    source: m.source,
-    // Solo la foto propia deja de ser provisional.
-    provisional: m.origin !== 'own_photo',
-    position: count.count ?? 0,
-  });
+  // Solo hay una principal por perfume (product_media_one_hero): la nueva
+  // entra en la galería y después cambia el sitio con la que hubiera.
+  const { data: added, error } = await supabase
+    .from('product_media')
+    .insert({
+      product_id: m.productId,
+      url: publicUrl.publicUrl,
+      alt: m.alt,
+      role: m.role === 'hero' ? 'gallery' : m.role,
+      origin: m.origin,
+      source: m.source,
+      // Solo la foto propia deja de ser provisional.
+      provisional: m.origin !== 'own_photo',
+      position: count.count ?? 0,
+    })
+    .select('id')
+    .single();
   if (error) {
     await supabase.storage.from('product-media').remove([path]);
     return fail(describeDbError(error));
+  }
+  if (m.role === 'hero') {
+    const promoted = await supabase.rpc('admin_set_primary_media', {
+      p_product_id: m.productId,
+      p_media_id: added.id,
+    });
+    refreshStorefront(m.productId);
+    return promoted.error
+      ? fail(
+          'La imagen está en la galería, pero no se pudo poner como principal: pulsa «Principal» en su tarjeta.',
+        )
+      : ok(
+          'Imagen principal cambiada. La anterior, si la había, queda en la galería.',
+        );
   }
   refreshStorefront(m.productId);
   return ok('Imagen añadida.');

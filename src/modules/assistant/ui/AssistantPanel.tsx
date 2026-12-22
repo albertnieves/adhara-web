@@ -1,18 +1,18 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Button, Card, Checkbox, Textarea, buttonClass } from '@/components/ui';
-import type {
-  ActionPlan,
-  AssistantReply,
-  Hints,
-  ReplyBlock,
-} from '../domain/commands';
+import type { ActionPlan, Hints } from '../domain/commands';
 import { suggest } from '../domain/phrases';
 import { normalize } from '../domain/text';
+import { useAssistant } from './AssistantProvider';
+import type { PreviewState } from './AssistantProvider';
+import { ReplyBlocks } from './ReplyBlocks';
 
 /*
- * Ayudante del panel (DECISIONS §201): escribe o dicta una orden, el
+ * Ayudante del panel (DECISIONS §201 y §204): escribe o dicta una pregunta
+ * o una orden, el
  * servidor responde con una respuesta, una pregunta o una vista previa, y
  * nada cambia hasta pulsar «Confirmar».
  */
@@ -47,18 +47,7 @@ const VOICE_NOTICE_KEY = 'asistente:aviso-voz';
 const VOICE_NOTICE =
   'El dictado de Chrome envía el audio a Google para transcribirlo.';
 
-type PreviewState = 'open' | 'sending' | 'confirmed' | 'cancelled';
-
-type NewEntry =
-  | { role: 'user'; text: string }
-  | {
-      role: 'assistant';
-      /** Texto que produjo esta respuesta (para las aclaraciones). */
-      text: string;
-      reply: AssistantReply;
-      state: PreviewState;
-    };
-type Entry = NewEntry & { id: number };
+const PRODUCT_PATH = /^\/admin\/catalogo\/([0-9a-f-]{36})(?:\/|$)/;
 
 const noSubscription = () => () => {};
 
@@ -66,74 +55,6 @@ function euros(cents: number | null): string {
   return cents === null
     ? '—'
     : `${(cents / 100).toFixed(2).replace('.', ',')} €`;
-}
-
-async function post(url: string, body: unknown): Promise<AssistantReply> {
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    if (!response.ok)
-      return {
-        kind: 'error',
-        message:
-          response.status === 400
-            ? 'No he podido leer esa orden. Prueba a escribirla de otra forma.'
-            : 'No se pudo completar. Recarga la página e inténtalo de nuevo.',
-      };
-    return (await response.json()) as AssistantReply;
-  } catch {
-    return {
-      kind: 'error',
-      message: 'Sin conexión con el panel. Inténtalo de nuevo.',
-    };
-  }
-}
-
-function Blocks({ title, blocks }: { title: string; blocks: ReplyBlock[] }) {
-  return (
-    <div className="space-y-3">
-      {blocks.map((block, index) => {
-        if (block.kind === 'text')
-          return (
-            <p key={index} className="leading-relaxed">
-              {block.text}
-            </p>
-          );
-        if (block.kind === 'link')
-          return (
-            <a
-              key={index}
-              href={block.href}
-              className="link-underline inline-flex min-h-11 items-center text-sm"
-            >
-              {block.label} →
-            </a>
-          );
-        // El panel mide 26 rem (columna o Ctrl+K): cada fila es una ficha,
-        // la primera celda encabeza y el resto va como «columna: valor».
-        return (
-          <ul key={index} aria-label={title} className="divide-border divide-y">
-            {block.rows.map((row, r) => (
-              <li key={r} className="py-2.5">
-                <p className="font-medium">{row[0]}</p>
-                <dl className="text-fg-muted mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs">
-                  {row.slice(1).map((cell, c) => (
-                    <div key={c} className="flex justify-between gap-2">
-                      <dt>{block.columns[c + 1]}</dt>
-                      <dd className="text-fg font-mono tabular-nums">{cell}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </li>
-            ))}
-          </ul>
-        );
-      })}
-    </div>
-  );
 }
 
 function PlanLines({ plan }: { plan: ActionPlan }) {
@@ -262,14 +183,26 @@ function Preview({
 export function AssistantPanel({
   examples,
   compact = false,
+  onNavigate,
 }: {
   examples: string[];
   compact?: boolean;
+  /** Se ha pulsado un enlace a otra parte del panel. */
+  onNavigate?: () => void;
 }) {
-  const [entries, setEntries] = useState<Entry[]>([]);
-  const [draft, setDraft] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [names, setNames] = useState<string[] | null>(null);
+  const {
+    entries,
+    draft,
+    setDraft,
+    busy,
+    catalog,
+    loadCatalog,
+    send: sendMessage,
+    confirm,
+    cancel,
+  } = useAssistant();
+  // «Este perfume» es el de la ficha abierta.
+  const openProductId = usePathname().match(PRODUCT_PATH)?.[1];
   const [listening, setListening] = useState(false);
   const [voiceNotice, setVoiceNotice] = useState(false);
   // Solo en el navegador: en el servidor no hay dictado.
@@ -278,9 +211,8 @@ export function AssistantPanel({
     () => speechConstructor() !== null,
     () => false,
   );
-  const nextId = useRef(0);
-  const confirming = useRef(false);
   const recognizer = useRef<SpeechRecognizer | null>(null);
+  const last = useRef<HTMLParagraphElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const inputId = compact ? 'orden-ayudante-rapida' : 'orden-ayudante';
 
@@ -288,9 +220,17 @@ export function AssistantPanel({
     return () => recognizer.current?.stop();
   }, []);
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: 'nearest' });
-  }, [entries]);
+    // En el panel lateral, la última pregunta queda arriba y la respuesta se
+    // lee desde el principio. Espera a que el diálogo esté abierto.
+    const frame = requestAnimationFrame(() =>
+      compact
+        ? last.current?.scrollIntoView({ block: 'start' })
+        : bottom.current?.scrollIntoView({ block: 'nearest' }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [entries, compact]);
 
+  const lastQuestion = entries.findLast((e) => e.role === 'user')?.id;
   const allowed = new Set(examples);
   const typed = draft.trim();
   const phraseHints = typed
@@ -300,8 +240,8 @@ export function AssistantPanel({
     : [];
   const lastWord = normalize(typed).split(' ').at(-1) ?? '';
   const nameHints =
-    names && lastWord.length >= 3
-      ? names
+    lastWord.length >= 3
+      ? (catalog?.names ?? [])
           .filter((n) =>
             normalize(n)
               .split(' ')
@@ -310,43 +250,8 @@ export function AssistantPanel({
           .slice(0, 4)
       : [];
 
-  function add(entry: NewEntry) {
-    const id = nextId.current++;
-    setEntries((list) => [...list, { ...entry, id }]);
-    return id;
-  }
-
-  async function send(text: string, hints?: Hints) {
-    const clean = text.trim();
-    if (!clean || busy) return;
-    setBusy(true);
-    add({ role: 'user', text: clean });
-    setDraft('');
-    const reply = await post('/admin/asistente/consulta', {
-      text: clean,
-      ...(hints ? { hints } : {}),
-    });
-    add({ role: 'assistant', text: clean, reply, state: 'open' });
-    setBusy(false);
-  }
-
-  function setState(id: number, state: PreviewState) {
-    setEntries((list) =>
-      list.map((e) =>
-        e.id === id && e.role === 'assistant' ? { ...e, state } : e,
-      ),
-    );
-  }
-
-  async function confirm(id: number, plan: ActionPlan, confirmed: string[]) {
-    // Un doble clic no envía dos veces.
-    if (confirming.current) return;
-    confirming.current = true;
-    setState(id, 'sending');
-    const reply = await post('/admin/asistente/confirmar', { plan, confirmed });
-    setState(id, reply.kind === 'done' ? 'confirmed' : 'open');
-    add({ role: 'assistant', text: '', reply, state: 'open' });
-    confirming.current = false;
+  function send(text: string, hints?: Hints, productId?: string) {
+    return sendMessage(text, hints, productId ?? openProductId);
   }
 
   function dictate() {
@@ -370,7 +275,8 @@ export function AssistantPanel({
         .join(' ')
         .trim();
       // Se escribe en la caja; no se envía solo.
-      if (said) setDraft((d) => (d.trim() ? `${d.trim()} ${said}` : said));
+      if (said)
+        setDraft((d: string) => (d.trim() ? `${d.trim()} ${said}` : said));
     };
     r.onend = () => setListening(false);
     r.onerror = () => setListening(false);
@@ -400,7 +306,7 @@ export function AssistantPanel({
         {entries.length === 0 && (
           <div>
             <p className="text-fg-muted">
-              Escribe o dicta una orden. Las consultas responden al momento; lo
+              Pregunta cómo se hace algo o pide una tarea, con tus palabras. Lo
               que cambia stock o precios se enseña antes y solo se hace al
               confirmar.
             </p>
@@ -423,7 +329,8 @@ export function AssistantPanel({
             return (
               <p
                 key={entry.id}
-                className="bg-surface-sunken ml-auto max-w-[85%] px-4 py-3"
+                ref={entry.id === lastQuestion ? last : undefined}
+                className="bg-surface-sunken ml-auto max-w-[85%] scroll-mt-32 px-4 py-3"
               >
                 {entry.text}
               </p>
@@ -434,7 +341,20 @@ export function AssistantPanel({
               return (
                 <div key={entry.id} className="space-y-2">
                   <p className="font-semibold">{reply.title}</p>
-                  <Blocks title={reply.title} blocks={reply.blocks} />
+                  <ReplyBlocks
+                    title={reply.title}
+                    blocks={reply.blocks}
+                    catalog={catalog}
+                    onLoadCatalog={loadCatalog}
+                    onNavigate={onNavigate}
+                    onAsk={(question, productId) =>
+                      void send(
+                        question,
+                        { pins: {}, intent: 'help' },
+                        productId ?? undefined,
+                      )
+                    }
+                  />
                 </div>
               );
             case 'clarify':
@@ -465,7 +385,7 @@ export function AssistantPanel({
                   onConfirm={(confirmed) =>
                     void confirm(entry.id, reply.plan, confirmed)
                   }
-                  onCancel={() => setState(entry.id, 'cancelled')}
+                  onCancel={() => cancel(entry.id)}
                 />
               );
             case 'done':
@@ -527,7 +447,7 @@ export function AssistantPanel({
       </div>
 
       <form
-        className="border-border space-y-2 border-t p-3"
+        className={`border-border bg-surface space-y-2 border-t p-3 ${compact ? 'sticky bottom-0' : ''}`}
         onSubmit={(event) => {
           event.preventDefault();
           void send(draft);
@@ -570,22 +490,8 @@ export function AssistantPanel({
             id={inputId}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            onFocus={() => {
-              if (names !== null) return;
-              setNames([]);
-              void fetch('/admin/asistente/directorio')
-                .then((r) => (r.ok ? r.json() : { names: [] }))
-                .then((data: { names?: unknown }) =>
-                  setNames(
-                    Array.isArray(data.names)
-                      ? data.names.filter(
-                          (n): n is string => typeof n === 'string',
-                        )
-                      : [],
-                  ),
-                )
-                .catch(() => setNames([]));
-            }}
+            data-autofocus={compact ? '' : undefined}
+            onFocus={loadCatalog}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey) {
                 event.preventDefault();
@@ -594,7 +500,7 @@ export function AssistantPanel({
             }}
             rows={3}
             maxLength={500}
-            placeholder="Por ejemplo: han entrado 50 de Mandarin Sky"
+            placeholder="Por ejemplo: quiero cambiar la foto de un perfume"
             className="w-full resize-none!"
           />
           <div className="flex justify-end gap-2">

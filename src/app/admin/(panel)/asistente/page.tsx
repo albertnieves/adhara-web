@@ -141,7 +141,15 @@ export default async function AssistantPage({
           </h2>
           <AssistantPanel examples={examples} />
           <p className="text-fg-muted mt-3 text-xs">
-            Desde cualquier pantalla: Ctrl+K (⌘+K en Mac).
+            Desde cualquier pantalla: «Pedir ayuda», arriba a la derecha, o
+            Ctrl+K (⌘+K en Mac).{' '}
+            <a
+              href="/admin/manual"
+              target="_blank"
+              className="link-underline text-fg"
+            >
+              Manual del panel (PDF) ↗
+            </a>
           </p>
           {history.length > 0 && (
             <details className="mt-6 text-sm">

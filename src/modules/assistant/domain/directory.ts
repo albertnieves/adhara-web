@@ -124,9 +124,15 @@ function isExact(query: string, product: DirectoryProduct): boolean {
   );
 }
 
-function searchable(directory: Directory): DirectoryProduct[] {
+/** `withoutFormats`: también los borradores que aún no tienen formatos. */
+export function searchable(
+  directory: Directory,
+  withoutFormats = false,
+): DirectoryProduct[] {
   return directory.filter(
-    (p) => p.status !== 'archived' && p.variants.some((v) => v.active),
+    (p) =>
+      p.status !== 'archived' &&
+      (withoutFormats || p.variants.some((v) => v.active)),
   );
 }
 
@@ -135,9 +141,13 @@ type ProductResolution =
   | { kind: 'choose_product'; options: DirectoryProduct[] }
   | { kind: 'not_found'; closest: string[] };
 
-function resolveProduct(text: string, directory: Directory): ProductResolution {
+export function resolveProduct(
+  text: string,
+  directory: Directory,
+  { candidate = CANDIDATE, withoutFormats = false } = {},
+): ProductResolution {
   const query = normalize(text);
-  const products = searchable(directory);
+  const products = searchable(directory, withoutFormats);
   const exact = products.filter((p) => isExact(query, p));
   if (exact.length === 1) return { kind: 'ok', product: exact[0]! };
   if (exact.length > 1)
@@ -158,7 +168,7 @@ function resolveProduct(text: string, directory: Directory): ProductResolution {
     first.score - (second?.score ?? 0) >= MARGIN
   )
     return { kind: 'ok', product: first.product };
-  const candidates = scored.filter((s) => s.score >= CANDIDATE);
+  const candidates = scored.filter((s) => s.score >= candidate);
   if (candidates.length)
     return {
       kind: 'choose_product',

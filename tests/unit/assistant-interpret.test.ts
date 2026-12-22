@@ -123,6 +123,19 @@ describe('interpretar', () => {
     });
   });
 
+  it.each([
+    ['se me ha roto un frasco de 9AM', '9am'],
+    ['se nos han roto 1 de asad', 'asad'],
+    ['se ha caído un bote de khamrah', 'khamrah'],
+    ['hemos roto una unidad de yara', 'yara'],
+  ])('rotura contada con palabras: «%s»', (text, name) => {
+    expect(interpret(text, t)).toMatchObject({
+      kind: 'remove',
+      reason: 'damage',
+      lines: [{ quantity: 1, ref: { text: name } }],
+    });
+  });
+
   it('retiradas con y sin motivo', () => {
     expect(interpret('retira 2 de khamrah, rotos', t)).toMatchObject({
       kind: 'remove',

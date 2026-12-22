@@ -47,6 +47,7 @@ Cómo trabajamos Claude (Fable, Opus, Sonnet) y Codex en este repositorio. Compl
 
 | Fecha | Qué pasó                                                                                                  | Qué hacemos ahora                                                                     |
 | ----- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 22/12 | Cambiar la foto principal de un perfume fallaba y ninguna prueba subía una segunda.                       | Hacer cada tarea del manual como la clienta, no solo la primera vez de cada una.      |
 | 13/11 | Una cifra de control escrita de memoria en una carga de costes.                                           | Las cifras de control las calcula el script que genera los datos (§2).                |
 | 13/11 | El borrado de la tabla de trabajo pidió confirmación al titular y caducó; los costes quedaron sin cargar. | Separar lo que pide confirmación de lo que no, y dejar lo destructivo para el final.  |
 | 13/11 | El recuento dejó a cero los tres destacados de la portada.                                                | Tras un cambio de datos, mirar qué enseña la portada, no solo si la cifra cuadra.     |
