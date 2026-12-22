@@ -1,4 +1,15 @@
-# Estado real — 09/12/2026
+# Estado real — 22/12/2026
+
+## Manual del panel en PDF y ayudante que enseña a usarlo (22/12)
+
+Rama `claude/gifted-lovelace-pvpf21`. A petición del usuario: la clienta no sabe usar el panel. Decisión §204.
+
+- **Manual:** [docs/manual/manual-del-panel.pdf](manual/manual-del-panel.pdf), 67 páginas, 58 tareas en 11 capítulos con capturas numeradas, avisos con su solución, permisos por rol y glosario. Se abre desde el menú del panel. Se regenera con `pnpm manual` (Supabase local y `pnpm build:local`). Precios, pedidos y clientes de las imágenes son de ejemplo.
+- **Ayudante:** responde a cada tarea del manual con los pasos, el perfume del que se habla con un botón a su apartado (o una lista con foto para elegirlo) y la página del PDF. Botón «Pedir ayuda» en todas las pantallas.
+- **Corregido:** subir una foto como «Principal» fallaba si el perfume ya tenía una. Prueba unitaria; la subida real no se puede probar en local (el almacén local usa `http` y la tabla exige `https`).
+- **Sin migraciones** ni cambios en datos o variables.
+- **Comprobado en local** (Node 24.16.0, Supabase local): lint, tipos, 1455 unitarias en 91 archivos y build, correctos; `format:check`, `scan:secrets` y `check-db-types`, correctos; pgTAP, 1196 pruebas con la base limpia (ejecutadas con `psql`: la imagen de `pg_prove` no se pudo descargar); tienda pública (`test:e2e`), 320 correctas y 80 omitidas; panel con sesión (`test:e2e:local`), 73 correctas y 3 omitidas. Sin ejecutar: Lighthouse y axe, que los repite la CI.
+- **Siguiente:** PR, CI y desplegar. Tras el despliegue, probar en el panel real a cambiar la foto principal de un perfume.
 
 ## Precios, fotos y publicación de las existencias (09/12)
 
