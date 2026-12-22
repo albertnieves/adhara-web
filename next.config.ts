@@ -80,6 +80,16 @@ const config: NextConfig = {
         ],
       },
       ...indexingHeaders(),
+      // Fotogramas de la portada: la carpeta lleva la versión, así que un año.
+      {
+        source: '/media/film/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
       // El token de los enlaces de Auth va en la dirección (DECISIONS §187).
       {
         source: '/auth/confirm',

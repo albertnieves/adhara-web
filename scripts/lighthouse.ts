@@ -35,20 +35,10 @@ type Page = {
 
 /** Una página de cada plantilla de la tienda. */
 const PAGES: Page[] = [
-  // Con un perfume con escena (lighthouse.sql) la portada es el carrusel 3D.
-  // El navegador de la CI no tiene tarjeta gráfica: se ven las fotos y
-  // three.js no se descarga (§199).
+  // Con el protagonista de lighthouse.sql la portada es la secuencia del
+  // scroll (§204). Lighthouse no se mueve por la página, así que mide lo que
+  // llega antes de que alguien baje: el primer fotograma y poco más.
   { name: 'Portada', path: '/es' },
-  // La misma portada como la ve un visitante con tarjeta gráfica (`?3d`):
-  // three.js y las texturas llegan después de cargar. Los tiempos no valen
-  // aquí (la escena se pinta sin GPU, a saltos), así que solo cuentan los
-  // pesos y el CLS: que el lienzo no mueva nada al aparecer.
-  {
-    name: 'Portada con 3D',
-    path: '/es?3d',
-    weightOnly: { scriptKB: 650, totalKB: 1800 },
-    factors: ['móvil'],
-  },
   { name: 'Colección', path: '/es/catalogo' },
   // Perfume con escena 3D (tests/fixtures/lighthouse.sql): three.js no se
   // descarga hasta pulsar «Abrir la caja en 3D».

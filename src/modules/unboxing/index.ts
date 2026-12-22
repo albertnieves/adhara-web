@@ -17,7 +17,7 @@ export const UNBOXING_SCENES = [
 ] as const;
 export type UnboxingSceneSlug = (typeof UNBOXING_SCENES)[number];
 export type { UnboxingLabels, UnboxingViewerProps } from './UnboxingViewer';
-export { loadUnboxingViewer, useHardwareWebGL, useWebGL } from './client';
+export { loadUnboxingViewer, useWebGL } from './client';
 
 /** Slug de escena válido o null (products.unboxing_scene puede ser cualquier texto). */
 export function findSceneSlug(
@@ -27,13 +27,3 @@ export function findSceneSlug(
     ? (slug as UnboxingSceneSlug)
     : null;
 }
-
-/** Cuentas del carrusel de la portada (sin three.js: la escena va aparte). */
-export {
-  createRingControl,
-  nearestIndex,
-  releaseSteps,
-  ringStep,
-  shortestTarget,
-} from './carousel/ring';
-export type { RingControl } from './carousel/ring';

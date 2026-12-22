@@ -47,6 +47,13 @@ export function CardStage({
   children?: ReactNode;
 }) {
   const reduced = useReducedMotion();
+  // Las recreaciones traen su propio fondo: llenan la vitrina en vez de
+  // quedar como un recuadro dentro de otro. Un poco más grandes, para que la
+  // deriva del scroll no enseñe el borde.
+  const frame = (item: ProductMedia | null) =>
+    item?.origin === 'generated_draft' ? '-inset-y-[6%] inset-x-0' : inset;
+  const fit = (item: ProductMedia | null) =>
+    item?.origin === 'generated_draft' ? 'cover' : 'contain';
   // Posición del cursor en la vitrina, de −0,5 a 0,5; 0 es el centro.
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
@@ -100,7 +107,7 @@ export function CardStage({
           <div className="scroll-drift absolute inset-0">
             <div
               // Fondo propio: al moverse, la capa se aísla y multiply necesita un fondo dentro.
-              className={`bg-stage absolute ${inset} transition-[transform,opacity] duration-[1.6s] ease-(--ease-luxe) group-hover:scale-[1.05] ${alternate ? 'group-hover:opacity-0' : ''}`}
+              className={`bg-stage absolute ${frame(media)} transition-[transform,opacity] duration-[1.6s] ease-(--ease-luxe) group-hover:scale-[1.05] ${alternate ? 'group-hover:opacity-0' : ''}`}
             >
               <ProductImage
                 media={media}
@@ -108,30 +115,32 @@ export function CardStage({
                 brand={brand}
                 sizes={sizes}
                 priority={priority}
+                fit={fit(media)}
               />
             </div>
             {alternate && (
               <div
                 aria-hidden
-                className={`bg-stage absolute ${inset} scale-[0.97] opacity-0 transition-[transform,opacity] duration-[1.6s] ease-(--ease-luxe) group-hover:scale-100 group-hover:opacity-100`}
+                className={`bg-stage absolute ${frame(alternate)} scale-[0.97] opacity-0 transition-[transform,opacity] duration-[1.6s] ease-(--ease-luxe) group-hover:scale-100 group-hover:opacity-100`}
               >
                 <ProductImage
                   media={alternate}
                   alt=""
                   brand={brand}
                   sizes={sizes}
+                  fit={fit(alternate)}
                 />
               </div>
             )}
           </div>
         </motion.div>
-        {!reduced && (
-          <motion.div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{ background: glare, opacity: glareOpacity }}
-          />
-        )}
+        {/* Oculto con CSS y no con `reduced`: el servidor no lo sabe y la página
+            se volvía a pintar entera al hidratar. */}
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 motion-reduce:hidden"
+          style={{ background: glare, opacity: glareOpacity }}
+        />
         <span
           aria-hidden
           className="bg-accent absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 transition-transform duration-700 ease-(--ease-luxe) group-hover:scale-x-100"
