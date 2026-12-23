@@ -101,7 +101,7 @@ Ampliar a más productos destacados (los que quedan necesitan moldes nuevos: Ody
 
 ## 8. Cosmética coreana y japonesa — sección hecha, sin productos (23/12, §209)
 
-- Aplicar la migración `20261223192300` en `atelier-dev` y desplegar después.
+- Fusionar la PR 77 y después esta rama (la migración ya está aplicada).
 - Titular: al recibir cada producto, comprobar que el envase lleva la persona responsable en la UE y la etiqueta en español (LEGAL).
 - Asesoría: condiciones de venta y desistimiento, que hoy hablan solo de perfumes.
 - Dar de alta los productos con los datos del envase y fotos propias u oficiales. Si son muchos, ampliar la importación CSV, hoy solo de perfumes.

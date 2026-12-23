@@ -197,7 +197,11 @@ try {
   };
 
   const measure = async (path: string, config?: Config): Promise<Measure> => {
-    const result = await lighthouse(base + path, flags, config);
+    let result = await lighthouse(base + path, flags, config);
+    // A veces Chrome no graba el inicio de la traza: no hay medida que juzgar,
+    // así que se repite una vez.
+    if (result?.lhr.runtimeError?.code === 'NO_NAVSTART')
+      result = await lighthouse(base + path, flags, config);
     if (!result) throw new Error(`Lighthouse no devolvió nada: ${path}`);
     const { lhr } = result;
     if (lhr.runtimeError)

@@ -2,16 +2,18 @@
 
 ## Cosmética coreana y japonesa (23/12)
 
-Rama `claude/wonderful-gauss-8pv6xl`. Decisiones §209 y §210. La sección está hecha y vacía: no hay productos todavía.
+Rama `claude/wonderful-gauss-8pv6xl`, con la portada nueva (PR 77) ya incorporada. Decisiones §209 y §210. La sección está hecha y vacía: no hay productos todavía.
 
 - **Tienda:** `/es/cosmetica` (`/ca/cosmetica`, `/en/cosmetics`) con un vídeo realista de entrada (una gota de sérum cae del cuentagotas sobre la piel), los cinco pasos de la rutina como filtro, tarjetas y ficha propias en tono celadón; banda en la portada, enlace en el menú y el pie, buscador, sitemap y feed.
+- **Datos del envase:** ingredientes, persona responsable en la UE, modo de empleo y advertencias en la ficha. Sin ellos no se publica, y el panel dice lo que falta.
 - **Panel:** «Nueva cosmética», campos propios, filtro del catálogo y guía nueva en el manual (70 páginas, 3,9 MB; el límite son 4).
-- **Migración `20261223192300_cosmetics.sql`: sin aplicar en `atelier-dev`.** Va antes que el código, también para una Preview con esa base.
-- **Vídeo de entrada (§210):** sustituye al jardín de arena a petición del usuario. Calculado con `scripts/serum-film`; cuentagotas genérico, sin marca. 241 imágenes a 1440 × 810, 8 segundos; 1,0 MB en ordenador y 0,6 MB en móvil. En el móvil va encima del título: debajo, las barras del navegador tapaban la caída.
-- **Comprobado en local con el vídeo definitivo:** lint, tipos, formato, secretos, 1480 unitarias en 93 archivos y build, correctos; `cosmetics.spec.ts`, 20 de 20; auditoría de diseño y axe, 52 pantallas sin infracciones (y otra vez las de la cosmética tras recolocar el vídeo en el móvil); Lighthouse, las 13 medidas dentro de presupuesto (cosmética: 88 en móvil y 91 en ordenador, antes de recolocarlo). Capturas a 320, 390, 768, 844 × 390 y 1440 px revisadas. La tienda pública entera (`test:e2e`) se pasó con el vídeo borrador: 373 correctas y 73 omitidas. De antes del vídeo, sin repetir (no toca ni la base ni el panel): pgTAP, 1214; panel con sesión, 77. **Sin comprobar:** la fluidez en un teléfono real.
-- **Lighthouse:** medía todas las páginas con el aviso de cookies abierto; corregido (§210).
-- **Visto de paso, sin tocar:** a 320 px de ancho, «CESTA» se corta en la cabecera de toda la tienda (ya pasaba).
-- **Para el titular:** los requisitos legales antes de vender la primera (LEGAL.md) y los productos, con su INCI y sus fotos.
+- **Migración `20261223192300_cosmetics.sql`: aplicada en `atelier-dev` el 23/12**, a petición del usuario. Comprobado después: los 560 productos siguen siendo perfumes, 151 publicados, y la tienda en vivo, que aún no tiene este código, responde igual. Sin avisos nuevos del asesor de seguridad.
+- **Vídeo de entrada (§210):** aprobado por el usuario. Calculado con `scripts/serum-film`; cuentagotas genérico, sin marca. 241 imágenes a 1440 × 810, 8 segundos; 1,0 MB en ordenador y 0,6 MB en móvil. En el móvil va encima del título: debajo, las barras del navegador tapaban la caída.
+- **Los dos vídeos de entrada** (este y el de la portada) esperan en la primera visita a que se conteste el aviso de cookies: en el móvil, el de la portada se reproducía detrás.
+- **Comprobado en local, ya con la PR 77 dentro:** lint, tipos, formato, secretos, 1488 unitarias en 94 archivos y build; pgTAP, 1223; tienda pública entera, 377 correctas y 81 omitidas; panel con sesión, 77 (76 en la pasada completa; la de la cosmética, tras corregir la propia prueba, aparte); auditoría de diseño y axe sin infracciones en 49 pantallas; Lighthouse, las 12 medidas dentro de presupuesto (cosmética: 85 en móvil y 91 en ordenador; portada: 91 y 100). Capturas a 320, 390 y 1440 px revisadas. **Sin comprobar:** la fluidez de los vídeos en un teléfono real.
+- **Orden para publicar:** fusionar la PR 77 y después esta rama. La base ya está lista.
+- **Visto de paso, sin tocar:** a 320 px de ancho, «CESTA» se corta en la cabecera de toda la tienda (ya pasaba). `atelier-dev` tiene aplicada `20261209120000_control_milestones`, de la PR 74, que sigue abierta.
+- **Para el titular:** los productos, con los datos de su envase y sus fotos; las condiciones de venta, que hoy hablan solo de perfumes (LEGAL.md); y ver los dos vídeos en un teléfono real.
 
 ## Portada nueva: del alambique al frasco (22/12)
 

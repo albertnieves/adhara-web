@@ -1213,7 +1213,7 @@ A petición del usuario: «agregar la futura cosmética coreana y japonesa en la
      - **Panel:** «Nueva cosmética» y «Tipo de producto» en la ficha. Cambiar de tipo vacía los datos del otro. La importación CSV sigue siendo solo de perfumes.
      - **Menú:** los enlaces de la cabecera de escritorio van con un espaciado de letra más corto. Con el anterior, el cuarto enlace tocaba el logotipo; así caben todos en los tres idiomas y en las mismas anchuras que antes.
      - **Fallo corregido de paso:** con «reducir movimiento», las tarjetas daban un error de hidratación (React #418) en la portada y la colección: el reflejo de `CardStage` existía en el servidor y no en el navegador.
-     - **Orden al publicar:** primero la migración en `atelier-dev`, después el código. Al revés, la tienda pediría columnas que no existen y saldría vacía. Vale también para una Preview que use esa base.
+     - **Orden al publicar:** primero la migración en `atelier-dev` (aplicada el 23/12), después el código. Al revés, la tienda pediría columnas que no existen y saldría vacía. Vale también para una Preview que use esa base.
      - **Antes de vender la primera:** requisitos legales de la cosmética en la UE, en [LEGAL.md](LEGAL.md).
 
 210. **La cosmética abre con un vídeo realista: una gota de sérum cae del cuentagotas sobre la piel.** Encargo del usuario tras ver el jardín de arena: «la idea entera» fuera; «más sensorial» y «más espectacular», «profundidad, y movimiento real, no quiero 3D que no sea realista», «como un sérum medicube lanza una gota desde el cuentagotas hasta que cae sobre la piel», con una foto de ese producto de referencia.
