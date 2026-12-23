@@ -9,6 +9,7 @@ import {
   serumStill,
   serumVideo,
 } from '../domain/serum-film';
+import { savesData, whenClear } from './film-start';
 
 type FilmState = 'idle' | 'playing' | 'paused' | 'ended';
 
@@ -16,17 +17,6 @@ const REDUCED = '(prefers-reduced-motion: reduce)';
 
 /** Ya se ha visto en esta visita: al volver se enseña el final. Solo en memoria. */
 let seen = false;
-
-/** Conexión con ahorro de datos o lenta (no todos los navegadores lo dicen). */
-function savesData(): boolean {
-  const { connection } = navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string };
-  };
-  return (
-    connection?.saveData === true ||
-    /(^|-)2g|3g/.test(connection?.effectiveType ?? '')
-  );
-}
 
 function Still({ still }: { still: 'start' | 'end' }) {
   const { width, height } = SERUM_SHOTS.tall;
@@ -54,7 +44,7 @@ function Still({ still }: { still: 'start' | 'end' }) {
 }
 
 /**
- * Entrada de la cosmética (DECISIONS §207): el vídeo de la gota. Se pide con la
+ * Entrada de la cosmética (DECISIONS §210): el vídeo de la gota. Se pide con la
  * página ya cargada y el aviso de cookies contestado, se reproduce una vez y se queda en la gota sobre la piel.
  * Se para al salir de la pantalla. Es adorno: lo que cuenta está escrito al
  * lado; el botón de pausa sí es para todos.
@@ -75,6 +65,8 @@ export function SerumFilm({ className = '' }: { className?: string }) {
     /** Todavía no ha empezado sola: puede hacerlo al entrar en pantalla. */
     let waiting = !seen && !savesData();
     let visible = false;
+    /** Página cargada y sin el aviso de cookies delante. */
+    let clear = false;
 
     const play = () => {
       loadSerum(film);
@@ -83,23 +75,11 @@ export function SerumFilm({ className = '' }: { className?: string }) {
         if (!signal.aborted && film.paused && !film.error) setState('paused');
       });
     };
-    /** Empieza sola una vez: con la página cargada, a la vista y sin avisos. */
+    /** Empieza sola una vez: a la vista, con la página cargada y sin avisos. */
     const begin = () => {
-      if (!waiting || !visible || document.readyState !== 'complete') return;
-      const notice = document.querySelector('dialog[open]');
-      if (notice) {
-        // El aviso de cookies tapa la página: la gota espera a la respuesta.
-        notice.addEventListener('close', begin, { once: true, signal });
-        return;
-      }
+      if (!waiting || !visible) return;
       waiting = false;
       play();
-    };
-    /** Un respiro tras la carga: el aviso de cookies se abre al hidratar. */
-    let settle = 0;
-    const soon = () => {
-      clearTimeout(settle);
-      settle = window.setTimeout(begin, 400);
     };
 
     film.addEventListener(
@@ -135,7 +115,6 @@ export function SerumFilm({ className = '' }: { className?: string }) {
       },
       { signal },
     );
-    window.addEventListener('load', soon, { once: true, signal });
 
     const watcher = new IntersectionObserver(([entry]) => {
       visible = entry!.isIntersecting;
@@ -145,9 +124,13 @@ export function SerumFilm({ className = '' }: { className?: string }) {
       } else if (visible && away) {
         away = false;
         play();
-      } else soon();
+      } else if (clear) begin();
     });
     watcher.observe(film);
+    whenClear(() => {
+      clear = true;
+      begin();
+    }, signal);
 
     if (!waiting) {
       setStill('end');
@@ -155,7 +138,6 @@ export function SerumFilm({ className = '' }: { className?: string }) {
     }
     return () => {
       abort.abort();
-      clearTimeout(settle);
       watcher.disconnect();
       film.pause();
     };

@@ -85,19 +85,21 @@ Lo que falta para vender es sobre todo configuración y trámites del titular, d
 
 **Colección y catálogo olfativo con movimiento y 3D — hecho (10/11, §189):** tarjetas-vitrina, entrada con el scroll, abanico 3D en la colección y pirámide olfativa 3D en el catálogo olfativo, sin WebGL.
 
-**Portada con carrusel 3D — hecho (09/11, §188):** los perfumes con escena giran en la primera pantalla, con fotos en los navegadores sin GPU. Desde §199, three.js solo se descarga con tarjeta gráfica y con la portada ya cargada, y la foto del perfume del frente se ve mientras llega.
+**Portada nueva — hecho (22/12, §206):** sustituye al carrusel un vídeo corto (una gota llena el frasco de Khamrah), solo en móvil y con un scroll corto en ordenador (§207–208), «La experiencia» enseña cómo cambia un perfume con las horas y se entra a la colección por familias. **Falta:** decidir si el protagonista va rotando (cada uno es una secuencia nueva, `scripts/film/README.md`).
+
+**Portada con carrusel 3D — hecho (09/11, §188), retirada el 22/12 (§206):** los perfumes con escena giran en la primera pantalla, con fotos en los navegadores sin GPU. Desde §199, three.js solo se descarga con tarjeta gráfica y con la portada ya cargada, y la foto del perfume del frente se ve mientras llega.
 
 **Seis escenas más — hecho (11/11, §191):** Asad Bourbon, Asad Elixir, Yara Elixir, Yara Moi, Club de Nuit Intense e Iconic, sobre los moldes del piloto y con la foto oficial como frente (pendientes de activar en los datos).
 
-Ampliar a más productos destacados (los que quedan necesitan moldes nuevos: Odyssey, Bharara, Reef…) y pasar todas a medidas reales con el kit de tienda (cada escena nueva entra sola en el carrusel de la portada). Pipeline GLB y presupuestos de peso y carga; Lighthouse CI en una entrega propia. Fotos reales o con derechos y alternativa accesible sin WebGL.
+Ampliar a más productos destacados (los que quedan necesitan moldes nuevos: Odyssey, Bharara, Reef…) y pasar todas a medidas reales con el kit de tienda. Pipeline GLB y presupuestos de peso y carga; Lighthouse CI en una entrega propia. Fotos reales o con derechos y alternativa accesible sin WebGL.
 
 **3D bajo demanda y Lighthouse en la CI — hecho (03/11, integrado el 10/11, §198):** la ficha abre con la foto y three.js solo llega al pulsar «Abrir la caja en 3D» (antes, 574 KB de JavaScript y 1,9 MB en la ficha con escena; ahora, 293 KB y 620 KB, como el resto); con movimiento reducido abre en el final y sin WebGL quedan las fotos. La escena solo se repinta mientras se mueve. La entrada de la portada y `Reveal` pasan a CSS: en el móvil, el LCP de la portada baja de 8,1 a 2,1–2,5 s. Lighthouse en `e2e.yml` con presupuestos de peso, CLS, accesibilidad, LCP y TBT para portada, colección, ficha con 3D, búsqueda y recorrido, en móvil y escritorio.
 
-**Falta:** más perfumes en 3D (cada escena nueva entra sola en el carrusel de la portada) con las medidas reales del kit de tienda (titular) y, con el primer modelo, el pipeline GLB y su presupuesto; fotos propias o con derechos. En el móvil, el rendimiento queda en 72–85 por el JavaScript que se hidrata (TBT 0,4–0,8 s): revisar qué carga cada página para llegar a 90.
+**Falta:** más perfumes en 3D con las medidas reales del kit de tienda (titular) y, con el primer modelo, el pipeline GLB y su presupuesto; fotos propias o con derechos. En el móvil, el rendimiento queda en 72–85 por el JavaScript que se hidrata (TBT 0,4–0,8 s): revisar qué carga cada página para llegar a 90.
 
 **Cierre:** comparación móvil y escritorio con carga bajo demanda, movimiento reducido y presupuestos comprobados (hecho para los cuatro pilotos); más perfumes cuando haya medidas.
 
-## 8. Cosmética coreana y japonesa — sección hecha, sin productos (23/12, §206)
+## 8. Cosmética coreana y japonesa — sección hecha, sin productos (23/12, §209)
 
 - Aplicar la migración `20261223120000` en `atelier-dev` y desplegar después.
 - Titular: confirmar con cada proveedor la persona responsable en la UE, la notificación CPNP y la etiqueta en español (LEGAL).

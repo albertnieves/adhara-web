@@ -65,12 +65,21 @@ jobs:
         env:
           AUDIT_SCREENSHOTS: '1'
       # Presupuestos de peso y carga de la tienda (DECISIONS §198), al final
-      # para no cambiar los datos de las pruebas: un perfume con escena 3D.
-      - name: Datos de Lighthouse (un perfume con escena 3D)
+      # para no cambiar los datos de las pruebas: un perfume con escena 3D y
+      # el protagonista de la portada.
+      - name: Datos de Lighthouse (escena 3D y protagonista de la portada)
         run: >-
           docker exec -i supabase_db_adhara-admin-delivery
           psql -U postgres -d postgres -v ON_ERROR_STOP=1
           < tests/fixtures/lighthouse.sql
+      # La tienda guarda páginas y datos 5 minutos: sin vaciarlos, la portada
+      # seguiría siendo la de antes de dar de alta al protagonista.
+      - name: Compilar con esos datos
+        run: rm -rf .next/cache/fetch-cache && pnpm build:local
+      - name: Secuencia de la portada (necesita a su protagonista)
+        run: node scripts/local-env.ts pnpm exec playwright test home-film
+        env:
+          HERO_FILM_EXPECTED: '1'
       - name: Lighthouse de la tienda (móvil y escritorio)
         run: |
           node scripts/local-env.ts pnpm start > lighthouse-server.log 2>&1 &

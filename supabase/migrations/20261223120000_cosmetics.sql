@@ -1,4 +1,4 @@
--- Cosmética coreana y japonesa (DECISIONS §206). Los productos comparten
+-- Cosmética coreana y japonesa (DECISIONS §209). Los productos comparten
 -- tabla con los perfumes: formatos, precios, existencias, pedidos y envíos no
 -- cambian. Aditiva: todo lo que ya existe queda como «perfume».
 -- Los valores son los de src/modules/catalog/domain/cosmetics.ts.

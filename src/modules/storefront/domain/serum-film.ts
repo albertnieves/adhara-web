@@ -1,5 +1,5 @@
 /*
- * Vídeo de entrada de la cosmética (DECISIONS §207): una gota de sérum cuelga
+ * Vídeo de entrada de la cosmética (DECISIONS §210): una gota de sérum cuelga
  * del cuentagotas, se suelta y cae sobre la piel. Se calcula con los guiones de
  * scripts/serum-film; el cuentagotas es genérico, sin marca.
  */

@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { UNBOXING_SCENES, findSceneSlug } from '@/modules/unboxing';
-import { HALO_TINTS } from '@/modules/unboxing/carousel/tints';
 import { findScene, scenes } from '@/modules/unboxing/products';
 import type { ProductConfig } from '@/modules/unboxing/products';
 
@@ -42,7 +41,6 @@ describe('escenas 3D', () => {
     for (const slug of UNBOXING_SCENES) {
       expect(findScene(slug)?.slug).toBe(slug);
       expect(findSceneSlug(slug)).toBe(slug);
-      expect(HALO_TINTS[slug]).toMatch(/^#[0-9a-f]{6}$/);
     }
   });
 

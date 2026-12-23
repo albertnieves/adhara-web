@@ -13,7 +13,7 @@ import { CardStage } from './CardStage';
 import { DropRings } from './DropRings';
 
 /**
- * Tarjeta de cosmética (DECISIONS §206): la de los perfumes con su sello. El
+ * Tarjeta de cosmética (DECISIONS §209): la de los perfumes con su sello. El
  * producto se posa sobre las ondas de la gota, con la de su paso marcada; al pasar
  * el cursor, se abren.
  */

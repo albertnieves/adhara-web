@@ -16,7 +16,7 @@ import { RisingWords } from './Hero';
 import { SerumFilm } from './SerumFilm';
 
 /**
- * Sección de cosmética coreana y japonesa (DECISIONS §206 y §207): el vídeo de
+ * Sección de cosmética coreana y japonesa (DECISIONS §209 y §210): el vídeo de
  * la gota de sérum, los pasos de la rutina, que son su índice, y debajo los
  * productos. Pulsar un paso filtra. Sin productos, los pasos son texto y la
  * sección dice que se está preparando.

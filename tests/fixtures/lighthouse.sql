@@ -4,8 +4,10 @@
 -- Un perfume publicado con la escena 3D del piloto de Asad y su foto, para
 -- medir la ficha con 3D (scripts/lighthouse.ts): la foto se ve primero y
 -- three.js no se descarga hasta pulsar «Abrir la caja en 3D».
--- Con él, la portada es el carrusel 3D (§188): se mide con las fotos (sin
--- tarjeta gráfica, sin three.js) y con `?3d`, solo el peso (§199).
+--
+-- Y el protagonista de la portada (`HERO_FILM.slug`, §206) con su pirámide:
+-- con él, la portada es la del vídeo y no la fija. La mide
+-- Lighthouse y la prueba tests/e2e/home-film.spec.ts.
 begin;
 
 insert into public.products (id, brand_id, slug, name, unboxing_scene) values
@@ -31,7 +33,30 @@ insert into public.product_media
    'Foto de prueba', 'hero', 'brand_official', 'tests/fixtures/lighthouse.sql',
    true, 0);
 
+insert into public.products (id, brand_id, slug, name) values
+  ('00000000-0000-4000-8000-0000000003d2', '00000000-0000-4000-8000-00000000ce01',
+   'khamrah', 'Protagonista (prueba)');
+insert into public.product_sources (product_id, source_ref) values
+  ('00000000-0000-4000-8000-0000000003d2', 'tests/fixtures/lighthouse.sql');
+insert into public.product_translations (product_id, locale, tagline) values
+  ('00000000-0000-4000-8000-0000000003d2', 'es', 'Protagonista ficticio de la portada'),
+  ('00000000-0000-4000-8000-0000000003d2', 'ca', 'Protagonista fictici de la portada'),
+  ('00000000-0000-4000-8000-0000000003d2', 'en', 'Fictitious star of the home page');
+insert into public.product_variants
+  (product_id, size_ml, retail_price_cents, active) values
+  ('00000000-0000-4000-8000-0000000003d2', 100, 4990, true);
+insert into public.product_media
+  (product_id, url, alt, role, origin, source, provisional, position) values
+  ('00000000-0000-4000-8000-0000000003d2', '/media/pilot/asad/official_asad-2.jpg',
+   'Foto de prueba', 'hero', 'brand_official', 'tests/fixtures/lighthouse.sql',
+   true, 0);
+insert into public.product_scent_profiles
+  (product_id, top_notes, heart_notes, base_notes, families, source_url) values
+  ('00000000-0000-4000-8000-0000000003d2', '{cinnamon,bergamot}', '{dates,praline}',
+   '{vanilla,myrrh}', '{gourmand,spicy}', 'https://example.com/ficha-de-prueba');
+
 update public.products set status = 'published'
-  where id = '00000000-0000-4000-8000-0000000003d1';
+  where id in ('00000000-0000-4000-8000-0000000003d1',
+               '00000000-0000-4000-8000-0000000003d2');
 
 commit;

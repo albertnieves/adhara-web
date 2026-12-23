@@ -69,7 +69,7 @@ export default async function ScentProductPage({ params }: { params: Params }) {
   const { locale, slug } = await params;
   requireLocale(locale);
   const product = await getStorefrontProduct(slug, locale);
-  // La cosmética no tiene perfil olfativo (§206).
+  // La cosmética no tiene perfil olfativo (§209).
   if (!product || product.cosmetic) notFound();
 
   const [t, profile, products, profiles, draft] = await Promise.all([

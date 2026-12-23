@@ -45,7 +45,7 @@ export default async function SearchPage({
   const documents = products.map((product) => ({
     product,
     profile: profiles[product.id] ?? null,
-    // Una cosmética se encuentra también por su tipo y su país (§206).
+    // Una cosmética se encuentra también por su tipo y su país (§209).
     keywords: product.cosmetic
       ? [
           product.cosmetic.type && tCosmetics(`type.${product.cosmetic.type}`),

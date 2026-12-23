@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 /*
- * Cosmética coreana y japonesa (DECISIONS §206 y §207). La sección existe siempre;
+ * Cosmética coreana y japonesa (DECISIONS §209 y §210). La sección existe siempre;
  * lo que necesita productos usa la cosmética ficticia de
  * tests/fixtures/test-db.sql (e2e.yml) y se salta sin ella.
  */

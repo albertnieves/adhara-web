@@ -56,7 +56,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   requireLocale(locale);
   const product = await getStorefrontProduct(slug, locale);
   if (!product) notFound();
-  // Una cosmética tiene su ficha en su sección (§206).
+  // Una cosmética tiene su ficha en su sección (§209).
   if (product.cosmetic) redirect({ href: productHref(product), locale });
 
   const [t, availability, all, draft] = await Promise.all([

@@ -33,7 +33,7 @@ export async function generateMetadata({
   };
 }
 
-/** Cosmética coreana y japonesa (DECISIONS §206). */
+/** Cosmética coreana y japonesa (DECISIONS §209). */
 export default async function Cosmetics({
   params,
 }: {

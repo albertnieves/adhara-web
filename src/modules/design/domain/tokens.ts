@@ -24,7 +24,7 @@ export const TONES: readonly Tone[] = [
   {
     id: 'celadon',
     label: 'Celadón',
-    use: 'Claro de la cosmética coreana y japonesa (§206): su sección, sus fichas y su banda en la portada.',
+    use: 'Claro de la cosmética coreana y japonesa (§209): su sección, sus fichas y su banda en la portada.',
   },
   {
     id: 'dark',

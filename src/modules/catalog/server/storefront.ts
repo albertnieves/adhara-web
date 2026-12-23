@@ -153,7 +153,7 @@ export const listAllProducts = cache(
 );
 
 /**
- * La colección: solo perfumes. La cosmética tiene su sección (§206) y no sale
+ * La colección: solo perfumes. La cosmética tiene su sección (§209) y no sale
  * en la portada, las casas, el catálogo olfativo ni el recorrido.
  */
 export async function listStorefrontProducts(
@@ -164,7 +164,7 @@ export async function listStorefrontProducts(
   );
 }
 
-/** Cosmética coreana y japonesa (§206). */
+/** Cosmética coreana y japonesa (§209). */
 export async function listCosmetics(
   locale: string,
 ): Promise<Cosmetic<StorefrontProduct>[]> {

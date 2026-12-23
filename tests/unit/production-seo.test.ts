@@ -109,7 +109,7 @@ describe('apertura a buscadores', () => {
       'x-default': 'https://latelierdudesert.com/es/perfume/perfume-de-prueba',
     });
     expect(robots().sitemap).toBe('https://latelierdudesert.com/sitemap.xml');
-    // Sin cosmética publicada, su sección no se ofrece (§206).
+    // Sin cosmética publicada, su sección no se ofrece (§209).
     expect(urls.some((url) => /cosmetic/.test(url))).toBe(false);
   });
   it('la cosmética publicada sale en su sección y su marca no es una casa', async () => {

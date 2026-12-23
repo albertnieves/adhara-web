@@ -51,7 +51,7 @@ values
   ('00000000-0000-4000-8000-00000000ce02', '{bergamot}', '{rose}', '{amber}',
    '{floral}', '{winter}', '{night}', 'https://example.invalid/centinela');
 
--- Una cosmética ficticia publicada (§206), con el mismo coste centinela, para
+-- Una cosmética ficticia publicada (§209), con el mismo coste centinela, para
 -- tests/e2e/cosmetics.spec.ts y cost-leak.spec.ts.
 insert into public.brands (id, slug, name) values
   ('00000000-0000-4000-8000-00000000ce11', 'marca-cosmetica-prueba',

@@ -76,7 +76,7 @@ Ya no faltan (24/10): el **teléfono y el email**, puestos en Panel → Configur
 - **Formulario de contacto y bandeja de mensajes (A6.1, DECISIONS §153–155):** el formulario está apagado (`CONTACT_FORM`) hasta esta revisión. Lleva debajo la información básica (solo para responder, con enlace al apartado «Consultas y atención al cliente» de la privacidad) y no pide consentimiento, porque la base es el interés legítimo o las medidas precontractuales que ya dice ese apartado. La privacidad dice desde el 16/10 que las consultas llegan también por el formulario y que las respuestas salen por el proveedor de email (Resend), que guarda una copia de cada correo enviado y recibido según su configuración. Revisar: si basta la información básica sin casilla, el plazo de conservación de las conversaciones (hoy, hasta que se borran a mano) y el DPA con Resend.
 - Zonas de envío ya decididas (12/10, DECISIONS §136): España peninsular e Illes Balears; ni Canarias, ni Ceuta, ni Melilla. Desde el 27/11 (§200) «Enviamos a…» solo nombra las zonas con «Ofrecer el envío» (hoy, la península): `LEGAL_ENTITY.shippingZones` vale `null` y un texto ahí lo sustituiría. Las tarifas ya no se copian a mano: `shippingCost` y `freeShippingFrom` valen `null` y los textos leen las tarifas activas del panel (§168); un texto en `LEGAL_ENTITY` las sustituiría. `LEGAL_UPDATED_AT` se cambia al abrir la venta, con la revisión de la asesoría.
 
-## Antes de vender la primera cosmética (§206)
+## Antes de vender la primera cosmética (§209)
 
 La sección existe, pero no hay productos. Estos puntos son del titular y de la asesoría; el panel no los comprueba:
 

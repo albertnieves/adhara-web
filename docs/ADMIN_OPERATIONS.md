@@ -14,7 +14,7 @@ Introducir email y contraseña. En el primer acceso, configurar la app de autent
 
 ## Editar la tienda
 
-Inicio → Editar portada permite modificar los textos en español, catalán o inglés. La portada abre con el carrusel 3D de los perfumes publicados con escena 3D (hoy los cuatro del piloto, DECISIONS §188): el antetítulo, el título, el texto y el botón son los de aquí; el nombre, el formato y el precio de cada perfume salen de su ficha. Mientras haya carrusel, la imagen editorial no se usa. Guardar borrador conserva el contenido público. «Vista previa del borrador» muestra los cambios a la sesión autorizada. «Publicar revisión guardada» los hace visibles al público. Si se sigue escribiendo, primero hay que guardar. El historial restaura una revisión como un borrador nuevo que requiere publicar después.
+Inicio → Editar portada permite modificar los textos en español, catalán o inglés. La portada abre con el vídeo de su perfume protagonista, hoy Khamrah (DECISIONS §206–208): el antetítulo, el título, el texto y el botón son los de aquí; el nombre, el precio y las notas del perfume salen de su ficha. Si ese perfume deja de estar publicado, la portada pasa sola a la versión fija, que es la única que usa la imagen editorial. Guardar borrador conserva el contenido público. «Vista previa del borrador» muestra los cambios a la sesión autorizada. «Publicar revisión guardada» los hace visibles al público. Si se sigue escribiendo, primero hay que guardar. El historial restaura una revisión como un borrador nuevo que requiere publicar después.
 
 La imagen editorial es opcional, admite hasta 3 MB y exige descripción y procedencia. Es privada mientras solo esté en borradores. Las revisiones conservan sus archivos; una URL firmada de una imagen publicada puede seguir funcionando hasta diez minutos después de retirarla.
 
@@ -32,7 +32,7 @@ En el Mostrador, cada línea cobra el PVP salvo que se escriba otro precio por u
 
 Imágenes de la ficha: solo hay una principal. Al subir una nueva con «Uso» en «Principal», ocupa su sitio y la anterior pasa a la galería; «Principal», en la tarjeta de otra imagen, hace lo mismo. Cada una guarda su procedencia. Las oficiales de la marca y las del catálogo son **provisionales** hasta confirmar sus derechos; la tienda las enseña igual, pero no van al feed de Google y Meta. Con permiso por escrito del titular de la imagen, «Derechos confirmados» en la tarjeta de la imagen la deja lista para el feed (guardad el permiso); «Volver a provisional» la saca. Una foto propia no es provisional y un borrador generado no se puede confirmar (DECISIONS §183).
 
-Cosmética (§206): «Nueva cosmética» en Catálogo, o «Tipo de producto» en una ficha que ya existe (cambiarlo vacía los datos propios del otro tipo). País y tipo son obligatorios para publicar; el tipo decide el paso de la rutina en el que sale. Los ingredientes y los meses una vez abierto se copian del envase. No lleva perfil olfativo ni escena 3D, y la importación CSV no la admite. Antes de vender la primera, los requisitos de [LEGAL.md](LEGAL.md).
+Cosmética (§209): «Nueva cosmética» en Catálogo, o «Tipo de producto» en una ficha que ya existe (cambiarlo vacía los datos propios del otro tipo). País y tipo son obligatorios para publicar; el tipo decide el paso de la rutina en el que sale. Los ingredientes y los meses una vez abierto se copian del envase. No lleva perfil olfativo ni escena 3D, y la importación CSV no la admite. Antes de vender la primera, los requisitos de [LEGAL.md](LEGAL.md).
 
 ## Perfil olfativo y catálogo olfativo
 

@@ -22,7 +22,7 @@ import type {
 import { productHref } from '@/modules/catalog/domain/product';
 import es from '../../messages/es.json';
 
-/* Cosmética coreana y japonesa (DECISIONS §206). */
+/* Cosmética coreana y japonesa (DECISIONS §209). */
 
 const MIGRATION = readFileSync(
   new URL(

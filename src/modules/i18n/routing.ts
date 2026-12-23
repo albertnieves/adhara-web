@@ -54,7 +54,7 @@ export const routing = defineRouting({
       ca: '/perfum/[slug]',
       en: '/fragrance/[slug]',
     },
-    // Cosmética coreana y japonesa (§206).
+    // Cosmética coreana y japonesa (§209).
     '/cosmetica': { es: '/cosmetica', ca: '/cosmetica', en: '/cosmetics' },
     '/cosmetica/[slug]': {
       es: '/cosmetica/[slug]',

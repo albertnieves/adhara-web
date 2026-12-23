@@ -53,7 +53,7 @@ export function Bottle({ product, dims, timeline, grey }: Props) {
 
 /**
  * Geometría y materiales del frasco en milímetros, de pie y con la base en el
- * origen. La comparten la escena de la ficha y el carrusel de la portada.
+ * origen.
  */
 export function BottleShape({
   product,

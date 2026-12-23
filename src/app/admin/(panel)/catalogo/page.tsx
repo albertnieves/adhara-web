@@ -53,7 +53,7 @@ export default async function CatalogAdmin({
     'pricing.edit_retail',
   );
   const everything = await listAdminProducts(staff.supabase, canStock);
-  // «Tipo» solo sale cuando ya hay alguna cosmética (§206).
+  // «Tipo» solo sale cuando ya hay alguna cosmética (§209).
   const hasCosmetics = everything.some((p) => p.category === 'cosmetic');
   const category = CATEGORIES.find((c) => c.value === tipo)?.category ?? null;
   const all = everything.filter((p) => !category || p.category === category);

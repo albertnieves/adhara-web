@@ -2,16 +2,29 @@
 
 ## Cosmética coreana y japonesa (23/12)
 
-Rama `claude/wonderful-gauss-8pv6xl`. Decisiones §206 y §207. La sección está hecha y vacía: no hay productos todavía.
+Rama `claude/wonderful-gauss-8pv6xl`. Decisiones §209 y §210. La sección está hecha y vacía: no hay productos todavía.
 
 - **Tienda:** `/es/cosmetica` (`/ca/cosmetica`, `/en/cosmetics`) con un vídeo realista de entrada (una gota de sérum cae del cuentagotas sobre la piel), los cinco pasos de la rutina como filtro, tarjetas y ficha propias en tono celadón; banda en la portada, enlace en el menú y el pie, buscador, sitemap y feed.
 - **Panel:** «Nueva cosmética», campos propios, filtro del catálogo y guía nueva en el manual (70 páginas, 3,9 MB; el límite son 4).
 - **Migración `20261223120000_cosmetics.sql`: sin aplicar en `atelier-dev`.** Va antes que el código, también para una Preview con esa base.
-- **Vídeo de entrada (§207):** sustituye al jardín de arena a petición del usuario. Calculado con `scripts/serum-film`; cuentagotas genérico, sin marca. 241 imágenes a 1440 × 810, 8 segundos; 1,0 MB en ordenador y 0,6 MB en móvil. En el móvil va encima del título: debajo, las barras del navegador tapaban la caída.
+- **Vídeo de entrada (§210):** sustituye al jardín de arena a petición del usuario. Calculado con `scripts/serum-film`; cuentagotas genérico, sin marca. 241 imágenes a 1440 × 810, 8 segundos; 1,0 MB en ordenador y 0,6 MB en móvil. En el móvil va encima del título: debajo, las barras del navegador tapaban la caída.
 - **Comprobado en local con el vídeo definitivo:** lint, tipos, formato, secretos, 1480 unitarias en 93 archivos y build, correctos; `cosmetics.spec.ts`, 20 de 20; auditoría de diseño y axe, 52 pantallas sin infracciones (y otra vez las de la cosmética tras recolocar el vídeo en el móvil); Lighthouse, las 13 medidas dentro de presupuesto (cosmética: 88 en móvil y 91 en ordenador, antes de recolocarlo). Capturas a 320, 390, 768, 844 × 390 y 1440 px revisadas. La tienda pública entera (`test:e2e`) se pasó con el vídeo borrador: 373 correctas y 73 omitidas. De antes del vídeo, sin repetir (no toca ni la base ni el panel): pgTAP, 1214; panel con sesión, 77. **Sin comprobar:** la fluidez en un teléfono real.
-- **Lighthouse:** medía todas las páginas con el aviso de cookies abierto; corregido (§207).
+- **Lighthouse:** medía todas las páginas con el aviso de cookies abierto; corregido (§210).
 - **Visto de paso, sin tocar:** a 320 px de ancho, «CESTA» se corta en la cabecera de toda la tienda (ya pasaba).
 - **Para el titular:** los requisitos legales antes de vender la primera (LEGAL.md) y los productos, con su INCI y sus fotos.
+
+## Portada nueva: del alambique al frasco (22/12)
+
+Rama `claude/beautiful-cori-f45mt5`. A petición del usuario: quitar el carrusel 3D, cambiar «La experiencia» y rediseñar lo que ve la gente, empezando por una animación realista del perfume. Decisiones §206 a §208.
+
+- **Portada:** vídeo mudo (gota, llenado y frasco de Khamrah al amanecer) que en ordenador avanza con un scroll corto y en móvil se reproduce solo, con botón de pausa; termina en el perfume, con su precio y el enlace a la ficha. Se cambia de protagonista con [scripts/film/README.md](../scripts/film/README.md).
+- **«La experiencia»:** qué se huele de un perfume a cada hora, con las notas de su ficha y un control de tiempo.
+- **También:** selección de seis perfumes, entrada por familias olfativas, tienda física con «Cómo llegar», cabecera que cambia de tono con el cielo y recreaciones a toda la vitrina en las rejillas.
+- **Retirado:** carrusel 3D (`HeroCarousel`, `modules/unboxing/carousel`), sus textos y pruebas. La vista 3D de la ficha sigue igual.
+- **Sin cambios** en datos, migraciones ni variables. Contra `atelier-dev`, solo lecturas.
+- **Comprobado en local** (Node 22, build contra `atelier-dev`, solo lecturas), con los vídeos definitivos y `main` incorporado: tipos, lint, build y 1460 unitarias, correctos. Tienda pública: 129 E2E correctas y un fallo, el filtro de `catalog-motion`, que necesita la marca de prueba de la CI. Lighthouse de la portada, dentro de presupuesto: móvil LCP 2,4 s, TBT 545 ms, CLS 0, 780 KB; escritorio LCP 0,3 s, 837 KB más 4,2 MB de vídeo, que se piden con la página ya cargada; accesibilidad 100 en los dos. Sin ejecutar: pgTAP, E2E del panel (sin Docker aquí) y las que envían formularios (la base es la real).
+- **Pendiente:** el manual (`modules/manual/domain/chapters/contenido.ts`) dice que la imagen editorial no se ve «mientras la portada enseñe el carrusel 3D»; ahora es el vídeo. Cambiarlo junto con `pnpm manual`, que necesita Supabase local.
+- **Para el titular:** ver la portada en un móvil real (fluidez). Khamrah, confirmado como protagonista (22/12).
 
 ## Fotos reales de los que faltaban (22/12)
 

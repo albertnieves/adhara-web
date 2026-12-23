@@ -11,7 +11,7 @@ import type { SerumShot } from '@/modules/storefront/domain/serum-film';
 const sizeKB = (url: string) =>
   statSync(join(process.cwd(), 'public', url)).size / 1024;
 
-/** Vídeo de la entrada de la cosmética (DECISIONS §207). */
+/** Vídeo de la entrada de la cosmética (DECISIONS §210). */
 describe('vídeo de la gota de sérum', () => {
   const shots = Object.keys(SERUM_SHOTS) as SerumShot[];
 

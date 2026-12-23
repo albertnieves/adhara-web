@@ -24,7 +24,7 @@ export type QuoteLine = {
   /** null: ya no está a la venta (retirado, sin precio o desactivado). */
   product: {
     slug: string;
-    /** Es cosmética: su ficha tiene otra URL (§206). */
+    /** Es cosmética: su ficha tiene otra URL (§209). */
     cosmetic: boolean;
     name: string;
     brandName: string;

@@ -48,7 +48,7 @@ function writeQuery(value: string) {
 /**
  * Búsqueda de la tienda (roadmap 5, DECISIONS §181): busca mientras se
  * escribe en los perfumes publicados por nombre, casa, familia o nota, y en la
- * cosmética por nombre, marca, tipo o país (§206), y enseña también las casas y familias que coinciden. Sin resultados, o sin
+ * cosmética por nombre, marca, tipo o país (§209), y enseña también las casas y familias que coinciden. Sin resultados, o sin
  * nada escrito, propone familias y casas para seguir.
  */
 export function SiteSearch({ documents }: { documents: SearchDocument[] }) {

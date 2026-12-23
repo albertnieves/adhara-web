@@ -130,7 +130,7 @@ describe('searchCatalog', () => {
   });
 });
 
-describe('cosmética (§206)', () => {
+describe('cosmética (§209)', () => {
   const serum: SearchDocument = {
     product: {
       ...product('serum', 'Agua de arroz', 'Marca Ficticia'),

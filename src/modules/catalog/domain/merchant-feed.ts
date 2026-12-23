@@ -20,7 +20,7 @@ import { CONCENTRATION_NAMES, variantLabel } from './product';
 export const GOOGLE_PERFUME_CATEGORY = '479';
 
 /**
- * Categorías de Google para la cosmética (§206), de su taxonomía pública. Lo
+ * Categorías de Google para la cosmética (§209), de su taxonomía pública. Lo
  * que no tiene una propia va a la de cuidado de la piel o a la general.
  */
 const GOOGLE_COSMETIC_CATEGORY: Record<CosmeticType, string> = {

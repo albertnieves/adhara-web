@@ -112,7 +112,7 @@ function readProduct(formData: FormData) {
 
 /**
  * Columnas propias de cada tipo de producto: las del otro van vacías, que es
- * lo que exige la base (§206) y lo que pasa al cambiar de tipo.
+ * lo que exige la base (§209) y lo que pasa al cambiar de tipo.
  */
 function categoryColumns(input: z.output<typeof productFields>) {
   const cosmetic = input.category === 'cosmetic';

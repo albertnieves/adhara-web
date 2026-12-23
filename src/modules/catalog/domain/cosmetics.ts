@@ -1,5 +1,5 @@
 /**
- * Cosmética coreana y japonesa (DECISIONS §206). Los valores son los de los
+ * Cosmética coreana y japonesa (DECISIONS §209). Los valores son los de los
  * CHECK de `products` (migración 20261223120000).
  */
 export const PRODUCT_CATEGORIES = ['perfume', 'cosmetic'] as const;

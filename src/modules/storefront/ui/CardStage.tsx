@@ -46,13 +46,20 @@ export function CardStage({
   inset: string;
   /**
    * Dibujo detrás del producto, dentro del recuadro de la foto: multiply lo
-   * deja ver alrededor del envase (los surcos de la cosmética, §206).
+   * deja ver alrededor del envase (los surcos de la cosmética, §209).
    */
   backdrop?: ReactNode;
   /** Insignias sobre la foto. */
   children?: ReactNode;
 }) {
   const reduced = useReducedMotion();
+  // Las recreaciones traen su propio fondo: llenan la vitrina en vez de
+  // quedar como un recuadro dentro de otro. Un poco más grandes, para que la
+  // deriva del scroll no enseñe el borde.
+  const frame = (item: ProductMedia | null) =>
+    item?.origin === 'generated_draft' ? '-inset-y-[6%] inset-x-0' : inset;
+  const fit = (item: ProductMedia | null) =>
+    item?.origin === 'generated_draft' ? 'cover' : 'contain';
   // Posición del cursor en la vitrina, de −0,5 a 0,5; 0 es el centro.
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
@@ -106,7 +113,7 @@ export function CardStage({
           <div className="scroll-drift absolute inset-0">
             <div
               // Fondo propio: al moverse, la capa se aísla y multiply necesita un fondo dentro.
-              className={`bg-stage absolute ${inset} transition-[transform,opacity] duration-[1.6s] ease-(--ease-luxe) group-hover:scale-[1.05] ${alternate ? 'group-hover:opacity-0' : ''}`}
+              className={`bg-stage absolute ${frame(media)} transition-[transform,opacity] duration-[1.6s] ease-(--ease-luxe) group-hover:scale-[1.05] ${alternate ? 'group-hover:opacity-0' : ''}`}
             >
               {backdrop}
               <ProductImage
@@ -115,12 +122,13 @@ export function CardStage({
                 brand={brand}
                 sizes={sizes}
                 priority={priority}
+                fit={fit(media)}
               />
             </div>
             {alternate && (
               <div
                 aria-hidden
-                className={`bg-stage absolute ${inset} scale-[0.97] opacity-0 transition-[transform,opacity] duration-[1.6s] ease-(--ease-luxe) group-hover:scale-100 group-hover:opacity-100`}
+                className={`bg-stage absolute ${frame(alternate)} scale-[0.97] opacity-0 transition-[transform,opacity] duration-[1.6s] ease-(--ease-luxe) group-hover:scale-100 group-hover:opacity-100`}
               >
                 {backdrop}
                 <ProductImage
@@ -128,16 +136,17 @@ export function CardStage({
                   alt=""
                   brand={brand}
                   sizes={sizes}
+                  fit={fit(alternate)}
                 />
               </div>
             )}
           </div>
         </motion.div>
-        {/* Siempre pintado, para que servidor y cliente coincidan; con «reducir
-            movimiento» el cursor no lo enciende y se queda en 0. */}
+        {/* Oculto con CSS y no con `reduced`: el servidor no lo sabe y la página
+            se volvía a pintar entera al hidratar. */}
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 motion-reduce:hidden"
           style={{ background: glare, opacity: glareOpacity }}
         />
         <span

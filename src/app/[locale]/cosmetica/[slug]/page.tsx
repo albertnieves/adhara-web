@@ -56,7 +56,7 @@ export async function generateMetadata({
 }
 
 /**
- * Ficha de cosmética (DECISIONS §206): la estructura de la de un perfume, en
+ * Ficha de cosmética (DECISIONS §209): la estructura de la de un perfume, en
  * celadón, con su sitio en la rutina, el tipo de piel, los ingredientes y la
  * duración una vez abierto. Solo sale lo que está rellenado.
  */

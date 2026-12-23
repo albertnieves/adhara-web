@@ -69,7 +69,7 @@ export type StorefrontProduct = {
   featured: boolean;
   position: number;
   unboxingScene: string | null;
-  /** Datos de la cosmética (§206); null en los perfumes. */
+  /** Datos de la cosmética (§209); null en los perfumes. */
   cosmetic: CosmeticProfile | null;
   tagline: string | null;
   description: string | null;
@@ -79,7 +79,7 @@ export type StorefrontProduct = {
   media: ProductMedia[];
 };
 
-/** Ficha de un producto: cada sección tiene su URL (§206). */
+/** Ficha de un producto: cada sección tiene su URL (§209). */
 export function productHref(product: {
   slug: string;
   cosmetic: CosmeticProfile | boolean | null;

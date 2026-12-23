@@ -1,6 +1,6 @@
 # Vídeo de la gota de sérum
 
-La entrada de `/cosmetica` (DECISIONS §207). Recreación propia y genérica: no es la foto ni el vídeo de ningún producto, y no lleva marca.
+La entrada de `/cosmetica` (DECISIONS §210). Recreación propia y genérica: no es la foto ni el vídeo de ningún producto, y no lleva marca.
 
 | Archivo       | Qué hace                                                                                           |
 | ------------- | -------------------------------------------------------------------------------------------------- |

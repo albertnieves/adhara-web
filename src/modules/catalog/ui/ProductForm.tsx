@@ -220,7 +220,7 @@ function PerfumeFields({ values }: { values: ProductFormValues }) {
   );
 }
 
-/** Datos de una cosmética (§206); el paso de la rutina sale del tipo. */
+/** Datos de una cosmética (§209); el paso de la rutina sale del tipo. */
 function CosmeticFields({ values }: { values: ProductFormValues }) {
   const [type, setType] = useState(values.cosmeticType ?? '');
   const step = isCosmeticType(type) ? routineStep(type) : null;

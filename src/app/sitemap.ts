@@ -49,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const brands = new Set(products.map((product) => product.brand.slug));
   for (const brand of [...brands].sort())
     add('/casas/[slug]', routing.locales, brand);
-  // La sección de cosmética, cuando ya hay algo que enseñar (§206).
+  // La sección de cosmética, cuando ya hay algo que enseñar (§209).
   if (all.some(isCosmetic)) add('/cosmetica', routing.locales);
   for (const product of all) {
     const locales = [

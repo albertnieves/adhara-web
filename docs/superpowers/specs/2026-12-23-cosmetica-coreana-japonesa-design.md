@@ -1,6 +1,6 @@
 # Cosmética coreana y japonesa — diseño
 
-Fecha: 23/12/2026 · Rama: `claude/wonderful-gauss-8pv6xl` · Estado: el usuario delega las decisiones («encárgate de trabajar en todo lo necesario»); las que se han tomado están marcadas aquí y en DECISIONS §206 y §207.
+Fecha: 23/12/2026 · Rama: `claude/wonderful-gauss-8pv6xl` · Estado: el usuario delega las decisiones («encárgate de trabajar en todo lo necesario»); las que se han tomado están marcadas aquí y en DECISIONS §209 y §210.
 
 ## 1. Intención
 
@@ -14,7 +14,7 @@ La tienda venderá más adelante cosmética coreana y japonesa. Hace falta su se
 
 ## 3. Concepto
 
-> La primera propuesta fue un jardín de arena dibujado en SVG. El usuario pidió cambiar la idea entera por algo más sensorial y con movimiento real (DECISIONS §207). Esta es la vigente.
+> La primera propuesta fue un jardín de arena dibujado en SVG. El usuario pidió cambiar la idea entera por algo más sensorial y con movimiento real (DECISIONS §210). Esta es la vigente.
 
 **La gota.** Un cuentagotas de vidrio con sérum rosa: la gota crece, se estira, se suelta y cae sobre la piel, donde se aplasta y se recoge hasta quedar quieta. Es un vídeo trazado con luz física y movimiento calculado, sin marca. Alrededor, silencio: título, una frase y los cinco pasos de la rutina (limpiar, preparar, tratar, hidratar, proteger), que son el índice de la sección.
 
@@ -30,7 +30,7 @@ El vídeo dura 8 s, se ve una vez, se puede parar y con «reducir movimiento» s
 | Decisión               | Elegido                                                           | Descartado                                                                                                                                             |
 | ---------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Datos                  | Columnas en `products` (`category` y las propias de la cosmética) | Tabla de productos aparte: duplicaría formatos, precios, stock, pedidos y envíos. Tabla satélite: si su lectura falla, un sérum se vería como perfume. |
-| Animación              | Vídeo calculado en Blender (§207)                                 | SVG + CSS: fue la primera versión, plana para lo que se buscaba. three.js: ni la piel ni el líquido saldrían realistas en el navegador.                |
+| Animación              | Vídeo calculado en Blender (§210)                                 | SVG + CSS: fue la primera versión, plana para lo que se buscaba. three.js: ni la piel ni el líquido saldrían realistas en el navegador.                |
 | URL                    | `/cosmetica` y `/cosmetica/[slug]`; una URL cruzada redirige      | Reutilizar `/perfume/[slug]`: miente en la URL y en los metadatos.                                                                                     |
 | Sin stock de productos | Sección visible con «en preparación» y el Club                    | Ocultarla con una variable: el usuario la quiere en la tienda ya. Fuera del sitemap hasta que haya algún producto.                                     |
 

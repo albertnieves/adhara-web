@@ -2,7 +2,7 @@ import type { RoutineStep } from '@/modules/catalog';
 import { ROUTINE_STEPS } from '@/modules/catalog';
 
 /*
- * Las ondas de la gota (DECISIONS §207): cinco, una por paso de la rutina, de
+ * Las ondas de la gota (DECISIONS §210): cinco, una por paso de la rutina, de
  * dentro afuera. Cada una son tres líneas finas, y cada línea, una sombra y
  * una luz.
  */

@@ -35,25 +35,14 @@ type Page = {
 
 /** Una página de cada plantilla de la tienda. */
 const PAGES: Page[] = [
-  // Con un perfume con escena (lighthouse.sql) la portada es el carrusel 3D.
-  // El navegador de la CI no tiene tarjeta gráfica: se ven las fotos y
-  // three.js no se descarga (§199).
+  // Con el protagonista de lighthouse.sql la portada abre con su vídeo
+  // (§207–208), que se pide con la página ya cargada: va con su propio límite.
   { name: 'Portada', path: '/es' },
-  // La misma portada como la ve un visitante con tarjeta gráfica (`?3d`):
-  // three.js y las texturas llegan después de cargar. Los tiempos no valen
-  // aquí (la escena se pinta sin GPU, a saltos), así que solo cuentan los
-  // pesos y el CLS: que el lienzo no mueva nada al aparecer.
-  {
-    name: 'Portada con 3D',
-    path: '/es?3d',
-    weightOnly: { scriptKB: 650, totalKB: 1800 },
-    factors: ['móvil'],
-  },
   { name: 'Colección', path: '/es/catalogo' },
   // Perfume con escena 3D (tests/fixtures/lighthouse.sql): three.js no se
   // descarga hasta pulsar «Abrir la caja en 3D».
   { name: 'Ficha con 3D', path: '/es/perfume/perfume-escena-3d' },
-  // Abre con un vídeo que se pide con la página ya cargada (§207): su peso
+  // Abre con un vídeo que se pide con la página ya cargada (§210): su peso
   // tiene un límite propio.
   { name: 'Cosmética', path: '/es/cosmetica' },
   // Sin consulta: con ?q= los resultados se pintan en el navegador (§181).
@@ -84,7 +73,7 @@ const BUDGETS: Record<Factor, Budget> = {
   móvil: {
     scriptKB: 330,
     totalKB: 900,
-    mediaKB: 1500,
+    mediaKB: 2000,
     cls: 0.1,
     lcpMs: 4000,
     tbtMs: 1200,
@@ -93,7 +82,7 @@ const BUDGETS: Record<Factor, Budget> = {
   escritorio: {
     scriptKB: 330,
     totalKB: 900,
-    mediaKB: 3000,
+    mediaKB: 4500,
     cls: 0.1,
     lcpMs: 2500,
     tbtMs: 300,

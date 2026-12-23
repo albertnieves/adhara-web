@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { admin, login, user } from './support';
 
-/* Alta de una cosmética en el panel (DECISIONS §206). */
+/* Alta de una cosmética en el panel (DECISIONS §209). */
 
 test('se crea en borrador y no se publica sin país y tipo', async ({
   page,

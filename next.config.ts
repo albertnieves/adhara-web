@@ -14,6 +14,9 @@ const config: NextConfig = {
     // Subida de imágenes desde el panel. Vercel limita el cuerpo de la
     // petición a 4,5 MB, así que el límite se queda por debajo.
     serverActions: { bodySizeLimit: '4mb' },
+    // Una sola hoja de estilos. Next las junta solo hasta 100 KB: al pasarlos
+    // las partía en dos y el primer pintado en móvil tardaba 0,4 s más.
+    cssChunking: false,
   },
   images: {
     // Imágenes subidas desde el panel al bucket público product-media.
@@ -94,6 +97,16 @@ const config: NextConfig = {
         ],
       },
       ...indexingHeaders(),
+      // Vídeo de la portada: la carpeta lleva la versión, así que un año.
+      {
+        source: '/media/film/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
       // El token de los enlaces de Auth va en la dirección (DECISIONS §187).
       {
         source: '/auth/confirm',

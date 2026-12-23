@@ -5,7 +5,7 @@ import { allNotes, NOTES, normalizeSearch } from './scent';
 /**
  * Búsqueda de la tienda (roadmap 5, DECISIONS §181): perfumes por nombre,
  * casa, familia olfativa o nota, y cosmética por nombre, marca, tipo o país
- * (§206), sin buscador externo. Con el catálogo
+ * (§209), sin buscador externo. Con el catálogo
  * publicado (decenas o pocos cientos de perfumes) basta con buscar en el
  * navegador sobre lo que la página ya trae.
  */
