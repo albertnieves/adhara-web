@@ -47,6 +47,17 @@ test('la gota cae una vez, se puede parar y volver a ver', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+test('en un móvil con las barras del navegador, la gota y el título caben sin deslizar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/es/cosmetica');
+  const film = (await page.locator('.serum-video').boundingBox())!;
+  const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+  expect(film.y + film.height).toBeLessThanOrEqual(title.y);
+  expect(title.y + title.height).toBeLessThanOrEqual(664);
+});
+
 test('la gota espera a que se conteste el aviso de cookies', async ({
   browser,
   baseURL,

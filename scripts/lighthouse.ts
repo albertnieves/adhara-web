@@ -182,10 +182,22 @@ try {
     .first()
     .click();
   await page.waitForFunction(() => document.cookie.includes('='));
-  const cookie = (await context.cookies())
-    .map(({ name, value }) => `${name}=${value}`)
-    .join('; ');
+  // En el navegador y no en una cabecera: la página también las lee desde
+  // JavaScript, y con el aviso abierto el vídeo de la cosmética no empieza.
+  // Lighthouse abre su pestaña en el perfil por defecto y no borra cookies.
+  const cookies = (await context.cookies()).map(
+    ({ name, value, domain, path, expires, secure }) => ({
+      name,
+      value,
+      domain,
+      path,
+      expires,
+      secure,
+    }),
+  );
   await context.close();
+  const session = await browser.newBrowserCDPSession();
+  await session.send('Storage.setCookies', { cookies });
 
   const flags: Flags = {
     port,
@@ -193,7 +205,6 @@ try {
     logLevel: 'error',
     throttlingMethod: 'devtools',
     onlyCategories: ['performance', 'accessibility', 'best-practices'],
-    extraHeaders: { Cookie: cookie },
   };
 
   const measure = async (path: string, config?: Config): Promise<Measure> => {

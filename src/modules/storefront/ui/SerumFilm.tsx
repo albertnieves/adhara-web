@@ -47,7 +47,7 @@ function Still({ still }: { still: 'start' | 'end' }) {
         height={height}
         fetchPriority="high"
         decoding="async"
-        className="absolute inset-0 size-full object-cover lg:object-[72%_50%]"
+        className="absolute inset-0 size-full object-cover object-[50%_65%] lg:object-[72%_50%]"
       />
     </picture>
   );
@@ -174,7 +174,7 @@ export function SerumFilm({ className = '' }: { className?: string }) {
   return (
     // Las imágenes van detrás del texto; el botón, delante de todo.
     <div className={`pointer-events-none ${className}`}>
-      <div className="absolute inset-0 -z-10 max-lg:mask-t-from-75%">
+      <div className="absolute inset-0 -z-10 max-lg:mask-b-from-85%">
         <Still still={still} />
         <video
           ref={video}
@@ -184,7 +184,7 @@ export function SerumFilm({ className = '' }: { className?: string }) {
           preload="none"
           tabIndex={-1}
           aria-hidden
-          className="serum-video absolute inset-0 size-full object-cover motion-reduce:hidden lg:object-[72%_50%]"
+          className="serum-video absolute inset-0 size-full object-cover object-[50%_65%] motion-reduce:hidden lg:object-[72%_50%]"
         />
       </div>
       <button

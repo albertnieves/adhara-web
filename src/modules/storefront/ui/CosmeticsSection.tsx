@@ -44,21 +44,22 @@ export function CosmeticsSection({
   return (
     <div data-tone="celadon" className="bg-surface text-fg">
       <section className="relative isolate flex flex-col overflow-hidden lg:min-h-svh">
-        <div className="mx-auto w-full max-w-[90rem] px-5 pt-32 sm:px-10 sm:pt-40 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:pt-28 lg:pb-14">
+        <div className="mx-auto w-full max-w-[90rem] px-5 pt-8 pb-10 sm:px-10 sm:pt-12 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:pt-28 lg:pb-14">
           <Heading level={1} size="display" className="max-w-[9em]">
             <RisingWords text={t('title')} delay={0.1} />
           </Heading>
           <p
-            className="cosmetics-rise text-fg-muted lg:text-fg mt-8 max-w-md text-lg leading-relaxed"
+            className="cosmetics-rise text-fg-muted lg:text-fg mt-5 max-w-md text-lg leading-relaxed lg:mt-8"
             style={{ animationDelay: '0.7s' }}
           >
             {t('lead')}
           </p>
         </div>
 
-        {/* En el móvil, el vídeo va debajo del texto y nace del fondo; en
+        {/* En el móvil, el vídeo va arriba y deja sitio al título: la gota cae
+            a la vista, sin deslizar, también con las barras del navegador. En
             pantallas anchas ocupa toda la entrada, detrás. */}
-        <SerumFilm className="relative mt-4 aspect-[4/5] max-h-[80svh] w-full shrink-0 lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto lg:max-h-none" />
+        <SerumFilm className="relative order-first mt-18 aspect-[4/5] max-h-[62svh] w-full shrink-0 lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto lg:max-h-none" />
 
         <ol
           aria-label={t('routine')}

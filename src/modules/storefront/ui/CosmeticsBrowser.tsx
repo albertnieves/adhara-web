@@ -174,12 +174,12 @@ export function CosmeticsBrowser({
             </CountLabel>
           </p>
           <ViewToggle view={view} onChange={setView} />
-          <label className="flex basis-full items-center gap-3 sm:basis-auto">
+          <label className="flex min-w-0 basis-full items-center gap-3 sm:basis-auto">
             <Eyebrow as="span">{tCatalog('sort')}</Eyebrow>
             <Select
               value={sort}
               onChange={(event) => setSort(event.target.value as Sort)}
-              className="w-60"
+              className="w-60 min-w-0"
             >
               {SORTS.map((option) => (
                 <option key={option.value} value={option.value}>
