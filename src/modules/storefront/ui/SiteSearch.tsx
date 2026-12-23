@@ -18,12 +18,14 @@ import {
 } from '@/components/ui';
 import type { ScentFamily, SearchDocument } from '@/modules/catalog';
 import {
+  isCosmetic,
   SCENT_FAMILIES,
   SCENT_FAMILY_NAMES,
   searchCatalog,
   searchTerms,
 } from '@/modules/catalog';
 import { Link } from '@/modules/i18n';
+import { CosmeticCard } from './CosmeticCard';
 import { ProductCard } from './ProductCard';
 import { ViewToggle } from './ViewToggle';
 import { productGridClass, useCatalogView } from './catalogView';
@@ -45,8 +47,8 @@ function writeQuery(value: string) {
 
 /**
  * Búsqueda de la tienda (roadmap 5, DECISIONS §181): busca mientras se
- * escribe en los perfumes publicados por nombre, casa, familia o nota, y
- * enseña también las casas y familias que coinciden. Sin resultados, o sin
+ * escribe en los perfumes publicados por nombre, casa, familia o nota, y en la
+ * cosmética por nombre, marca, tipo o país (§206), y enseña también las casas y familias que coinciden. Sin resultados, o sin
  * nada escrito, propone familias y casas para seguir.
  */
 export function SiteSearch({ documents }: { documents: SearchDocument[] }) {
@@ -79,6 +81,8 @@ export function SiteSearch({ documents }: { documents: SearchDocument[] }) {
     () => searchCatalog(documents, deferred, labels),
     [documents, deferred, labels],
   );
+  const cosmetics = result.products.filter(isCosmetic);
+  const perfumes = result.products.filter((product) => !isCosmetic(product));
   const searching = searchTerms(deferred).length > 0;
 
   // Para empezar: las familias con perfumes y las casas, de más a menos.
@@ -91,6 +95,7 @@ export function SiteSearch({ documents }: { documents: SearchDocument[] }) {
       { slug: string; name: string; count: number }
     >();
     for (const { product } of documents) {
+      if (product.cosmetic) continue;
       const brand = brands.get(product.brand.slug);
       if (brand) brand.count += 1;
       else
@@ -207,7 +212,7 @@ export function SiteSearch({ documents }: { documents: SearchDocument[] }) {
           </div>
         )}
 
-      {searching && result.products.length > 0 && (
+      {searching && perfumes.length > 0 && (
         <section aria-labelledby="buscar-perfumes" className="mt-14">
           <div className="flex items-center justify-between gap-6">
             <Heading level={2} size="h3" id="buscar-perfumes">
@@ -216,13 +221,37 @@ export function SiteSearch({ documents }: { documents: SearchDocument[] }) {
             <ViewToggle view={view} onChange={setView} />
           </div>
           <ul className={`mt-8 ${productGridClass(view)}`}>
-            {result.products.map((product, index) => (
+            {perfumes.map((product, index) => (
               <li key={product.id} className="min-w-0">
                 <ProductCard
                   product={product}
                   priority={index < 4}
                   compact={view === 'grid'}
                 />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {searching && cosmetics.length > 0 && (
+        <section
+          aria-labelledby="buscar-cosmetica"
+          data-tone="celadon"
+          className="bg-surface text-fg mt-14 px-4 py-10 sm:px-8"
+        >
+          <div className="flex items-center justify-between gap-6">
+            <Heading level={2} size="h3" id="buscar-cosmetica">
+              {t('nav.cosmetics')}
+            </Heading>
+            {perfumes.length === 0 && (
+              <ViewToggle view={view} onChange={setView} />
+            )}
+          </div>
+          <ul className={`mt-8 ${productGridClass(view)}`}>
+            {cosmetics.map((product) => (
+              <li key={product.id} className="min-w-0">
+                <CosmeticCard product={product} compact={view === 'grid'} />
               </li>
             ))}
           </ul>

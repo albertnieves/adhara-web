@@ -36,7 +36,7 @@ Todos están en `src/app/globals.css` con `@theme static` (Tailwind los publica 
 
 ### 2.2 Tonos
 
-`data-tone` redefine los semánticos dentro de su contenedor. Hay seis tonos: el claro por defecto; `dark` (momentos editoriales: portada, pie, menú móvil, menú del panel, banner de vista previa, informe del inicio y resumen del asistente); los oscuros de colección `oud`, `indigo` y `forest` (D3, para la tienda a partir de la F5); y `console`, solo para la consola del titular (`/admin/control`, §2.7). No hay tema oscuro global ni automático (D2).
+`data-tone` redefine los semánticos dentro de su contenedor. Hay siete tonos: el claro por defecto; `dark` (momentos editoriales: portada, pie, menú móvil, menú del panel, banner de vista previa, informe del inicio y resumen del asistente); los oscuros de colección `oud`, `indigo` y `forest` (D3, para la tienda a partir de la F5); `celadon`, claro y verde grisáceo, solo para la cosmética (DECISIONS §206); y `console`, solo para la consola del titular (`/admin/control`, §2.7). No hay tema oscuro global ni automático (D2).
 
 ```tsx
 <section data-tone="dark" className="bg-surface text-fg">
@@ -47,7 +47,7 @@ Todos están en `src/app/globals.css` con `@theme static` (Tailwind los publica 
 
 ### 2.3 Contraste
 
-La matriz permitida está en `matrixPairs()` (`src/modules/design/domain/tokens.ts`) y la prueba la recorre en los seis tonos:
+La matriz permitida está en `matrixPairs()` (`src/modules/design/domain/tokens.ts`) y la prueba la recorre en los siete tonos:
 
 - texto (`fg`, `fg-muted`, `accent-fg`, `danger`, `success`, `warning`) ≥ 4,5:1 sobre las tres superficies y, en claro, sobre arena y escenario;
 - bordes de controles (`border-strong`) y foco ≥ 3:1 sobre los mismos fondos;
@@ -78,6 +78,7 @@ Una combinación que no está en la matriz no está permitida. Para añadir una,
 - **Profundidad en las rejillas** (DECISIONS §189): las tarjetas de perfume van en una vitrina (`CardStage`) que se inclina hacia el cursor, y `scroll-rise` y `scroll-drift` las mueven con el scroll donde el navegador lo hace solo (`animation-timeline`). Los filtros de las rejillas usan `FilterChip` (pastilla que se desliza). Con «reducir movimiento», nada de esto. Sin WebGL: el 3D con three.js queda en la ficha y en la portada.
 - **Galería de casas** (DECISIONS §192): una fila de nichos que el visitante desplaza con el dedo, el teclado o las flechas. No se mueve sola, así que no lleva pausa; la foto se acerca un poco al pasar el cursor y, con «reducir movimiento», el salto de las flechas es instantáneo.
 - **Carrusel 3D de la portada** (DECISIONS §188): el único movimiento con contenido que sigue solo. Lleva siempre pausa visible (iconos `pause` y `play`), se para con el cursor encima o el foco del teclado dentro y, con «reducir movimiento», no gira solo y la escena salta sin animar.
+- **Jardín de arena** (DECISIONS §206): `SandGarden` abre la cosmética una sola vez (rastrillo, gota y cinco surcos) y después solo responde al paso señalado. `SandRings` es el mismo dibujo quieto, para tarjetas, ficha y portada. SVG y CSS (`.garden-*`, `.sand-*`), sin JavaScript para animar.
 - Con `prefers-reduced-motion` todo pasa al estado final: lo garantiza la regla global de `globals.css` y lo comprueba el E2E.
 
 ### 2.7 Consola del titular
@@ -129,7 +130,7 @@ Todos se importan de `@/components/ui`. `className` es solo para colocación (m�
 | Sin colores de paleta fuera de los tokens (salvo `stage`)                    | `tests/unit/design-guard.test.ts`                                                                        |
 | Sin `.btn`, `.panel-btn`, `.input`, `.panel-card`, `.field` ni `.eyebrow`    | `tests/unit/design-guard.test.ts`                                                                        |
 | Escala tipográfica cerrada                                                   | `tests/unit/design-guard.test.ts` y la auditoría E2E (11 px)                                             |
-| Contraste AA en seis tonos; bloques de cada tono                             | `tests/unit/design-tokens.test.ts`                                                                       |
+| Contraste AA en siete tonos; bloques de cada tono                            | `tests/unit/design-tokens.test.ts`                                                                       |
 | Componentes                                                                  | `tests/unit/{typography,icons,button,forms,overlays,data}.test.*`                                        |
 | Maquetación (solapes, desbordes, objetivos) a 390, 768, 1280 y 1440 px y axe | `tests/e2e/layout-audit.spec.ts` (tienda) y `tests/integration/layout-audit.spec.ts` (panel, con sesión) |
 | Consola a 1280 y 1440 px, y su aviso a 390 y 768 px, con axe                 | `tests/integration/layout-audit.spec.ts` (titular con MFA)                                               |

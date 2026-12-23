@@ -27,6 +27,7 @@ import {
   ProductCard,
   ProductImage,
   Reveal,
+  SandRings,
   heroSlides,
 } from '@/modules/storefront';
 
@@ -229,6 +230,33 @@ export default async function Home({
             </div>
           </section>
         )}
+
+        {/* La cosmética (§206), en su tono y con sus surcos. */}
+        <section
+          data-tone="celadon"
+          className="bg-surface text-fg relative isolate overflow-hidden"
+        >
+          <SandRings
+            step={null}
+            className="absolute top-full left-1/2 -z-10 w-[150vw] max-w-none -translate-x-1/2 -translate-y-1/2 sm:top-1/2 sm:left-[82%] sm:w-[84vw] xl:w-[76rem]"
+          />
+          <Reveal className="mx-auto max-w-[90rem] px-5 pt-24 pb-48 sm:px-10 sm:py-32">
+            <div className="max-w-md">
+              <Heading level={2} size="h1">
+                {t('cosmeticsTitle')}
+              </Heading>
+              <p className="text-fg-muted mt-6 text-lg leading-relaxed">
+                {t('cosmeticsBody')}
+              </p>
+              <Link
+                href="/cosmetica"
+                className={buttonClass('outline', 'lg', 'mt-10')}
+              >
+                {t('cosmeticsCta')}
+              </Link>
+            </div>
+          </Reveal>
+        </section>
 
         <section
           data-tone="dark"

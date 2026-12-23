@@ -109,6 +109,32 @@ describe('apertura a buscadores', () => {
       'x-default': 'https://latelierdudesert.com/es/perfume/perfume-de-prueba',
     });
     expect(robots().sitemap).toBe('https://latelierdudesert.com/sitemap.xml');
+    // Sin cosmética publicada, su sección no se ofrece (§206).
+    expect(urls.some((url) => /cosmetic/.test(url))).toBe(false);
+  });
+  it('la cosmética publicada sale en su sección y su marca no es una casa', async () => {
+    for (const [key, value] of Object.entries(production))
+      vi.stubEnv(key, value);
+    listProducts.mockResolvedValue([
+      {
+        slug: 'serum-de-prueba',
+        category: 'cosmetic',
+        brand: { slug: 'marca-cosmetica' },
+        translations: [{ locale: 'en', tagline: 'Text', description: null }],
+      },
+    ]);
+    const urls = (await sitemap()).map((entry) => entry.url);
+    expect(urls).toEqual(
+      expect.arrayContaining([
+        'https://latelierdudesert.com/es/cosmetica',
+        'https://latelierdudesert.com/en/cosmetics',
+        'https://latelierdudesert.com/es/cosmetica/serum-de-prueba',
+        'https://latelierdudesert.com/en/cosmetics/serum-de-prueba',
+      ]),
+    );
+    expect(urls.some((url) => /marca-cosmetica|\/perfume\//.test(url))).toBe(
+      false,
+    );
   });
 });
 

@@ -4,8 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { draftMode } from 'next/headers';
 import { notFound } from 'next/navigation';
 import {
-  heroMedia,
-  productDetails,
+  productHref,
   productStructuredData,
   serializeJsonLd,
   variantLabel,
@@ -16,9 +15,7 @@ import {
   getStorefrontProduct,
   listStorefrontProducts,
 } from '@/modules/catalog/server';
-import { getPathname, Link } from '@/modules/i18n';
-import { siteUrl } from '@/modules/i18n/seo';
-import { alternatesMetadata } from '@/modules/i18n/metadata';
+import { Link, redirect } from '@/modules/i18n';
 import { requireLocale } from '@/modules/i18n/server';
 import { findSceneSlug } from '@/modules/unboxing';
 import {
@@ -28,6 +25,10 @@ import {
   Reveal,
   TrackEvent,
 } from '@/modules/storefront';
+import {
+  productMetadata,
+  productUrl,
+} from '@/modules/storefront/server/product-metadata';
 
 export const revalidate = 300;
 
@@ -46,58 +47,8 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   requireLocale(locale);
   const product = await getStorefrontProduct(slug, locale);
-  if (!product) return {};
-  const image = heroMedia({
-    ...product,
-    media: product.media.filter((media) => media.origin !== 'generated_draft'),
-  });
-  const url = new URL(
-    getPathname({
-      locale,
-      href: { pathname: '/perfume/[slug]', params: { slug } },
-    }),
-    siteUrl(),
-  ).href;
-  // Sin frase propia, la descripción se compone solo con datos de la ficha
-  // (nombre, casa, concentración y formatos): nada inventado y distinta en
-  // cada perfume, en vez de la genérica de la portada.
-  const t = await getTranslations({ locale });
-  const details = productDetails(
-    product,
-    product.concentration ? t(`concentration.${product.concentration}`) : null,
-  );
-  const names = { name: product.name, brand: product.brand.name };
-  const description =
-    product.tagline ??
-    (details
-      ? t('product.metaDescription', { ...names, details })
-      : t('product.metaDescriptionPlain', names));
-  // El español es la base (nombre, marca, precio); ca y en cuentan como
-  // publicados cuando tienen texto propio.
-  return {
-    title: `${product.name} · ${product.brand.name}`,
-    description,
-    openGraph: {
-      type: 'website',
-      url,
-      title: `${product.name} · ${product.brand.name}`,
-      description,
-      ...(image
-        ? { images: [{ url: image.url, alt: image.alt ?? product.name }] }
-        : {}),
-    },
-    twitter: {
-      card: image ? 'summary_large_image' : 'summary',
-      title: `${product.name} · ${product.brand.name}`,
-      description,
-      ...(image ? { images: [image.url] } : {}),
-    },
-    ...alternatesMetadata(
-      { pathname: '/perfume/[slug]', params: { slug } },
-      locale,
-      ['es', ...product.translatedLocales],
-    ),
-  };
+  if (!product || product.cosmetic) return {};
+  return productMetadata(product, locale);
 }
 
 export default async function ProductPage({ params }: { params: Params }) {
@@ -105,6 +56,8 @@ export default async function ProductPage({ params }: { params: Params }) {
   requireLocale(locale);
   const product = await getStorefrontProduct(slug, locale);
   if (!product) notFound();
+  // Una cosmética tiene su ficha en su sección (§206).
+  if (product.cosmetic) redirect({ href: productHref(product), locale });
 
   const [t, availability, all, draft] = await Promise.all([
     getTranslations(),
@@ -126,17 +79,10 @@ export default async function ProductPage({ params }: { params: Params }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: serializeJsonLd(
-              productStructuredData(
-                product,
-                new URL(
-                  getPathname({
-                    locale,
-                    href: { pathname: '/perfume/[slug]', params: { slug } },
-                  }),
-                  siteUrl(),
-                ).href,
-                { enabled: checkoutEnabled(), availability },
-              ),
+              productStructuredData(product, productUrl(product, locale), {
+                enabled: checkoutEnabled(),
+                availability,
+              }),
             ),
           }}
         />

@@ -1429,13 +1429,19 @@ export type Database = {
         Row: {
           audience: string | null;
           brand_id: string;
+          category: string;
           concentration: string | null;
+          cosmetic_type: string | null;
           created_at: string;
           featured: boolean;
           id: string;
+          ingredients: string | null;
           name: string;
+          origin: string | null;
+          pao_months: number | null;
           position: number;
           published_at: string | null;
+          skin_types: string[];
           slug: string;
           status: string;
           unboxing_scene: string | null;
@@ -1444,13 +1450,19 @@ export type Database = {
         Insert: {
           audience?: string | null;
           brand_id: string;
+          category?: string;
           concentration?: string | null;
+          cosmetic_type?: string | null;
           created_at?: string;
           featured?: boolean;
           id?: string;
+          ingredients?: string | null;
           name: string;
+          origin?: string | null;
+          pao_months?: number | null;
           position?: number;
           published_at?: string | null;
+          skin_types?: string[];
           slug: string;
           status?: string;
           unboxing_scene?: string | null;
@@ -1459,13 +1471,19 @@ export type Database = {
         Update: {
           audience?: string | null;
           brand_id?: string;
+          category?: string;
           concentration?: string | null;
+          cosmetic_type?: string | null;
           created_at?: string;
           featured?: boolean;
           id?: string;
+          ingredients?: string | null;
           name?: string;
+          origin?: string | null;
+          pao_months?: number | null;
           position?: number;
           published_at?: string | null;
+          skin_types?: string[];
           slug?: string;
           status?: string;
           unboxing_scene?: string | null;

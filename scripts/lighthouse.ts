@@ -53,6 +53,8 @@ const PAGES: Page[] = [
   // Perfume con escena 3D (tests/fixtures/lighthouse.sql): three.js no se
   // descarga hasta pulsar «Abrir la caja en 3D».
   { name: 'Ficha con 3D', path: '/es/perfume/perfume-escena-3d' },
+  // El jardín de arena es SVG y CSS (§206): su titular es el LCP.
+  { name: 'Cosmética', path: '/es/cosmetica' },
   // Sin consulta: con ?q= los resultados se pintan en el navegador (§181).
   { name: 'Búsqueda', path: '/es/buscar' },
   { name: 'Recorrido olfativo', path: '/es/recorrido-olfativo' },

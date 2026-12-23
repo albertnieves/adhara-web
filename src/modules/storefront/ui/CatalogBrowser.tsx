@@ -11,38 +11,18 @@ import {
   Select,
 } from '@/components/ui';
 import type { Audience, StorefrontProduct } from '@/modules/catalog';
-import { AUDIENCES, lowestPrice } from '@/modules/catalog';
+import { AUDIENCES } from '@/modules/catalog';
 import { CountLabel } from './CountLabel';
 import { FilterChip } from './FilterChip';
 import { ProductCard } from './ProductCard';
 import { ViewToggle } from './ViewToggle';
+import type { Sort } from './catalogSort';
+import { SORTS, compareProducts } from './catalogSort';
 import { productGridClass, useCatalogView } from './catalogView';
-
-type Sort = 'featured' | 'priceAsc' | 'priceDesc' | 'name';
-
-const SORTS: { value: Sort; label: string }[] = [
-  { value: 'featured', label: 'sortFeatured' },
-  { value: 'priceAsc', label: 'sortPriceAsc' },
-  { value: 'priceDesc', label: 'sortPriceDesc' },
-  { value: 'name', label: 'sortName' },
-];
 
 /** Sin tildes ni mayúsculas, para buscar «yara» o «LATTAFA» por igual. */
 function normalize(text: string) {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
-
-function compare(sort: Sort) {
-  return (a: StorefrontProduct, b: StorefrontProduct) => {
-    if (sort === 'name') return a.name.localeCompare(b.name, 'es');
-    if (sort === 'featured') return 0;
-    // Sin precio, al final en ambos sentidos.
-    const pa = lowestPrice(a);
-    const pb = lowestPrice(b);
-    if (pa === null) return pb === null ? 0 : 1;
-    if (pb === null) return -1;
-    return sort === 'priceAsc' ? pa - pb : pb - pa;
-  };
 }
 
 export function CatalogBrowser({
@@ -81,7 +61,7 @@ export function CatalogBrowser({
         (p) =>
           !needle || normalize(`${p.name} ${p.brand.name}`).includes(needle),
       )
-      .sort(compare(sort));
+      .sort(compareProducts(sort));
   }, [products, brand, audience, deferredQuery, sort]);
 
   const filtered = Boolean(query || brand || audience);

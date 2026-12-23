@@ -1,4 +1,14 @@
-# Estado real — 22/12/2026
+# Estado real — 23/12/2026
+
+## Cosmética coreana y japonesa (23/12)
+
+Rama `claude/wonderful-gauss-8pv6xl`. Decisión §206. La sección está hecha y vacía: no hay productos todavía.
+
+- **Tienda:** `/es/cosmetica` (`/ca/cosmetica`, `/en/cosmetics`) con la animación del jardín de arena, los cinco pasos de la rutina como filtro, tarjetas y ficha propias en tono celadón; banda en la portada, enlace en el menú y el pie, buscador, sitemap y feed.
+- **Panel:** «Nueva cosmética», campos propios, filtro del catálogo y guía nueva en el manual (70 páginas, 3,9 MB; el límite son 4).
+- **Migración `20261223120000_cosmetics.sql`: sin aplicar en `atelier-dev`.** Va antes que el código, también para una Preview con esa base.
+- **Comprobado en local:** lint, tipos, 1476 unitarias en 92 archivos y build, correctos; `format:check`, `scan:secrets` y `check-db-types`, correctos; pgTAP, 1214 pruebas con la base limpia; tienda pública (`test:e2e`), 370 correctas y 72 omitidas; panel con sesión (`test:e2e:local`), 77 correctas; axe, 116 pantallas sin infracciones; Lighthouse, dentro de presupuesto (cosmética en el móvil: LCP 2,54 s, CLS 0). Los productos y fotos usados para revisar el aspecto eran ficticios, solo de la base local.
+- **Para el titular:** los requisitos legales antes de vender la primera (LEGAL.md) y los productos, con su INCI y sus fotos.
 
 ## Fotos reales de los que faltaban (22/12)
 

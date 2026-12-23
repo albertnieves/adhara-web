@@ -1162,3 +1162,21 @@ A petición del usuario: la clienta no sabe desenvolverse con el panel (publicar
      - **Recreaciones retiradas:** Voux Turquoise, Miss Sakura (enseñaba el frasco «Intense», otro producto), Game of Spades Queen, Reef 33 White y los aceites Yara Moi y Yara Tous. Quedan 51 recreaciones; con esta carga, todos los publicados tienen además su foto real en la base.
      - **Fuera:** Pack Club de Nuit Travel Blanco sigue en borrador; las fotos localizadas llevan la marca de agua de otra tienda y no se borra ni se publica.
      - **Orden:** primero desplegar, después aplicar el SQL.
+
+## Cosmética coreana y japonesa — 23/12/2026
+
+A petición del usuario: «agregar la futura cosmética coreana y japonesa en la tienda creando una animación al inicio de la sección», con los productos «en un formato igual o similar al de los perfumes pero con un toque característico». Delega el resto («encárgate en trabajar en todo lo necesario»). Rama `claude/wonderful-gauss-8pv6xl`; diseño en [docs/superpowers/specs/2026-12-23-cosmetica-coreana-japonesa-design.md](superpowers/specs/2026-12-23-cosmetica-coreana-japonesa-design.md).
+
+206. **La cosmética es una categoría de producto con sección, ficha y tono propios; no una tienda aparte.**
+     - **Datos:** columnas en `products` (`category`, `origin`, `cosmetic_type`, `skin_types`, `ingredients`, `pao_months`; migración `20261223120000`). Formatos, precios, stock, pedidos, envíos y promociones sirven sin tocarlos. La base impide mezclar (un perfume con INCI, una cosmética con concentración o escena 3D) y publicar una cosmética sin país o tipo. Descartada una tabla aparte: duplicaría todo lo que va detrás de `products`.
+     - **Animación:** un jardín de arena rastrillada. El rastrillo dibuja la arena, cae una gota y sus ondas quedan grabadas en cinco surcos, que son los cinco pasos de la rutina (limpiar, preparar, tratar, hidratar, proteger). No es adorno: cada surco responde a su paso y pulsarlo filtra los productos. SVG y CSS, una sola vez, sin librerías nuevas ni WebGL; con «reducir movimiento» sale terminada. La arena es lo que comparte con el desierto de la marca. Sin tópicos (cerezos, sol rojo, caracteres de adorno).
+     - **Toque propio:** el celadón, esmalte de la cerámica coreana y japonesa, como séptimo tono del sistema; y en cada tarjeta y ficha, los surcos con el de su paso marcado. El resto (tarjeta, rejilla, filtros, vista, ficha) es lo de los perfumes.
+     - **El paso se deduce del tipo**, no se escribe: así una ficha no puede contradecirse. Lo que no es rutina facial (labios, maquillaje, cuerpo, cabello, sets) va a «Otros cuidados».
+     - **Sin mezclar:** la colección, las casas, el catálogo olfativo, el recorrido y el carrusel siguen siendo solo de perfumes. La URL de una sección con un producto de la otra redirige a la buena. El buscador enseña la cosmética aparte. En el feed, categoría de Google propia por tipo.
+     - **Vacía, pero a la vista:** no hay productos y no se inventan. La sección dice que se está preparando y lleva a los perfumes; mientras, `noindex` y fuera del sitemap. La portada y el menú ya la enlazan. Descartado ocultarla tras una variable: el usuario la quiere en la tienda.
+     - **Textos de la compra:** donde decían «perfume(s)» en cesta, pago, pedidos y correos ahora dicen «producto(s)».
+     - **Panel:** «Nueva cosmética» y «Tipo de producto» en la ficha. Cambiar de tipo vacía los datos del otro. La importación CSV sigue siendo solo de perfumes.
+     - **Menú:** los enlaces de la cabecera de escritorio van con un espaciado de letra más corto. Con el anterior, el cuarto enlace tocaba el logotipo; así caben todos en los tres idiomas y en las mismas anchuras que antes.
+     - **Fallo corregido de paso:** con «reducir movimiento», las tarjetas daban un error de hidratación (React #418) en la portada y la colección: el reflejo de `CardStage` existía en el servidor y no en el navegador.
+     - **Orden al publicar:** primero la migración en `atelier-dev`, después el código. Al revés, la tienda pediría columnas que no existen y saldría vacía. Vale también para una Preview que use esa base.
+     - **Antes de vender la primera:** requisitos legales de la cosmética en la UE, en [LEGAL.md](LEGAL.md).

@@ -5,6 +5,8 @@ export {
   getAvailability,
   getScentProfile,
   getStorefrontProduct,
+  listAllProducts,
+  listCosmetics,
   listPublishedProducts,
   listScentProfiles,
   listStorefrontProducts,

@@ -17,7 +17,8 @@
     "account": "Compte",
     "accountLabel": "El teu compte",
     "search": "Cercar",
-    "journey": "Recorregut olfactiu"
+    "journey": "Recorregut olfactiu",
+    "cosmetics": "Cosmètica"
   },
   "home": {
     "heroEyebrow": "Perfumeria àrab · Castelldefels",
@@ -52,7 +53,10 @@
     "brandsCta": "Veure totes les cases",
     "storeEyebrow": "La botiga",
     "storeTitle": "Castelldefels",
-    "storeBody": "Vine a descobrir les fragàncies en persona. La compra en línia arribarà molt aviat."
+    "storeBody": "Vine a descobrir les fragàncies en persona. La compra en línia arribarà molt aviat.",
+    "cosmeticsTitle": "Cosmètica coreana i japonesa",
+    "cosmeticsBody": "Una secció nova, ordenada com es fa servir: netejar, preparar, tractar, hidratar i protegir.",
+    "cosmeticsCta": "Entra a la cosmètica"
   },
   "catalog": {
     "eyebrow": "Col·lecció",
@@ -289,7 +293,7 @@
     "adding": "Afegint…",
     "added": "Afegit a la teva cistella.",
     "view": "Veure la cistella",
-    "full": "La teva cistella ja té el màxim de perfums diferents.",
+    "full": "La teva cistella ja té el màxim de productes diferents.",
     "max": "Ja tens a la cistella el màxim d’unitats d’aquest format.",
     "addError": "No l’hem pogut afegir. Torna-ho a provar.",
     "empty": "La teva cistella és buida",
@@ -300,13 +304,13 @@
     "increase": "Una unitat més de {name}",
     "remove": "Treu",
     "removeLabel": "Treu {name} de la cistella",
-    "unavailable": "Aquest perfum ja no està a la venda.",
+    "unavailable": "Aquest producte ja no està a la venda.",
     "outOfStock": "Esgotat: treu-lo per continuar.",
     "subtotal": "Subtotal",
     "vat": "IVA inclòs",
     "shippingNext": "Les despeses d’enviament es calculen al pas següent. La recollida a la botiga és gratuïta.",
     "checkout": "Finalitza la compra",
-    "blocked": "Revisa la cistella: hi ha perfums esgotats o que ja no estan a la venda.",
+    "blocked": "Revisa la cistella: hi ha productes esgotats o que ja no estan a la venda.",
     "continue": "Continua comprant",
     "maxNote": "Màxim {max} unitats per format.",
     "discountNote": "Tens un codi de descompte? L’apliques en finalitzar la compra."
@@ -340,7 +344,7 @@
       "applied": "Codi {code} aplicat",
       "remove": "Treu",
       "line": "Descompte ({code})",
-      "excludesSale": "No s’aplica als perfums rebaixats.",
+      "excludesSale": "No s’aplica als productes rebaixats.",
       "errors": {
         "invalid": "Aquest codi no existeix o ja no està actiu.",
         "notStarted": "Aquest codi encara no està actiu.",
@@ -348,7 +352,7 @@
         "exhausted": "Aquest codi ja s’ha fet servir totes les vegades previstes.",
         "minimum": "La teva compra no arriba al mínim d’aquest codi.",
         "minimumAmount": "Aquest codi és per a compres de {amount} o més en articles.",
-        "notApplicable": "Aquest codi no s’aplica als perfums rebaixats de la teva cistella.",
+        "notApplicable": "Aquest codi no s’aplica als productes rebaixats de la teva cistella.",
         "used": "Ja has fet servir aquest codi amb aquest correu.",
         "busy": "Massa intents seguits. Espera uns minuts i torna a provar el codi.",
         "generic": "No hem pogut comprovar el codi. Torna-ho a provar d’aquí a uns minuts."
@@ -367,7 +371,7 @@
     "submit": "Confirma la comanda i paga",
     "submitting": "Registrant la comanda…",
     "placedTitle": "Comanda núm. {number} registrada",
-    "placedLead": "Et guardem els perfums fins a les {time}. Total: {amount}.",
+    "placedLead": "Et guardem els productes fins a les {time}. Total: {amount}.",
     "placedPayment": "El pagament encara no està connectat: aquesta compra és una prova i la reserva caducarà sola.",
     "continue": "Continua comprant",
     "errors": {
@@ -383,9 +387,9 @@
       "emptyCart": "La teva cistella és buida.",
       "cartChanged": "Alguna cosa ha canviat a la teva cistella. Revisa-la abans de continuar.",
       "outOfStock": "Ja no queden prou unitats de {product}. Revisa la cistella.",
-      "outOfStockAny": "Ja no queden prou unitats d’un perfum. Revisa la cistella.",
+      "outOfStockAny": "Ja no queden prou unitats d’un producte. Revisa la cistella.",
       "shippingUnavailable": "Encara no enviem a aquesta zona. Pots triar la recollida a la botiga.",
-      "unavailable": "Un perfum de la teva cistella ja no està a la venda. Revisa la cistella.",
+      "unavailable": "Un producte de la teva cistella ja no està a la venda. Revisa la cistella.",
       "discount": "El codi de descompte ja no és vàlid per a aquesta comanda. Revisa’l al resum.",
       "disabled": "La compra en línia encara no està disponible.",
       "busy": "Massa intents seguits des d’aquesta connexió. Espera uns minuts i torna-ho a provar.",
@@ -393,7 +397,7 @@
       "review": "Revisa les dades marcades.",
       "shippingServiceRequired": "Tria un transportista per a l’enviament.",
       "shippingServiceUnavailable": "Aquest transportista ja no està disponible per a aquesta comanda. Tria’n un altre.",
-      "shippingWeightUnknown": "Algun perfum de la cistella encara no es pot enviar. Pots recollir-lo a la botiga.",
+      "shippingWeightUnknown": "Algun producte de la cistella encara no es pot enviar. Pots recollir-lo a la botiga.",
       "discountChanged": "El descompte ha canviat mentre compraves (per exemple, ha acabat una promoció). Revisa el total al resum i torna a confirmar."
     },
     "accountSignedIn": "Compres amb el teu compte ({email}). La comanda quedarà a «Les meves comandes».",
@@ -403,13 +407,13 @@
     "carrierPostalFirst": "Escriu el codi postal per veure els transportistes i els preus.",
     "transitDays": "{days, plural, one {Lliurament en # dia laborable} other {Lliurament en # dies laborables}}",
     "carrierFree": "Gratis amb aquesta comanda",
-    "shippingWeightMissing": "Algun perfum de la cistella encara no es pot enviar. Pots recollir-lo a la botiga."
+    "shippingWeightMissing": "Algun producte de la cistella encara no es pot enviar. Pots recollir-lo a la botiga."
   },
   "promotion": {
     "title": "Promoció",
     "offer": "{value} de descompte en comandes des de {minimum}.",
     "offerBrand": "{value} de descompte en {brand} si en portes {minimum} o més d’aquesta casa.",
-    "noSale": "Sense comptar els perfums rebaixats.",
+    "noSale": "Sense comptar els productes rebaixats.",
     "until": "Fins al {date}.",
     "applied": "Ja la tens: {amount} menys, que es descompten en finalitzar la compra.",
     "missing": "Et falten {amount} per aconseguir-la.",
@@ -435,11 +439,11 @@
     "failedTitle": "El pagament no s’ha completat",
     "failedText": "El banc no ha autoritzat el pagament o l’has cancel·lat.",
     "awaitingTitle": "Pendent de pagament",
-    "reservedUntil": "Els teus perfums continuen reservats fins a les {time}.",
+    "reservedUntil": "Els teus productes continuen reservats fins a les {time}.",
     "retry": "Tornar a intentar el pagament",
     "pay": "Pagar ara",
     "expiredTitle": "La reserva ha caducat",
-    "expiredText": "Ha passat el temps per pagar i els perfums han tornat a la botiga. Pots fer la comanda una altra vegada.",
+    "expiredText": "Ha passat el temps per pagar i els productes han tornat a la botiga. Pots fer la comanda una altra vegada.",
     "reviewTitle": "Estem revisant el teu pagament",
     "reviewText": "Hem rebut el pagament, però hem de comprovar alguna cosa abans de preparar la comanda. T’escriurem; si tens dubtes, escriu-nos a {email}.",
     "cancelledTitle": "Comanda cancel·lada",
@@ -497,12 +501,12 @@
   },
   "contact": {
     "title": "Contacte",
-    "description": "Escriu-nos sobre una comanda, un perfum o el que necessitis. Et responem per correu electrònic.",
-    "lead": "Escriu-nos sobre una comanda, un perfum o el que necessitis. Et respondrem per correu electrònic al més aviat possible, normalment en menys d’un dia.",
+    "description": "Escriu-nos sobre una comanda, un producte o el que necessitis. Et responem per correu electrònic.",
+    "lead": "Escriu-nos sobre una comanda, un producte o el que necessitis. Et respondrem per correu electrònic al més aviat possible, normalment en menys d’un dia.",
     "topic": "Sobre què ens escrius?",
     "topics": {
       "order": "Una comanda",
-      "product": "Un perfum",
+      "product": "Un producte",
       "other": "Una altra cosa"
     },
     "fullName": "Nom",
@@ -523,7 +527,7 @@
     "store": "La botiga",
     "subjects": {
       "order": "Consulta sobre una comanda",
-      "product": "Consulta sobre un perfum",
+      "product": "Consulta sobre un producte",
       "other": "Consulta"
     },
     "errors": {
@@ -709,7 +713,7 @@
     "title": "Troba el teu perfum",
     "label": "Cercar perfums, cases, famílies o notes",
     "placeholder": "Perfum, casa, família o nota",
-    "count": "{count, plural, =0 {Cap perfum} one {# perfum} other {# perfums}} per a «{query}»",
+    "count": "{count, plural, =0 {Cap resultat} one {# resultat} other {# resultats}} per a «{query}»",
     "houses": "Cases",
     "families": "Famílies olfactives",
     "products": "Perfums",
@@ -746,5 +750,76 @@
     "empty": "El recorregut estarà disponible quan la col·lecció tingui fitxes olfactives.",
     "cta": "No saps per on començar? Fes el recorregut olfactiu",
     "metaDescription": "Descobreix el teu perfum àrab en tres preguntes: famílies, estació, moment i notes, amb propostes explicades segons la fitxa de cada perfum."
+  },
+  "cosmetics": {
+    "title": "Cosmètica coreana i japonesa",
+    "lead": "Cinc solcs a la sorra, cinc gestos a la pell. Una selecció de Corea i el Japó, ordenada com es fa servir.",
+    "metaDescription": "Cosmètica coreana i japonesa a L’Atelier du Désert, Castelldefels, ordenada pels passos de la rutina: netejar, preparar, tractar, hidratar i protegir.",
+    "routine": "La rutina, pas a pas",
+    "stepPosition": "Pas {position} de 5",
+    "step": {
+      "cleanse": "Netejar",
+      "prepare": "Preparar",
+      "treat": "Tractar",
+      "moisturize": "Hidratar",
+      "protect": "Protegir",
+      "extra": "Altres cures"
+    },
+    "stepHint": {
+      "cleanse": "Netejadors i exfoliants",
+      "prepare": "Tònics i essències",
+      "treat": "Sèrums, mascaretes i contorn d’ulls",
+      "moisturize": "Cremes hidratants",
+      "protect": "Protecció solar"
+    },
+    "origin": {
+      "korea": "Corea",
+      "japan": "Japó"
+    },
+    "type": {
+      "cleanser": "Netejador",
+      "exfoliant": "Exfoliant",
+      "toner": "Tònic",
+      "essence": "Essència",
+      "serum": "Sèrum",
+      "mask": "Mascareta",
+      "eye_care": "Contorn d’ulls",
+      "moisturizer": "Crema hidratant",
+      "sunscreen": "Protector solar",
+      "lip_care": "Cura de llavis",
+      "makeup": "Maquillatge",
+      "body": "Cura corporal",
+      "hair": "Cura dels cabells",
+      "set": "Kit"
+    },
+    "skin": {
+      "all": "Tot tipus de pell",
+      "dry": "Seca",
+      "oily": "Grassa",
+      "combination": "Mixta",
+      "sensitive": "Sensible",
+      "mature": "Madura"
+    },
+    "products": "Productes",
+    "count": "{count, plural, =0 {Cap producte} one {# producte} other {# productes}}",
+    "search": "Cerca per nom, marca o tipus",
+    "brand": "Marca",
+    "allBrands": "Totes les marques",
+    "country": "País",
+    "stepFilter": "Pas",
+    "empty": "Estem preparant la selecció",
+    "emptyLead": "Els productes apareixeran aquí tan bon punt estiguin a punt. Mentrestant, la col·lecció de perfums t’espera.",
+    "emptyCta": "Veure els perfums",
+    "emptyFiltered": "Cap producte coincideix amb la teva cerca.",
+    "back": "Torna a la cosmètica",
+    "itemMeta": "{name} de {brand} ({details}). Cosmètica coreana i japonesa a L’Atelier du Désert, Castelldefels.",
+    "itemMetaPlain": "{name} de {brand}. Cosmètica coreana i japonesa a L’Atelier du Désert, Castelldefels.",
+    "typeLabel": "Tipus",
+    "skinLabel": "Tipus de pell",
+    "pao": "Un cop obert",
+    "paoMonths": "{months, plural, one {# mes} other {# mesos}}",
+    "ingredients": "Ingredients (INCI)",
+    "related": "Completa la rutina",
+    "viewAll": "Veure tota la cosmètica"
   }
 }

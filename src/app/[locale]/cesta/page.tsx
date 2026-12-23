@@ -9,6 +9,7 @@ import {
   Heading,
 } from '@/components/ui';
 import { formatEuros } from '@/lib/money';
+import { productHref } from '@/modules/catalog';
 import { MAX_LINE_QUANTITY } from '@/modules/checkout';
 import { PromotionOfferText } from '@/modules/checkout/ui';
 import {
@@ -127,10 +128,7 @@ export default async function CartPage({ params }: { params: Params }) {
                       <>
                         <Eyebrow>{p.brandName}</Eyebrow>
                         <Link
-                          href={{
-                            pathname: '/perfume/[slug]',
-                            params: { slug: p.slug },
-                          }}
+                          href={productHref(p)}
                           className="font-display link-underline block text-xl"
                         >
                           {p.name}

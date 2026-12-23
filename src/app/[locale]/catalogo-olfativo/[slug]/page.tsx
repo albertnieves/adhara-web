@@ -44,7 +44,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   requireLocale(locale);
   const product = await getStorefrontProduct(slug, locale);
-  if (!product) return {};
+  if (!product || product.cosmetic) return {};
   const t = await getTranslations({ locale, namespace: 'scent' });
   return {
     title: `${product.name} · ${t('eyebrow')}`,
@@ -69,7 +69,8 @@ export default async function ScentProductPage({ params }: { params: Params }) {
   const { locale, slug } = await params;
   requireLocale(locale);
   const product = await getStorefrontProduct(slug, locale);
-  if (!product) notFound();
+  // La cosmética no tiene perfil olfativo (§206).
+  if (!product || product.cosmetic) notFound();
 
   const [t, profile, products, profiles, draft] = await Promise.all([
     getTranslations(),

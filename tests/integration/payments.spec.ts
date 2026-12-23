@@ -182,7 +182,7 @@ test('pago denegado: vuelve, reintenta con otra referencia y paga', async ({
     page.getByRole('heading', { name: 'El pago no se ha completado' }),
   ).toBeVisible();
   await expect(
-    page.getByText(/Tus perfumes siguen reservados hasta las \d/),
+    page.getByText(/Tus productos siguen reservados hasta las \d/),
   ).toBeVisible();
 
   await page.getByRole('button', { name: 'Volver a intentar el pago' }).click();

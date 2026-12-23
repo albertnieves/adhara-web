@@ -5,6 +5,12 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { formatEuros } from '@/lib/money';
 import { requirePermission } from '@/modules/auth/server';
+import {
+  COSMETIC_TYPE_NAMES,
+  ORIGIN_NAMES,
+  SKIN_TYPE_NAMES,
+  toCosmeticProfile,
+} from '@/modules/catalog';
 import { getAdminProduct } from '@/modules/catalog/server/admin';
 import { ProductStage, PurchasePanel } from '@/modules/storefront';
 import { findSceneSlug } from '@/modules/unboxing';
@@ -27,6 +33,7 @@ export default async function ProductPreview({
   const product = await getAdminProduct(supabase, id);
   if (!product) notFound();
   const messages = await getMessages({ locale: 'es' });
+  const cosmetic = toCosmeticProfile(product);
   const text = product.translations.find((t) => t.locale === 'es');
   const variants = product.variants
     .filter((v) => v.active)
@@ -49,7 +56,10 @@ export default async function ProductPreview({
 
   return (
     <NextIntlClientProvider locale="es" messages={messages}>
-      <main className="-mx-5 -my-10 sm:-mx-10">
+      <main
+        data-tone={cosmetic ? 'celadon' : undefined}
+        className="bg-surface text-fg -mx-5 -my-10 sm:-mx-10"
+      >
         <div className="bg-accent/15 flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-xs sm:px-10">
           <span>
             Vista previa ·{' '}
@@ -83,9 +93,26 @@ export default async function ProductPreview({
             <div className="border-border mt-10 border-t pt-8">
               <PurchasePanel variants={variants} availability={{}} />
             </div>
+            {cosmetic && (
+              <p className="text-fg-muted mt-8 text-sm">
+                {[
+                  cosmetic.origin && ORIGIN_NAMES[cosmetic.origin],
+                  cosmetic.type && COSMETIC_TYPE_NAMES[cosmetic.type],
+                  ...cosmetic.skinTypes.map((skin) => SKIN_TYPE_NAMES[skin]),
+                  cosmetic.paoMonths && `${cosmetic.paoMonths} meses abierto`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ') || 'Faltan el país de origen y el tipo.'}
+              </p>
+            )}
             {text?.description && (
               <p className="border-border mt-10 border-t pt-8 leading-relaxed whitespace-pre-line">
                 {text.description}
+              </p>
+            )}
+            {cosmetic?.ingredients && (
+              <p className="text-fg-muted border-border mt-10 border-t pt-8 text-sm leading-relaxed whitespace-pre-line">
+                {cosmetic.ingredients}
               </p>
             )}
             {variants.length > 0 && (

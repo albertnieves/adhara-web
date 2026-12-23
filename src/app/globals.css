@@ -37,6 +37,19 @@
   --color-indigo-night: #151a2e;
   --color-forest: #13211a;
   /*
+   * Celadón (DECISIONS §206): el esmalte verde grisáceo que comparten la
+   * cerámica coreana y la japonesa. Solo para el tono de la cosmética.
+   */
+  --color-celadon: #e4ebe5;
+  --color-celadon-raised: #f3f7f3;
+  --color-celadon-sunken: #d3dfd6;
+  --color-celadon-stage: #dbe6de;
+  --color-celadon-line: #bfcec4;
+  --color-celadon-line-strong: #61756a;
+  --color-celadon-smoke: #4a5a51;
+  --color-celadon-glaze: #4d7d69;
+  --color-celadon-deep: #2f5a49;
+  /*
    * Consola del titular (/admin/control): grafito frío con un acento de
    * señal. Solo para su tono; no es parte del lenguaje de la tienda.
    */
@@ -189,6 +202,24 @@
   }
   [data-tone='forest'] {
     --color-surface: var(--color-forest);
+  }
+
+  /*
+   * Celadón: el tono claro de la cosmética coreana y japonesa (§206). Las
+   * mismas primitivas con otro esmalte; los estados son los del claro.
+   */
+  [data-tone='celadon'] {
+    --color-surface: var(--color-celadon);
+    --color-surface-raised: var(--color-celadon-raised);
+    --color-surface-sunken: var(--color-celadon-sunken);
+    --color-stage: var(--color-celadon-stage);
+    --color-fg-muted: var(--color-celadon-smoke);
+    --color-fg-inverse: var(--color-celadon-raised);
+    --color-border: var(--color-celadon-line);
+    --color-border-strong: var(--color-celadon-line-strong);
+    --color-accent: var(--color-celadon-glaze);
+    --color-accent-fg: var(--color-celadon-deep);
+    --color-focus: var(--color-celadon-deep);
   }
 
   /*
@@ -416,6 +447,104 @@
     from {
       opacity: 0;
       transform: scale(0.6);
+    }
+  }
+}
+
+/*
+ * Jardín de arena de la cosmética (DECISIONS §206): el rastrillo peina la
+ * arena por franjas, cae una gota y sus ondas quedan grabadas en cinco surcos,
+ * uno por paso de la rutina. CSS sobre SVG: empieza con el primer pintado, dura
+ * menos de 4 s y no se repite.
+ */
+@layer components {
+  .garden-furrow {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+    animation: garden-rake 1.1s var(--ease-luxe) both;
+  }
+  .garden-furrow:nth-child(even) {
+    transform-origin: 100% 50%;
+  }
+  .garden-tear {
+    animation: garden-fall 0.55s cubic-bezier(0.55, 0, 0.9, 0.5) 1.15s both;
+  }
+  .garden-bed {
+    animation: garden-ring 1.3s var(--ease-luxe) 1.66s both;
+  }
+  .garden-ring {
+    animation: garden-ring 1.5s var(--ease-luxe) both;
+  }
+  .garden-bead {
+    animation: garden-bead 1.1s var(--ease-luxe) 1.68s both;
+  }
+  .garden-stone {
+    animation: garden-stone 0.8s var(--ease-luxe) both;
+  }
+  .garden-step {
+    animation: hero-rise 0.9s var(--ease-luxe) both;
+  }
+  /* El surco del paso elegido: se marca al señalarlo o al filtrar. */
+  .sand-line {
+    transition:
+      stroke var(--duration-base) var(--ease-luxe),
+      stroke-opacity var(--duration-base) var(--ease-luxe),
+      stroke-width var(--duration-base) var(--ease-luxe);
+  }
+  /* En las tarjetas, las ondas se abren al pasar el cursor, de dentro afuera. */
+  .sand-ripple {
+    transition: transform 1.2s var(--ease-luxe);
+  }
+  .group:hover .sand-ripple,
+  .group:focus-visible .sand-ripple {
+    transform: scale(1.09);
+  }
+  @keyframes garden-rake {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes garden-fall {
+    from {
+      opacity: 0;
+      transform: translateY(-26rem);
+    }
+    20% {
+      opacity: 1;
+    }
+    95% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(0);
+    }
+  }
+  @keyframes garden-ring {
+    from {
+      opacity: 0;
+      transform: scale(0.12);
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+  @keyframes garden-bead {
+    from {
+      opacity: 0;
+      transform: scale(1.7, 0.2);
+    }
+    45% {
+      opacity: 1;
+      transform: scale(0.9, 1.14);
+    }
+    70% {
+      transform: scale(1.05, 0.95);
+    }
+  }
+  @keyframes garden-stone {
+    from {
+      opacity: 0;
     }
   }
 }

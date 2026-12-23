@@ -15,7 +15,7 @@ import { ProductImage } from './ProductImage';
 const SPRING = { stiffness: 160, damping: 20, mass: 0.6 };
 
 /**
- * Vitrina de una tarjeta de perfume (DECISIONS §189): el recuadro de la foto
+ * Vitrina de una tarjeta de producto (DECISIONS §189): el recuadro de la foto
  * se inclina en perspectiva hacia el cursor, la foto flota un poco por encima
  * (se desplaza con él) y un brillo recorre el fondo. Al pasar el cursor por la
  * tarjeta entera, la foto se acerca y, si hay una segunda (la caja), aparece
@@ -32,6 +32,7 @@ export function CardStage({
   sizes,
   priority = false,
   inset,
+  backdrop,
   children,
 }: {
   media: ProductMedia | null;
@@ -43,6 +44,11 @@ export function CardStage({
   priority?: boolean;
   /** Margen de la foto dentro de la vitrina (clases `inset-*`). */
   inset: string;
+  /**
+   * Dibujo detrás del producto, dentro del recuadro de la foto: multiply lo
+   * deja ver alrededor del envase (los surcos de la cosmética, §206).
+   */
+  backdrop?: ReactNode;
   /** Insignias sobre la foto. */
   children?: ReactNode;
 }) {
@@ -102,6 +108,7 @@ export function CardStage({
               // Fondo propio: al moverse, la capa se aísla y multiply necesita un fondo dentro.
               className={`bg-stage absolute ${inset} transition-[transform,opacity] duration-[1.6s] ease-(--ease-luxe) group-hover:scale-[1.05] ${alternate ? 'group-hover:opacity-0' : ''}`}
             >
+              {backdrop}
               <ProductImage
                 media={media}
                 alt={alt}
@@ -115,6 +122,7 @@ export function CardStage({
                 aria-hidden
                 className={`bg-stage absolute ${inset} scale-[0.97] opacity-0 transition-[transform,opacity] duration-[1.6s] ease-(--ease-luxe) group-hover:scale-100 group-hover:opacity-100`}
               >
+                {backdrop}
                 <ProductImage
                   media={alternate}
                   alt=""
@@ -125,13 +133,13 @@ export function CardStage({
             )}
           </div>
         </motion.div>
-        {!reduced && (
-          <motion.div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{ background: glare, opacity: glareOpacity }}
-          />
-        )}
+        {/* Siempre pintado, para que servidor y cliente coincidan; con «reducir
+            movimiento» el cursor no lo enciende y se queda en 0. */}
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{ background: glare, opacity: glareOpacity }}
+        />
         <span
           aria-hidden
           className="bg-accent absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 transition-transform duration-700 ease-(--ease-luxe) group-hover:scale-x-100"

@@ -53,7 +53,7 @@ flowchart LR
 | ------------ | ------------------------------------------------------------------------------------------- |
 | `auth`       | Matriz de permisos, decisión de acceso al panel, sesión, MFA, invitaciones                  |
 | `admin`      | Piezas comunes del panel: `useAdminAction`, `Sheet`, avisos, búsqueda                       |
-| `catalog`    | Perfumes, formatos, imágenes, importación CSV, lecturas de la tienda                        |
+| `catalog`    | Perfumes y cosmética, formatos, imágenes, importación CSV, lecturas de la tienda            |
 | `pricing`    | Margen, Ómnibus, revisión de cambios de PVP y cambios masivos (dominio puro)                |
 | `inventory`  | Movimientos, recuentos, niveles y vigilante de stock                                        |
 | `purchasing` | Proveedores, pedidos de compra, recepciones y propuestas de reposición                      |

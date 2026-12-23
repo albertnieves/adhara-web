@@ -22,6 +22,12 @@ const FILTERS = [
   { value: 'archived', label: 'Archivados' },
 ];
 
+const CATEGORIES = [
+  { value: '', label: 'Todo', category: null },
+  { value: 'perfumes', label: 'Perfumes', category: 'perfume' },
+  { value: 'cosmetica', label: 'Cosmética', category: 'cosmetic' },
+];
+
 function normalize(text: string) {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
@@ -29,10 +35,15 @@ function normalize(text: string) {
 export default async function CatalogAdmin({
   searchParams,
 }: {
-  searchParams: Promise<{ estado?: string; q?: string; pendiente?: string }>;
+  searchParams: Promise<{
+    estado?: string;
+    q?: string;
+    pendiente?: string;
+    tipo?: string;
+  }>;
 }) {
   const staff = await requirePermission('catalog.edit');
-  const { estado = '', q = '', pendiente = '' } = await searchParams;
+  const { estado = '', q = '', pendiente = '', tipo = '' } = await searchParams;
   const canStock = isAllowed(
     { role: staff.role, aal: 'aal2' },
     'inventory.view',
@@ -41,7 +52,11 @@ export default async function CatalogAdmin({
     { role: staff.role, aal: 'aal2' },
     'pricing.edit_retail',
   );
-  const all = await listAdminProducts(staff.supabase, canStock);
+  const everything = await listAdminProducts(staff.supabase, canStock);
+  // «Tipo» solo sale cuando ya hay alguna cosmética (§206).
+  const hasCosmetics = everything.some((p) => p.category === 'cosmetic');
+  const category = CATEGORIES.find((c) => c.value === tipo)?.category ?? null;
+  const all = everything.filter((p) => !category || p.category === category);
   const costs =
     pendiente === 'coste' &&
     isAllowed({ role: staff.role, aal: 'aal2' }, 'pricing.view_cost')
@@ -104,7 +119,39 @@ export default async function CatalogAdmin({
         <Link href="/admin/catalogo/nuevo" className={buttonClass('primary')}>
           Nuevo perfume
         </Link>
+        <Link
+          href="/admin/catalogo/nuevo?tipo=cosmetica"
+          className={buttonClass('outline')}
+        >
+          Nueva cosmética
+        </Link>
       </PageHeader>
+
+      {hasCosmetics && (
+        <nav
+          aria-label="Tipo de producto"
+          className="mb-4 flex flex-wrap gap-2"
+        >
+          {CATEGORIES.map((option) => {
+            const params = new URLSearchParams();
+            if (option.value) params.set('tipo', option.value);
+            if (estado) params.set('estado', estado);
+            if (q) params.set('q', q);
+            if (pendiente) params.set('pendiente', pendiente);
+            const active = tipo === option.value;
+            return (
+              <Link
+                key={option.value}
+                href={`/admin/catalogo${params.size ? `?${params}` : ''}`}
+                aria-current={active ? 'page' : undefined}
+                className={buttonClass(active ? 'primary' : 'outline')}
+              >
+                {option.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
 
       <form className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {pendiente && (
@@ -128,6 +175,7 @@ export default async function CatalogAdmin({
             if (filter.value) params.set('estado', filter.value);
             if (q) params.set('q', q);
             if (pendiente) params.set('pendiente', pendiente);
+            if (tipo) params.set('tipo', tipo);
             return (
               <Link
                 key={filter.value}
@@ -145,6 +193,7 @@ export default async function CatalogAdmin({
           })}
         </nav>
         {estado && <input type="hidden" name="estado" value={estado} />}
+        {tipo && <input type="hidden" name="tipo" value={tipo} />}
         <SearchField
           defaultValue={q}
           placeholder="Buscar perfume o marca"
@@ -196,6 +245,7 @@ export default async function CatalogAdmin({
                     </Link>
                     <p className="text-fg-muted text-xs">
                       {p.brandName}
+                      {p.category === 'cosmetic' && ' · cosmética'}
                       {p.featured && (
                         <span className="text-accent-fg"> · destacado</span>
                       )}

@@ -24,6 +24,8 @@ export type QuoteLine = {
   /** null: ya no está a la venta (retirado, sin precio o desactivado). */
   product: {
     slug: string;
+    /** Es cosmética: su ficha tiene otra URL (§206). */
+    cosmetic: boolean;
     name: string;
     brandName: string;
     variantLabel: string;
@@ -45,7 +47,7 @@ export type CartQuote = {
 };
 
 const VARIANT_SELECT =
-  'id, label, size_ml, retail_price_cents, product:products!inner(id, slug, name, status, brand:brands!inner(name), media:product_media(url, alt, role, origin, provisional, position))';
+  'id, label, size_ml, retail_price_cents, product:products!inner(id, slug, name, status, category, brand:brands!inner(name), media:product_media(url, alt, role, origin, provisional, position))';
 
 type Row = {
   id: string;
@@ -57,6 +59,7 @@ type Row = {
     slug: string;
     name: string;
     status: string;
+    category: string;
     brand: { name: string };
     media: ProductMedia[];
   };
@@ -128,6 +131,7 @@ export async function quoteCart(
       ...line,
       product: {
         slug: row.product.slug,
+        cosmetic: row.product.category === 'cosmetic',
         name: row.product.name,
         brandName: row.product.brand.name,
         variantLabel:

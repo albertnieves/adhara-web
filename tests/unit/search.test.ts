@@ -30,6 +30,7 @@ function product(slug: string, name: string, brand: string): StorefrontProduct {
     featured: false,
     position: 0,
     unboxingScene: null,
+    cosmetic: null,
     tagline: null,
     description: null,
     translatedLocales: [],
@@ -126,5 +127,33 @@ describe('searchCatalog', () => {
     expect(slugs('lattafa vainilla')).toEqual(['asad']);
     expect(slugs('lattafa oud')).toEqual([]);
     expect(slugs('zzzz')).toEqual([]);
+  });
+});
+
+describe('cosmética (§206)', () => {
+  const serum: SearchDocument = {
+    product: {
+      ...product('serum', 'Agua de arroz', 'Marca Ficticia'),
+      cosmetic: {
+        origin: 'korea',
+        type: 'serum',
+        skinTypes: [],
+        ingredients: null,
+        paoMonths: null,
+      },
+    },
+    profile: null,
+    keywords: ['Sérum', 'Corea', 'Tratar'],
+  };
+
+  it('se encuentra por tipo y país', () => {
+    const found = searchCatalog([...DOCS, serum], 'serum corea', LABELS);
+    expect(found.products.map((p) => p.slug)).toEqual(['serum']);
+  });
+
+  it('su marca no aparece entre las casas de perfumería', () => {
+    const found = searchCatalog([...DOCS, serum], 'ficticia', LABELS);
+    expect(found.products.map((p) => p.slug)).toEqual(['serum']);
+    expect(found.brands).toEqual([]);
   });
 });
