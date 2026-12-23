@@ -1,6 +1,6 @@
 # Cosmética coreana y japonesa — diseño
 
-Fecha: 23/12/2026 · Rama: `claude/wonderful-gauss-8pv6xl` · Estado: el usuario delega las decisiones («encárgate de trabajar en todo lo necesario»); las que se han tomado están marcadas aquí y en DECISIONS §206.
+Fecha: 23/12/2026 · Rama: `claude/wonderful-gauss-8pv6xl` · Estado: el usuario delega las decisiones («encárgate de trabajar en todo lo necesario»); las que se han tomado están marcadas aquí y en DECISIONS §206 y §207.
 
 ## 1. Intención
 
@@ -14,21 +14,23 @@ La tienda venderá más adelante cosmética coreana y japonesa. Hace falta su se
 
 ## 3. Concepto
 
-El desierto de la marca y el jardín de arena rastrillada comparten materia: **arena**. Al entrar, el rastrillo dibuja la arena, cae una gota y sus ondas se quedan grabadas en **cinco surcos: los cinco pasos de la rutina** (limpiar, preparar, tratar, hidratar, proteger). El dibujo no es adorno: es el índice de la sección.
+> La primera propuesta fue un jardín de arena dibujado en SVG. El usuario pidió cambiar la idea entera por algo más sensorial y con movimiento real (DECISIONS §207). Esta es la vigente.
 
-- Pasar por un paso marca su surco; pulsarlo filtra los productos.
-- La tarjeta es la de los perfumes, con los mismos surcos abriéndose delante del producto y el de su paso marcado.
-- Color propio: **celadón**, el esmalte verde grisáceo que comparten la cerámica coreana y la japonesa. Un tono más del sistema (`data-tone="celadon"`), con las mismas primitivas, tipografía y retícula.
+**La gota.** Un cuentagotas de vidrio con sérum rosa: la gota crece, se estira, se suelta y cae sobre la piel, donde se aplasta y se recoge hasta quedar quieta. Es un vídeo trazado con luz física y movimiento calculado, sin marca. Alrededor, silencio: título, una frase y los cinco pasos de la rutina (limpiar, preparar, tratar, hidratar, proteger), que son el índice de la sección.
+
+- Pulsar un paso filtra los productos.
+- La tarjeta es la de los perfumes, con las **ondas de la gota** abriéndose delante del producto y la de su paso marcada.
+- Color propio: **celadón**, el esmalte verde grisáceo que comparten la cerámica coreana y la japonesa. Un tono más del sistema (`data-tone="celadon"`), con las mismas primitivas, tipografía y retícula; es también el fondo del vídeo.
 - Sin tópicos: ni flores de cerezo, ni sol rojo, ni caracteres de adorno.
 
-La animación es SVG y CSS: sale con el primer pintado, dura menos de 5 s, no se repite y con «reducir movimiento» se ve ya terminada.
+El vídeo dura 8 s, se ve una vez, se puede parar y con «reducir movimiento» se ve ya terminado.
 
 ## 4. Enfoques considerados
 
 | Decisión               | Elegido                                                           | Descartado                                                                                                                                             |
 | ---------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Datos                  | Columnas en `products` (`category` y las propias de la cosmética) | Tabla de productos aparte: duplicaría formatos, precios, stock, pedidos y envíos. Tabla satélite: si su lectura falla, un sérum se vería como perfume. |
-| Animación              | SVG + CSS                                                         | three.js (cientos de kB para una escena que no gira) y vídeo (peso, y no enlaza con el filtro).                                                        |
+| Animación              | Vídeo calculado en Blender (§207)                                 | SVG + CSS: fue la primera versión, plana para lo que se buscaba. three.js: ni la piel ni el líquido saldrían realistas en el navegador.                |
 | URL                    | `/cosmetica` y `/cosmetica/[slug]`; una URL cruzada redirige      | Reutilizar `/perfume/[slug]`: miente en la URL y en los metadatos.                                                                                     |
 | Sin stock de productos | Sección visible con «en preparación» y el Club                    | Ocultarla con una variable: el usuario la quiere en la tienda ya. Fuera del sitemap hasta que haya algún producto.                                     |
 

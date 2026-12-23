@@ -753,7 +753,10 @@
   },
   "cosmetics": {
     "title": "Cosmética coreana y japonesa",
-    "lead": "Cinco surcos en la arena, cinco gestos en la piel. Una selección de Corea y Japón, ordenada como se usa.",
+    "lead": "Una gota cada vez: limpiar, preparar, tratar, hidratar y proteger. Una selección de Corea y Japón, ordenada como se usa.",
+    "filmPause": "Pausar",
+    "filmPlay": "Reproducir",
+    "filmReplay": "Ver otra vez",
     "metaDescription": "Cosmética coreana y japonesa en L’Atelier du Désert, Castelldefels, ordenada por los pasos de la rutina: limpiar, preparar, tratar, hidratar y proteger.",
     "routine": "La rutina, paso a paso",
     "stepPosition": "Paso {position} de 5",

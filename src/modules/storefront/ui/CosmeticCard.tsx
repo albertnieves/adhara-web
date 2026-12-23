@@ -10,12 +10,12 @@ import {
 } from '@/modules/catalog';
 import { Link } from '@/modules/i18n';
 import { CardStage } from './CardStage';
-import { SandRings } from './SandGarden';
+import { DropRings } from './DropRings';
 
 /**
  * Tarjeta de cosmética (DECISIONS §206): la de los perfumes con su sello. El
- * producto se posa ante la arena rastrillada y el surco de su paso va marcado;
- * al pasar el cursor, las ondas se abren.
+ * producto se posa sobre las ondas de la gota, con la de su paso marcada; al pasar
+ * el cursor, se abren.
  */
 export function CosmeticCard({
   product,
@@ -49,9 +49,9 @@ export function CosmeticCard({
         priority={priority}
         inset={compact ? 'inset-3 sm:inset-6' : 'inset-6'}
         backdrop={
-          <SandRings
+          <DropRings
             step={step}
-            // Centrados en el borde de abajo de la vitrina: los surcos se abren
+            // Centrados en el borde de abajo de la vitrina: las ondas se abren
             // delante del envase, sin cruzarlo.
             className={`absolute left-1/2 w-[126%] max-w-none -translate-x-1/2 -translate-y-1/2 ${compact ? 'top-[calc(100%+0.75rem)] sm:top-[calc(100%+1.5rem)]' : 'top-[calc(100%+1.5rem)]'}`}
           />

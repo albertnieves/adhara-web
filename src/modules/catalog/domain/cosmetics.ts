@@ -37,7 +37,7 @@ export const SKIN_TYPES = [
 ] as const;
 export type SkinType = (typeof SKIN_TYPES)[number];
 
-/** Los cinco pasos de la rutina: los cinco surcos del jardín de arena. */
+/** Los cinco pasos de la rutina, en orden: las cinco ondas de la gota. */
 export const ROUTINE_STEPS = [
   'cleanse',
   'prepare',

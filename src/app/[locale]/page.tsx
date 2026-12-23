@@ -27,7 +27,7 @@ import {
   ProductCard,
   ProductImage,
   Reveal,
-  SandRings,
+  DropRings,
   heroSlides,
 } from '@/modules/storefront';
 
@@ -231,12 +231,12 @@ export default async function Home({
           </section>
         )}
 
-        {/* La cosmética (§206), en su tono y con sus surcos. */}
+        {/* La cosmética (§206), en su tono y con sus ondas. */}
         <section
           data-tone="celadon"
           className="bg-surface text-fg relative isolate overflow-hidden"
         >
-          <SandRings
+          <DropRings
             step={null}
             className="absolute top-full left-1/2 -z-10 w-[150vw] max-w-none -translate-x-1/2 -translate-y-1/2 sm:top-1/2 sm:left-[82%] sm:w-[84vw] xl:w-[76rem]"
           />

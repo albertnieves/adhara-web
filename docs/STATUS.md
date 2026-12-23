@@ -2,12 +2,13 @@
 
 ## Cosmética coreana y japonesa (23/12)
 
-Rama `claude/wonderful-gauss-8pv6xl`. Decisión §206. La sección está hecha y vacía: no hay productos todavía.
+Rama `claude/wonderful-gauss-8pv6xl`. Decisiones §206 y §207. La sección está hecha y vacía: no hay productos todavía.
 
-- **Tienda:** `/es/cosmetica` (`/ca/cosmetica`, `/en/cosmetics`) con la animación del jardín de arena, los cinco pasos de la rutina como filtro, tarjetas y ficha propias en tono celadón; banda en la portada, enlace en el menú y el pie, buscador, sitemap y feed.
+- **Tienda:** `/es/cosmetica` (`/ca/cosmetica`, `/en/cosmetics`) con un vídeo realista de entrada (una gota de sérum cae del cuentagotas sobre la piel), los cinco pasos de la rutina como filtro, tarjetas y ficha propias en tono celadón; banda en la portada, enlace en el menú y el pie, buscador, sitemap y feed.
 - **Panel:** «Nueva cosmética», campos propios, filtro del catálogo y guía nueva en el manual (70 páginas, 3,9 MB; el límite son 4).
 - **Migración `20261223120000_cosmetics.sql`: sin aplicar en `atelier-dev`.** Va antes que el código, también para una Preview con esa base.
-- **Comprobado en local:** lint, tipos, 1476 unitarias en 92 archivos y build, correctos; `format:check`, `scan:secrets` y `check-db-types`, correctos; pgTAP, 1214 pruebas con la base limpia; tienda pública (`test:e2e`), 370 correctas y 72 omitidas; panel con sesión (`test:e2e:local`), 77 correctas; axe, 116 pantallas sin infracciones; Lighthouse, dentro de presupuesto (cosmética en el móvil: LCP 2,54 s, CLS 0). Los productos y fotos usados para revisar el aspecto eran ficticios, solo de la base local.
+- **Vídeo de entrada (§207):** sustituye al jardín de arena a petición del usuario. Calculado con `scripts/serum-film`; cuentagotas genérico, sin marca. **En la rama hay por ahora un borrador en baja resolución**; el definitivo se está calculando.
+- **Comprobado en local con el vídeo:** lint, tipos, formato, secretos, 1480 unitarias en 93 archivos y build, correctos; tienda pública (`test:e2e`), 373 correctas y 73 omitidas, con la base limpia. De antes del cambio, sin repetir (no toca ni la base ni el panel): pgTAP, 1214; panel con sesión, 77. **Pendiente de repetir:** axe y Lighthouse con el vídeo definitivo.
 - **Para el titular:** los requisitos legales antes de vender la primera (LEGAL.md) y los productos, con su INCI y sus fotos.
 
 ## Fotos reales de los que faltaban (22/12)

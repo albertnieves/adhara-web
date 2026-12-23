@@ -111,7 +111,7 @@ export const PALETTE_COLORS: readonly ColorToken[] = [
   { name: 'celadon-line', role: 'Línea celadón. Separadores.' },
   {
     name: 'celadon-line-strong',
-    role: 'Línea celadón marcada. Bordes de controles y surcos de arena.',
+    role: 'Línea celadón marcada. Bordes de controles y ondas de la gota.',
   },
   {
     name: 'celadon-smoke',
@@ -119,7 +119,7 @@ export const PALETTE_COLORS: readonly ColorToken[] = [
   },
   {
     name: 'celadon-glaze',
-    role: 'Esmalte. Acento de la cosmética: el surco del paso elegido.',
+    role: 'Esmalte. Acento de la cosmética: la onda del paso elegido.',
   },
   {
     name: 'celadon-deep',

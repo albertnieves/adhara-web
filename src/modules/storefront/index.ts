@@ -16,7 +16,7 @@ export { PreviewBanner } from './ui/PreviewBanner';
 export { ProductStage } from './ui/ProductStage';
 export { PurchasePanel } from './ui/PurchasePanel';
 export { Reveal, RevealScript } from './ui/Reveal';
-export { SandRings } from './ui/SandGarden';
+export { DropRings } from './ui/DropRings';
 export { ScentCard, ScentCatalogBrowser } from './ui/ScentCatalogBrowser';
 export { ScentJourney } from './ui/ScentJourney';
 export { ScentTiers } from './ui/ScentTiers';

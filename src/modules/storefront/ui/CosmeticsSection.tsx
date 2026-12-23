@@ -13,13 +13,13 @@ import { ROUTINE_STEPS, matchesRoutine } from '@/modules/catalog';
 import { Link } from '@/modules/i18n';
 import { CosmeticsBrowser } from './CosmeticsBrowser';
 import { RisingWords } from './Hero';
-import { SandGarden } from './SandGarden';
+import { SerumFilm } from './SerumFilm';
 
 /**
- * Sección de cosmética coreana y japonesa (DECISIONS §206): el jardín de
- * arena, que es a la vez la entrada y el índice de la rutina, y debajo los
- * productos. Señalar un paso marca su surco; pulsarlo filtra. Sin productos,
- * los pasos son texto y la sección dice que se está preparando.
+ * Sección de cosmética coreana y japonesa (DECISIONS §206 y §207): el vídeo de
+ * la gota de sérum, los pasos de la rutina, que son su índice, y debajo los
+ * productos. Pulsar un paso filtra. Sin productos, los pasos son texto y la
+ * sección dice que se está preparando.
  */
 export function CosmeticsSection({
   products,
@@ -49,29 +49,20 @@ export function CosmeticsSection({
             <RisingWords text={t('title')} delay={0.1} />
           </Heading>
           <p
-            className="garden-step text-fg-muted mt-8 max-w-md text-lg leading-relaxed"
+            className="cosmetics-rise text-fg-muted lg:text-fg mt-8 max-w-md text-lg leading-relaxed"
             style={{ animationDelay: '0.7s' }}
           >
             {t('lead')}
           </p>
         </div>
 
-        {/* En el móvil, el jardín tiene su hueco; en pantallas anchas, detrás. */}
-        <div className="relative h-[62vw] shrink-0 lg:static lg:h-0">
-          <SandGarden
-            active={active}
-            className="absolute top-1/2 left-1/2 -z-10 w-[230vw] max-w-none -translate-x-1/2 -translate-y-1/2 max-lg:mask-y-from-70% lg:top-[43%] lg:left-[71%] lg:w-[165vw]"
-          />
-          {/* La arena se aclara bajo el titular para que se lea. */}
-          <div
-            aria-hidden
-            className="from-surface via-surface/70 absolute inset-y-0 left-0 -z-10 w-3/5 bg-linear-to-r to-transparent max-lg:hidden"
-          />
-        </div>
+        {/* En el móvil, el vídeo va debajo del texto y nace del fondo; en
+            pantallas anchas ocupa toda la entrada, detrás. */}
+        <SerumFilm className="relative mt-4 aspect-[4/5] max-h-[80svh] w-full shrink-0 lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto lg:max-h-none" />
 
         <ol
           aria-label={t('routine')}
-          className="border-border bg-surface/85 divide-border mx-auto w-full max-w-[90rem] divide-y border-t lg:grid lg:grid-cols-5 lg:divide-x lg:divide-y-0"
+          className="border-border bg-surface lg:bg-surface/90 divide-border w-full divide-y border-t lg:grid lg:grid-cols-5 lg:divide-x lg:divide-y-0"
         >
           {ROUTINE_STEPS.map((step, index) => {
             const available = products.some((p) =>
@@ -100,8 +91,8 @@ export function CosmeticsSection({
             return (
               <li
                 key={step}
-                className="garden-step relative"
-                style={{ animationDelay: `${1.9 + index * 0.13}s` }}
+                className="cosmetics-rise relative"
+                style={{ animationDelay: `${0.9 + index * 0.09}s` }}
                 onPointerEnter={(event) => {
                   if (event.pointerType === 'mouse') setPointed(step);
                 }}

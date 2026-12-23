@@ -753,7 +753,10 @@
   },
   "cosmetics": {
     "title": "Cosmètica coreana i japonesa",
-    "lead": "Cinc solcs a la sorra, cinc gestos a la pell. Una selecció de Corea i el Japó, ordenada com es fa servir.",
+    "lead": "Una gota cada vegada: netejar, preparar, tractar, hidratar i protegir. Una selecció de Corea i el Japó, ordenada tal com es fa servir.",
+    "filmPause": "Pausa",
+    "filmPlay": "Reprodueix",
+    "filmReplay": "Torna-ho a veure",
     "metaDescription": "Cosmètica coreana i japonesa a L’Atelier du Désert, Castelldefels, ordenada pels passos de la rutina: netejar, preparar, tractar, hidratar i protegir.",
     "routine": "La rutina, pas a pas",
     "stepPosition": "Pas {position} de 5",

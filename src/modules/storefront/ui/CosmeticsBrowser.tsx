@@ -34,7 +34,7 @@ const FILTERS: readonly RoutineFilter[] = [...ROUTINE_STEPS, 'extra'];
 
 /**
  * Rejilla de la cosmética: la de la colección, filtrada por paso de la rutina
- * (compartido con el jardín de arena), país y marca. Solo salen los filtros
+ * (compartido con la lista de pasos de la entrada), país y marca. Solo salen los filtros
  * que separan algo.
  */
 export function CosmeticsBrowser({

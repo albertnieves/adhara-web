@@ -1,14 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 /*
- * Cosmética coreana y japonesa (DECISIONS §206). La sección existe siempre;
+ * Cosmética coreana y japonesa (DECISIONS §206 y §207). La sección existe siempre;
  * lo que necesita productos usa la cosmética ficticia de
  * tests/fixtures/test-db.sql (e2e.yml) y se salta sin ella.
  */
 
-test('la sección se abre con su jardín y los cinco pasos en orden', async ({
-  page,
-}) => {
+test('la sección se abre con los cinco pasos en orden', async ({ page }) => {
   await page.goto('/es');
   await page.getByRole('link', { name: 'Entrar en la cosmética' }).click();
   await expect(page).toHaveURL(/\/es\/cosmetica$/);
@@ -29,28 +27,76 @@ test('la sección se abre con su jardín y los cinco pasos en orden', async ({
     await expect(steps.nth(index)).toContainText(name);
 });
 
-test('con «reducir movimiento» todo está a la vista desde el principio', async ({
+test('la gota cae una vez, se puede parar y volver a ver', async ({ page }) => {
+  await page.goto('/es/cosmetica');
+  const video = page.locator('.serum-video');
+  const pause = page.getByRole('button', { name: 'Pausar' });
+  await expect(pause).toBeVisible({ timeout: 15_000 });
+  await pause.click();
+  const play = page.getByRole('button', { name: 'Reproducir' });
+  await expect(play).toBeVisible();
+  expect(await video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+  // Casi al final, para no esperar el vídeo entero.
+  await video.evaluate((el: HTMLVideoElement) => {
+    el.currentTime = el.duration - 0.3;
+  });
+  await play.click();
+  await expect(page.getByRole('button', { name: 'Ver otra vez' })).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('la gota espera a que se conteste el aviso de cookies', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await context.newPage();
+  await page.goto('/es/cosmetica');
+  const notice = page.getByRole('dialog', { name: 'Antes de empezar' });
+  await expect(notice).toBeVisible();
+  // Más que lo que tarda en empezar sola: sigue sin pedirse.
+  await page.waitForTimeout(1500);
+  const video = page.locator('.serum-video');
+  expect(await video.getAttribute('src')).toBeNull();
+  await notice
+    .getByRole('button', { name: /^(Rechazar|Aceptar y continuar)$/ })
+    .click();
+  await expect(video).toHaveAttribute('src', /\/media\/film\/serum-v1\//, {
+    timeout: 15_000,
+  });
+  await context.close();
+});
+
+test('con «reducir movimiento» no hay vídeo: la gota ya está sobre la piel', async ({
   page,
 }) => {
   const errors: string[] = [];
+  const videos: string[] = [];
   page.on('pageerror', (error) => errors.push(String(error)));
+  page.on('request', (request) => {
+    if (/\.(mp4|webm)$/.test(request.url())) videos.push(request.url());
+  });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/es/cosmetica');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  const running = await page.evaluate(() =>
-    document
-      .getAnimations()
-      .filter((a) => a.playState === 'running')
-      .map((a) => (a as CSSAnimation).animationName ?? 'transition')
-      .filter((name) => /garden|sand/.test(name)),
-  );
-  expect(running).toEqual([]);
+  const still = await page
+    .locator('picture img[src*="/media/film/serum"]')
+    .evaluate((img: HTMLImageElement) => img.currentSrc);
+  expect(still).toMatch(/-end\.webp$/);
+  await expect(page.getByRole('button', { name: 'Pausar' })).toHaveCount(0);
   const opacity = await page
     .getByRole('list', { name: 'La rutina, paso a paso' })
     .getByRole('listitem')
     .last()
     .evaluate((el) => getComputedStyle(el).opacity);
   expect(opacity).toBe('1');
+  await page.waitForTimeout(1000);
+  expect(videos).toEqual([]);
   expect(errors).toEqual([]);
 });
 

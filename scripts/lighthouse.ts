@@ -53,7 +53,8 @@ const PAGES: Page[] = [
   // Perfume con escena 3D (tests/fixtures/lighthouse.sql): three.js no se
   // descarga hasta pulsar «Abrir la caja en 3D».
   { name: 'Ficha con 3D', path: '/es/perfume/perfume-escena-3d' },
-  // El jardín de arena es SVG y CSS (§206): su titular es el LCP.
+  // Abre con un vídeo que se pide con la página ya cargada (§207): su peso
+  // tiene un límite propio.
   { name: 'Cosmética', path: '/es/cosmetica' },
   // Sin consulta: con ?q= los resultados se pintan en el navegador (§181).
   { name: 'Búsqueda', path: '/es/buscar' },
@@ -63,7 +64,9 @@ const PAGES: Page[] = [
 type Factor = 'móvil' | 'escritorio';
 type Budget = {
   scriptKB: number;
+  /** Todo menos el vídeo. */
   totalKB: number;
+  mediaKB: number;
   cls: number;
   lcpMs: number;
   tbtMs: number;
@@ -81,6 +84,7 @@ const BUDGETS: Record<Factor, Budget> = {
   móvil: {
     scriptKB: 330,
     totalKB: 900,
+    mediaKB: 1500,
     cls: 0.1,
     lcpMs: 4000,
     tbtMs: 1200,
@@ -89,6 +93,7 @@ const BUDGETS: Record<Factor, Budget> = {
   escritorio: {
     scriptKB: 330,
     totalKB: 900,
+    mediaKB: 3000,
     cls: 0.1,
     lcpMs: 2500,
     tbtMs: 300,
@@ -109,6 +114,7 @@ type Measure = {
   cls: number;
   script: number;
   total: number;
+  media: number;
 };
 
 function numeric(lhr: Result, id: string) {
@@ -131,6 +137,8 @@ function overBudget(m: Measure, budget: Budget) {
       `JavaScript ${Math.round(m.script)} KB > ${budget.scriptKB} KB`,
     m.total > budget.totalKB &&
       `total ${Math.round(m.total)} KB > ${budget.totalKB} KB`,
+    m.media > budget.mediaKB &&
+      `vídeo ${Math.round(m.media)} KB > ${budget.mediaKB} KB`,
     !(m.cls <= budget.cls) && `CLS ${m.cls.toFixed(3)} > ${budget.cls}`,
     accessibility < budget.accessibility &&
       `accesibilidad ${Math.round(accessibility * 100)} < ${budget.accessibility * 100}`,
@@ -201,7 +209,8 @@ try {
       tbt: numeric(lhr, 'total-blocking-time'),
       cls: numeric(lhr, 'cumulative-layout-shift'),
       script: transferKB(lhr, 'script'),
-      total: transferKB(lhr, 'total'),
+      total: transferKB(lhr, 'total') - transferKB(lhr, 'media'),
+      media: transferKB(lhr, 'media'),
     };
   };
 
@@ -233,7 +242,7 @@ try {
       const pct = (id: string) =>
         Math.round((m.lhr.categories[id]?.score ?? 0) * 100);
       rows.push(
-        `| ${name} | ${factor.name} | ${pct('performance')} | ${pct('accessibility')} | ${pct('best-practices')} | ${(m.lcp / 1000).toFixed(2)} s | ${Math.round(m.tbt)} ms | ${m.cls.toFixed(3)} | ${Math.round(m.script)} KB | ${Math.round(m.total)} KB | ${problems.length ? 'fuera' : 'dentro'} |`,
+        `| ${name} | ${factor.name} | ${pct('performance')} | ${pct('accessibility')} | ${pct('best-practices')} | ${(m.lcp / 1000).toFixed(2)} s | ${Math.round(m.tbt)} ms | ${m.cls.toFixed(3)} | ${Math.round(m.script)} KB | ${Math.round(m.total)} KB | ${Math.round(m.media)} KB | ${problems.length ? 'fuera' : 'dentro'} |`,
       );
       console.error(`${path} (${factor.name}) medido`);
     }
@@ -246,10 +255,10 @@ console.log(
   'Supabase local con los datos de prueba. Móvil con 4G lento y CPU 4 veces más lenta, aplicados de verdad; pesos transferidos (comprimidos) al cargar la página, sin pulsar nada. Informes completos en el artefacto `auditoria-visual`, carpeta `lighthouse`. SEO no se mide: la web local no se indexa.\n',
 );
 console.log(
-  '| Página | Dispositivo | Rendimiento | Accesibilidad | Buenas prácticas | LCP | TBT | CLS | JavaScript | Total | Presupuesto |',
+  '| Página | Dispositivo | Rendimiento | Accesibilidad | Buenas prácticas | LCP | TBT | CLS | JavaScript | Total | Vídeo | Presupuesto |',
 );
 console.log(
-  '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+  '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
 );
 for (const row of rows) console.log(row);
 if (failures.length > 0) {

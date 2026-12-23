@@ -26,7 +26,7 @@ import {
   ProductStage,
   PurchasePanel,
   Reveal,
-  SandRings,
+  DropRings,
   TrackEvent,
 } from '@/modules/storefront';
 import {
@@ -146,7 +146,7 @@ export default async function CosmeticPage({ params }: { params: Params }) {
               delay={0.05}
               className="border-border mt-10 flex items-center gap-6 border-t pt-8"
             >
-              <SandRings step={step} className="w-40 shrink-0 sm:w-48" />
+              <DropRings step={step} className="w-40 shrink-0 sm:w-48" />
               <p>
                 <span className="text-fg-muted block text-sm">
                   {t('stepPosition', {

@@ -753,7 +753,10 @@
   },
   "cosmetics": {
     "title": "Korean and Japanese cosmetics",
-    "lead": "Five furrows in the sand, five gestures on the skin. A selection from Korea and Japan, arranged the way you use it.",
+    "lead": "One drop at a time: cleanse, prepare, treat, moisturise and protect. A selection from Korea and Japan, arranged the way you use it.",
+    "filmPause": "Pause",
+    "filmPlay": "Play",
+    "filmReplay": "Watch again",
     "metaDescription": "Korean and Japanese cosmetics at L’Atelier du Désert, Castelldefels, arranged by the steps of the routine: cleanse, prepare, treat, moisturise and protect.",
     "routine": "The routine, step by step",
     "stepPosition": "Step {position} of 5",

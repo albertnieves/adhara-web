@@ -20,3 +20,7 @@ audit-output/
 graphify-out/cache/
 graphify-out/.graphify_python
 graphify-out/.graphify_root
+
+# Vídeo de la cosmética (scripts/serum-film): se vuelve a calcular
+__pycache__/
+scripts/serum-film/*.npz
