@@ -1,6 +1,6 @@
 /**
  * Cosmética coreana y japonesa (DECISIONS §209). Los valores son los de los
- * CHECK de `products` (migración 20261223120000).
+ * CHECK de `products` (migración 20261223192300).
  */
 export const PRODUCT_CATEGORIES = ['perfume', 'cosmetic'] as const;
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
@@ -149,6 +149,85 @@ export function toCosmeticProfile(row: {
     ingredients: row.ingredients?.trim() || null,
     paoMonths: row.pao_months,
   };
+}
+
+/** Lo que el envase obliga a contar, además del perfil. Solo en la ficha. */
+export type CosmeticLabel = {
+  usage: LabelText | null;
+  warnings: LabelText | null;
+  /** Persona responsable en la UE: nombre y dirección, sin traducir. */
+  responsiblePerson: string | null;
+};
+export type LabelText = { text: string; locale: string };
+
+/**
+ * Textos del envase en el idioma pedido y, si falta, en español: unas
+ * advertencias en otro idioma valen más que ninguna.
+ */
+export function toCosmeticLabel(
+  row: {
+    responsible_person: string | null;
+    translations: {
+      locale: string;
+      usage: string | null;
+      warnings: string | null;
+    }[];
+  },
+  locale: string,
+): CosmeticLabel {
+  const pick = (field: 'usage' | 'warnings'): LabelText | null => {
+    for (const code of [locale, 'es']) {
+      const text = row.translations
+        .find((t) => t.locale === code)
+        ?.[field]?.trim();
+      if (text) return { text, locale: code };
+    }
+    return null;
+  };
+  return {
+    usage: pick('usage'),
+    warnings: pick('warnings'),
+    responsiblePerson: row.responsible_person?.trim() || null,
+  };
+}
+
+/**
+ * Lo que le falta a una cosmética para publicarse, con los nombres del panel.
+ * Es la regla de la base (`enforce_cosmetic_publication` y el formato con PVP de
+ * todos los productos), dicha antes de que falle.
+ */
+export function missingCosmeticData(row: {
+  origin: string | null;
+  cosmetic_type: string | null;
+  ingredients: string | null;
+  responsible_person: string | null;
+  sourceRef: string | null;
+  variants: { active: boolean; retail_price_cents: number | null }[];
+  translations: {
+    locale: string;
+    description: string | null;
+    usage: string | null;
+    warnings: string | null;
+  }[];
+}): string[] {
+  const es = row.translations.find((t) => t.locale === 'es');
+  const required: [string, string | null | undefined][] = [
+    ['País de origen', row.origin],
+    ['Tipo de cosmética', row.cosmetic_type],
+    ['Ingredientes (INCI)', row.ingredients],
+    ['Persona responsable en la UE', row.responsible_person],
+    ['Procedencia de los datos', row.sourceRef],
+    ['Descripción en español', es?.description],
+    ['Modo de empleo en español', es?.usage],
+    ['Advertencias en español', es?.warnings],
+  ];
+  const missing = required
+    .filter(([, value]) => !value?.trim())
+    .map(([name]) => name);
+  const priced = row.variants.some(
+    (v) => v.active && v.retail_price_cents !== null,
+  );
+  return priced ? missing : ['Formato activo con PVP', ...missing];
 }
 
 /** Un producto de cosmética: `StorefrontProduct` con su perfil. */

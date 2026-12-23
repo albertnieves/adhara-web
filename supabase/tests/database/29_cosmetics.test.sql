@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(18);
+select plan(27);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-000000000291', 'tienda29@test.invalid'),
@@ -66,16 +66,62 @@ select throws_ok(
   $$update public.products set status = 'published' where slug = 'serum-29'$$,
   '23514', 'publish_requires_cosmetic_data',
   'sin origen ni tipo no se publica');
-select lives_ok(
-  $$update public.products
-    set origin = 'korea', cosmetic_type = 'serum', skin_types = '{dry,sensitive}',
-        ingredients = 'Aqua, Glycerin', pao_months = 12, status = 'published'
-    where slug = 'serum-29'$$,
-  'con origen y tipo, sí');
+select throws_ok(
+  $$update public.products set responsible_person = 'Responsable 29' where slug = 'perfume-29'$$,
+  '23514', null, 'un perfume no lleva persona responsable');
+update public.products
+  set origin = 'korea', cosmetic_type = 'serum', skin_types = '{dry,sensitive}',
+      ingredients = 'Aqua, Glycerin', pao_months = 12
+  where slug = 'serum-29';
+insert into public.product_translations (product_id, locale, description, usage, warnings) values
+  ('00000000-0000-4000-8000-000000002902', 'es', 'Descripción 29', 'Uso 29', 'Advertencias 29'),
+  ('00000000-0000-4000-8000-000000002902', 'en', 'Description 29', null, null);
+insert into public.product_sources (product_id, source_ref) values
+  ('00000000-0000-4000-8000-000000002902', 'Envase 29');
+select throws_ok(
+  $$update public.products set status = 'published' where slug = 'serum-29'$$,
+  '23514', 'publish_requires_cosmetic_data', 'sin persona responsable no se publica');
+update public.products set responsible_person = 'Responsable 29, Madrid' where slug = 'serum-29';
+update public.product_translations set warnings = ' '
+  where product_id = '00000000-0000-4000-8000-000000002902' and locale = 'es';
+select throws_ok(
+  $$update public.products set status = 'published' where slug = 'serum-29'$$,
+  '23514', 'publish_requires_cosmetic_data', 'sin advertencias en español no se publica');
+update public.product_translations set warnings = 'Advertencias 29'
+  where product_id = '00000000-0000-4000-8000-000000002902' and locale = 'es';
+delete from public.product_sources where product_id = '00000000-0000-4000-8000-000000002902';
+select throws_ok(
+  $$update public.products set status = 'published' where slug = 'serum-29'$$,
+  '23514', 'publish_requires_cosmetic_data', 'sin procedencia no se publica');
+insert into public.product_sources (product_id, source_ref) values
+  ('00000000-0000-4000-8000-000000002902', 'Envase 29');
+-- Publica el personal, no el propietario de la base: la guarda no depende de RLS.
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-4000-8000-000000000291', 'aal2');
+select isnt_empty(
+  $$update public.products set status = 'published' where slug = 'serum-29' returning id$$,
+  'con todos los datos, el personal la publica');
+reset role;
 select throws_ok(
   $$update public.products set cosmetic_type = null where slug = 'serum-29'$$,
   '23514', 'publish_requires_cosmetic_data',
   'publicada, no puede quedarse sin tipo');
+select throws_ok(
+  $$update public.product_translations set warnings = null
+    where product_id = '00000000-0000-4000-8000-000000002902' and locale = 'es'$$,
+  '23514', 'publish_requires_cosmetic_data', 'ni sin advertencias');
+select throws_ok(
+  $$delete from public.product_translations
+    where product_id = '00000000-0000-4000-8000-000000002902' and locale = 'es'$$,
+  '23514', 'publish_requires_cosmetic_data', 'ni sin sus textos en español');
+select throws_ok(
+  $$delete from public.product_sources
+    where product_id = '00000000-0000-4000-8000-000000002902'$$,
+  '23514', 'publish_requires_cosmetic_data', 'ni sin procedencia');
+select lives_ok(
+  $$update public.product_translations set usage = 'Use 29'
+    where product_id = '00000000-0000-4000-8000-000000002902' and locale = 'en'$$,
+  'los demás idiomas se cambian con libertad');
 select lives_ok(
   $$update public.products set status = 'published' where slug = 'perfume-29'$$,
   'un perfume se publica como siempre');
@@ -114,6 +160,10 @@ select ok(
   pg_get_functiondef('public.admin_control_data_quality()'::regprocedure)
     like '%p.category = ''perfume''%',
   'la calidad de los datos no pide perfil olfativo a una cosmética');
+
+select lives_ok(
+  $$delete from public.products where slug = 'serum-29'$$,
+  'al eliminar el producto, sus textos se van con él');
 
 select * from finish();
 rollback;

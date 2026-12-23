@@ -49,6 +49,7 @@ export default async function NewProduct({
           cosmeticType: null,
           skinTypes: [],
           ingredients: null,
+          responsiblePerson: null,
           paoMonths: null,
           concentration: null,
           audience: null,

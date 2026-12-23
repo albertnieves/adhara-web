@@ -217,6 +217,7 @@ test('capturas', async ({ page }) => {
       [3, field(main, 'Tipo de cosmética')],
       [4, field(main, 'Meses una vez abierto')],
       [4, field(main, 'Ingredientes (INCI)')],
+      [4, field(main, 'Persona responsable en la UE')],
       [5, main.getByRole('group', { name: 'Tipo de piel' })],
       [6, field(main, 'Procedencia de los datos')],
       [6, button(main, 'Crear borrador')],

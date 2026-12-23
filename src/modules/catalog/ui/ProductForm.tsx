@@ -50,6 +50,7 @@ export type ProductFormValues = {
   cosmeticType: string | null;
   skinTypes: string[];
   ingredients: string | null;
+  responsiblePerson: string | null;
   paoMonths: number | null;
   concentration: string | null;
   audience: string | null;
@@ -298,6 +299,18 @@ function CosmeticFields({ values }: { values: ProductFormValues }) {
           rows={5}
           maxLength={6000}
           defaultValue={values.ingredients ?? ''}
+        />
+      </Field>
+      <Field
+        label="Persona responsable en la UE"
+        hint="Nombre y dirección, como en el envase. Sale en la ficha."
+        className="md:col-span-2"
+      >
+        <Textarea
+          name="responsiblePerson"
+          rows={2}
+          maxLength={500}
+          defaultValue={values.responsiblePerson ?? ''}
         />
       </Field>
     </>

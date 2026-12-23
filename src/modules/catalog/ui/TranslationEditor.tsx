@@ -15,16 +15,20 @@ export type TranslationValues = {
   locale: string;
   tagline: string | null;
   description: string | null;
+  usage: string | null;
+  warnings: string | null;
 };
 
 function TranslationForm({
   productId,
   locale,
   value,
+  cosmetic,
 }: {
   productId: string;
   locale: string;
   value?: TranslationValues;
+  cosmetic: boolean;
 }) {
   const { state, pending, onSubmit } = useAdminAction(saveTranslation);
   return (
@@ -50,6 +54,35 @@ function TranslationForm({
           className="leading-relaxed"
         />
       </Field>
+      {cosmetic && (
+        <>
+          <Field label="Modo de empleo" hint="Copiado del envase.">
+            <Textarea
+              name="usage"
+              rows={4}
+              maxLength={4000}
+              defaultValue={value?.usage ?? ''}
+              className="leading-relaxed"
+            />
+          </Field>
+          <Field
+            label="Advertencias"
+            hint={
+              locale === 'es'
+                ? 'Copiadas del envase, sin resumir.'
+                : 'Copiadas del envase. Si faltan, la ficha las enseña en español.'
+            }
+          >
+            <Textarea
+              name="warnings"
+              rows={4}
+              maxLength={4000}
+              defaultValue={value?.warnings ?? ''}
+              className="leading-relaxed"
+            />
+          </Field>
+        </>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <SubmitButton pending={pending} variant="outline">
           Guardar texto
@@ -63,9 +96,12 @@ function TranslationForm({
 export function TranslationEditor({
   productId,
   translations,
+  cosmetic = false,
 }: {
   productId: string;
   translations: TranslationValues[];
+  /** Añade el modo de empleo y las advertencias (§209). */
+  cosmetic?: boolean;
 }) {
   const [active, setActive] = useState<string>('es');
   return (
@@ -94,6 +130,7 @@ export function TranslationEditor({
             productId={productId}
             locale={locale.code}
             value={translations.find((t) => t.locale === locale.code)}
+            cosmetic={cosmetic}
           />
         </div>
       ))}

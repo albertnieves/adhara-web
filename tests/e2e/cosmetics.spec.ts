@@ -157,6 +157,22 @@ test.describe('con la cosmética de prueba', () => {
     await expect(main).toContainText('Paso 3 de 5');
     await expect(main).toContainText('Corea');
     await expect(main).toContainText('Ingrediente ficticio uno');
+    await expect(main).toContainText('Modo de empleo ficticio.');
+    await expect(main).toContainText('Advertencia ficticia.');
+    await expect(main).toContainText('Responsable ficticio, S. L.');
+    // La procedencia es interna.
+    await expect(main).not.toContainText('Datos ficticios de prueba');
+  });
+
+  test('sin advertencias en su idioma, la ficha las enseña en español', async ({
+    page,
+  }) => {
+    await page.goto('/en/cosmetics/serum-de-prueba');
+    await expect(page.getByRole('heading', { name: 'Warnings' })).toBeVisible();
+    await expect(page.getByText('Advertencia ficticia.')).toHaveAttribute(
+      'lang',
+      'es',
+    );
   });
 
   test('perfumes y cosmética no se mezclan', async ({ page, request }) => {

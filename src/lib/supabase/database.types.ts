@@ -1344,6 +1344,8 @@ export type Database = {
           product_id: string;
           tagline: string | null;
           updated_at: string;
+          usage: string | null;
+          warnings: string | null;
         };
         Insert: {
           description?: string | null;
@@ -1351,6 +1353,8 @@ export type Database = {
           product_id: string;
           tagline?: string | null;
           updated_at?: string;
+          usage?: string | null;
+          warnings?: string | null;
         };
         Update: {
           description?: string | null;
@@ -1358,6 +1362,8 @@ export type Database = {
           product_id?: string;
           tagline?: string | null;
           updated_at?: string;
+          usage?: string | null;
+          warnings?: string | null;
         };
         Relationships: [
           {
@@ -1441,6 +1447,7 @@ export type Database = {
           pao_months: number | null;
           position: number;
           published_at: string | null;
+          responsible_person: string | null;
           skin_types: string[];
           slug: string;
           status: string;
@@ -1462,6 +1469,7 @@ export type Database = {
           pao_months?: number | null;
           position?: number;
           published_at?: string | null;
+          responsible_person?: string | null;
           skin_types?: string[];
           slug: string;
           status?: string;
@@ -1483,6 +1491,7 @@ export type Database = {
           pao_months?: number | null;
           position?: number;
           published_at?: string | null;
+          responsible_person?: string | null;
           skin_types?: string[];
           slug?: string;
           status?: string;

@@ -848,6 +848,9 @@
     "pao": "Una vez abierto",
     "paoMonths": "{months, plural, one {# mes} other {# meses}}",
     "ingredients": "Ingredientes (INCI)",
+    "usage": "Modo de empleo",
+    "warnings": "Advertencias",
+    "responsible": "Persona responsable en la UE",
     "related": "Completa la rutina",
     "viewAll": "Ver toda la cosmética"
   }

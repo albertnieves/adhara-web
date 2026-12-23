@@ -21,7 +21,7 @@ const MESSAGES: Record<string, string> = {
   publish_requires_priced_variant:
     'Para publicar, el perfume necesita al menos un formato activo con PVP.',
   publish_requires_cosmetic_data:
-    'Para publicar una cosmética hacen falta el país de origen y el tipo.',
+    'A la cosmética le faltan datos obligatorios. Mira «Falta para publicar» en su ficha; una publicada tampoco puede quedarse sin ellos.',
   negative_on_hand: 'No hay unidades suficientes para este movimiento.',
   insufficient_available: 'Esas unidades están reservadas para pedidos.',
   insufficient_reserved: 'No hay tantas unidades reservadas.',

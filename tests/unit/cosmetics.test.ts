@@ -11,8 +11,10 @@ import {
   SKIN_TYPE_NAMES,
   isCosmetic,
   matchesRoutine,
+  missingCosmeticData,
   routineCompanions,
   routineStep,
+  toCosmeticLabel,
   toCosmeticProfile,
 } from '@/modules/catalog/domain/cosmetics';
 import type {
@@ -26,7 +28,7 @@ import es from '../../messages/es.json';
 
 const MIGRATION = readFileSync(
   new URL(
-    '../../supabase/migrations/20261223120000_cosmetics.sql',
+    '../../supabase/migrations/20261223192300_cosmetics.sql',
     import.meta.url,
   ),
   'utf8',
@@ -155,5 +157,59 @@ it('cada producto enlaza a su sección', () => {
   expect(productHref({ slug: 'x', cosmetic: profile('serum') })).toEqual({
     pathname: '/cosmetica/[slug]',
     params: { slug: 'x' },
+  });
+});
+
+describe('datos del envase', () => {
+  const complete = {
+    origin: 'korea',
+    cosmetic_type: 'serum',
+    ingredients: 'Aqua',
+    responsible_person: ' Responsable, Madrid ',
+    sourceRef: 'Envase',
+    variants: [
+      { active: false, retail_price_cents: null },
+      { active: true, retail_price_cents: 1990 },
+    ],
+    translations: [
+      { locale: 'en', description: 'D', usage: 'Use', warnings: null },
+      { locale: 'es', description: 'D', usage: 'Uso', warnings: 'Aviso' },
+    ],
+  };
+
+  it('dice lo que falta para publicar, con los nombres del panel', () => {
+    expect(missingCosmeticData(complete)).toEqual([]);
+    expect(
+      missingCosmeticData({
+        ...complete,
+        responsible_person: ' ',
+        translations: complete.translations.slice(0, 1),
+      }),
+    ).toEqual([
+      'Persona responsable en la UE',
+      'Descripción en español',
+      'Modo de empleo en español',
+      'Advertencias en español',
+    ]);
+  });
+
+  it('cuenta también el formato con precio', () => {
+    expect(
+      missingCosmeticData({
+        ...complete,
+        variants: [{ active: false, retail_price_cents: 1990 }],
+      }),
+    ).toEqual(['Formato activo con PVP']);
+  });
+
+  it('enseña cada texto en su idioma y, si falta, en español', () => {
+    expect(toCosmeticLabel(complete, 'en')).toEqual({
+      usage: { text: 'Use', locale: 'en' },
+      warnings: { text: 'Aviso', locale: 'es' },
+      responsiblePerson: 'Responsable, Madrid',
+    });
+    expect(
+      toCosmeticLabel({ responsible_person: null, translations: [] }, 'es'),
+    ).toEqual({ usage: null, warnings: null, responsiblePerson: null });
   });
 });

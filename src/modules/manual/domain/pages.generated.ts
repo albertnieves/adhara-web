@@ -64,4 +64,4 @@ export const MANUAL_PAGES: Readonly<Record<string, number>> = {
 };
 
 /** Huella del texto del manual con el que se hizo el PDF. */
-export const MANUAL_HASH = '1bcea88915adf95a';
+export const MANUAL_HASH = '26aa82454b12ad98';

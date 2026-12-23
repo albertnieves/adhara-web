@@ -848,6 +848,9 @@
     "pao": "Un cop obert",
     "paoMonths": "{months, plural, one {# mes} other {# mesos}}",
     "ingredients": "Ingredients (INCI)",
+    "usage": "Mode d’ús",
+    "warnings": "Advertències",
+    "responsible": "Persona responsable a la UE",
     "related": "Completa la rutina",
     "viewAll": "Veure tota la cosmètica"
   }

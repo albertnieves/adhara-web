@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { draftMode } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { Eyebrow, Heading } from '@/components/ui';
+import type { LabelText } from '@/modules/catalog';
 import {
   ROUTINE_STEPS,
   isCosmetic,
@@ -15,6 +16,7 @@ import {
 } from '@/modules/catalog';
 import {
   getAvailability,
+  getCosmeticLabel,
   getStorefrontProduct,
   listCosmetics,
 } from '@/modules/catalog/server';
@@ -68,11 +70,12 @@ export default async function CosmeticPage({ params }: { params: Params }) {
   if (!isCosmetic(product))
     return redirect({ href: productHref(product), locale });
 
-  const [t, tProduct, availability, all, draft] = await Promise.all([
+  const [t, tProduct, availability, all, label, draft] = await Promise.all([
     getTranslations('cosmetics'),
     getTranslations('product'),
     getAvailability([product.id]),
     listCosmetics(locale),
+    getCosmeticLabel(product.id, locale),
     draftMode(),
   ]);
   // La vista previa del personal no se mide.
@@ -182,6 +185,10 @@ export default async function CosmeticPage({ params }: { params: Params }) {
             </Reveal>
           )}
 
+          {label?.usage && (
+            <LabelSection title={t('usage')} text={label.usage} />
+          )}
+
           <Reveal delay={0.2} className="border-border mt-12 border-t pt-10">
             <Eyebrow as="h2" className="mb-6">
               {tProduct('details')}
@@ -207,6 +214,24 @@ export default async function CosmeticPage({ params }: { params: Params }) {
                 className="text-fg-muted text-sm leading-relaxed break-words whitespace-pre-line"
               >
                 {ingredients}
+              </p>
+            </Reveal>
+          )}
+
+          {label?.warnings && (
+            <LabelSection title={t('warnings')} text={label.warnings} />
+          )}
+
+          {label?.responsiblePerson && (
+            <Reveal delay={0.2} className="border-border mt-12 border-t pt-10">
+              <Eyebrow as="h2" className="mb-4">
+                {t('responsible')}
+              </Eyebrow>
+              <p
+                translate="no"
+                className="text-fg-muted text-sm leading-relaxed break-words whitespace-pre-line"
+              >
+                {label.responsiblePerson}
               </p>
             </Reveal>
           )}
@@ -241,5 +266,22 @@ export default async function CosmeticPage({ params }: { params: Params }) {
         </section>
       )}
     </main>
+  );
+}
+
+/** Un texto del envase. Puede venir en español en otra página: `lang` lo marca. */
+function LabelSection({ title, text }: { title: string; text: LabelText }) {
+  return (
+    <Reveal delay={0.2} className="border-border mt-12 border-t pt-10">
+      <Eyebrow as="h2" className="mb-4">
+        {title}
+      </Eyebrow>
+      <p
+        lang={text.locale}
+        className="text-sm leading-relaxed break-words whitespace-pre-line"
+      >
+        {text.text}
+      </p>
+    </Reveal>
   );
 }

@@ -5,8 +5,12 @@ import { createSupabasePublicClient } from '@/lib/supabase/public';
 import { fetchAll } from '@/lib/supabase/paginate';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type { Availability, StorefrontProduct } from '../domain/product';
-import type { Cosmetic } from '../domain/cosmetics';
-import { isCosmetic, toCosmeticProfile } from '../domain/cosmetics';
+import type { Cosmetic, CosmeticLabel } from '../domain/cosmetics';
+import {
+  isCosmetic,
+  toCosmeticLabel,
+  toCosmeticProfile,
+} from '../domain/cosmetics';
 import { AVAILABILITY, isAudience, isConcentration } from '../domain/product';
 import { withGeneratedProductImage } from '../domain/generated-product-images';
 import type { ScentProfile } from '../domain/scent';
@@ -211,6 +215,29 @@ export const getStorefrontProduct = cache(
     return data ? withGeneratedProductImage(toProduct(data, locale)) : null;
   },
 );
+
+/**
+ * Modo de empleo, advertencias y persona responsable de una cosmética. Aparte
+ * de `PRODUCT_SELECT`: son textos largos y las rejillas no los usan.
+ */
+export async function getCosmeticLabel(
+  productId: string,
+  locale: string,
+): Promise<CosmeticLabel | null> {
+  const source = await storefrontSource();
+  if (!source) return null;
+  const { data, error } = await source.supabase
+    .from('products')
+    .select(
+      'responsible_person, translations:product_translations(locale, usage, warnings)',
+    )
+    .in('status', source.statuses)
+    .eq('id', productId)
+    .maybeSingle();
+  // Sin las advertencias no se enseña la ficha a medias: que falle y reintente.
+  if (error) throw new Error(`No se pudo leer la etiqueta: ${error.message}`);
+  return data ? toCosmeticLabel(data, locale) : null;
+}
 
 /** Estado de disponibilidad por formato (nunca unidades exactas). */
 export async function getAvailability(

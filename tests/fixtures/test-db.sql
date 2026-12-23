@@ -58,14 +58,22 @@ insert into public.brands (id, slug, name) values
    'Marca cosmética (prueba)');
 insert into public.products
   (id, brand_id, slug, name, category, origin, cosmetic_type, skin_types,
-   ingredients, pao_months) values
+   ingredients, pao_months, responsible_person) values
   ('00000000-0000-4000-8000-00000000ce12', '00000000-0000-4000-8000-00000000ce11',
    'serum-de-prueba', 'Sérum de prueba', 'cosmetic', 'korea', 'serum',
-   '{dry,sensitive}', 'Ingrediente ficticio uno, ingrediente ficticio dos', 12);
-insert into public.product_translations (product_id, locale, tagline) values
-  ('00000000-0000-4000-8000-00000000ce12', 'es', 'Cosmética ficticia de pruebas'),
-  ('00000000-0000-4000-8000-00000000ce12', 'ca', 'Cosmètica fictícia de proves'),
-  ('00000000-0000-4000-8000-00000000ce12', 'en', 'Fictitious test cosmetic');
+   '{dry,sensitive}', 'Ingrediente ficticio uno, ingrediente ficticio dos', 12,
+   'Responsable ficticio, S. L., calle de Prueba, 1, 00000 Ciudad');
+-- En inglés faltan el modo de empleo y las advertencias: salen en español.
+insert into public.product_translations
+  (product_id, locale, tagline, description, usage, warnings) values
+  ('00000000-0000-4000-8000-00000000ce12', 'es', 'Cosmética ficticia de pruebas',
+   'Descripción ficticia.', 'Modo de empleo ficticio.', 'Advertencia ficticia.'),
+  ('00000000-0000-4000-8000-00000000ce12', 'ca', 'Cosmètica fictícia de proves',
+   'Descripció fictícia.', 'Mode d’ús fictici.', 'Advertència fictícia.'),
+  ('00000000-0000-4000-8000-00000000ce12', 'en', 'Fictitious test cosmetic',
+   'Fictitious description.', null, null);
+insert into public.product_sources (product_id, source_ref) values
+  ('00000000-0000-4000-8000-00000000ce12', 'Datos ficticios de prueba');
 insert into public.product_variants
   (id, product_id, size_ml, retail_price_cents, active) values
   ('00000000-0000-4000-8000-00000000ce13', '00000000-0000-4000-8000-00000000ce12',

@@ -36,8 +36,8 @@ El vídeo dura 8 s, se ve una vez, se puede parar y con «reducir movimiento» s
 
 ## 5. Datos
 
-`products`: `category` (`perfume` por defecto, `cosmetic`), `origin` (`korea`, `japan`), `cosmetic_type`, `skin_types`, `ingredients` (INCI) y `pao_months`. La base impide mezclar (un perfume sin campos de cosmética; una cosmética sin concentración ni escena 3D) y publicar una cosmética sin origen o tipo. El paso de la rutina se deduce del tipo; no se escribe a mano.
+`products`: `category` (`perfume` por defecto, `cosmetic`), `origin` (`korea`, `japan`), `cosmetic_type`, `skin_types`, `ingredients` (INCI), `pao_months` y `responsible_person`; en `product_translations`, `usage` y `warnings`. La base impide mezclar (un perfume sin campos de cosmética; una cosmética sin concentración ni escena 3D) y publicar una cosmética sin los datos del envase. El paso de la rutina se deduce del tipo; no se escribe a mano.
 
 ## 6. Para cuando haya productos
 
-La venta de cosmética en la UE pide persona responsable, notificación CPNP y etiqueta en español (Reglamento (CE) 1223/2009). Es del titular; queda en docs/LEGAL.md, igual que revisar los textos legales, que hoy hablan solo de perfumes.
+La tienda es distribuidora (decisión del titular, 07/12): el CPNP y la persona responsable son del fabricante o del importador. La ficha enseña lo que obliga el envase y el panel no deja publicar sin ello (§209). Lo que comprueba la tienda está en docs/LEGAL.md, igual que la revisión de los textos legales, que hoy hablan solo de perfumes.

@@ -102,7 +102,7 @@ export default async function ProductPreview({
                   cosmetic.paoMonths && `${cosmetic.paoMonths} meses abierto`,
                 ]
                   .filter(Boolean)
-                  .join(' · ') || 'Faltan el país de origen y el tipo.'}
+                  .join(' · ') || 'Aún no tiene país, tipo ni tipo de piel.'}
               </p>
             )}
             {text?.description && (
@@ -115,6 +115,23 @@ export default async function ProductPreview({
                 {cosmetic.ingredients}
               </p>
             )}
+            {cosmetic &&
+              [
+                ['Modo de empleo', text?.usage],
+                ['Advertencias', text?.warnings],
+                ['Responsable en la UE', product.responsible_person],
+              ].map(
+                ([label, value]) =>
+                  value && (
+                    <p
+                      key={label}
+                      className="mt-6 text-sm leading-relaxed whitespace-pre-line"
+                    >
+                      <strong className="font-semibold">{label}.</strong>{' '}
+                      {value}
+                    </p>
+                  ),
+              )}
             {variants.length > 0 && (
               <p className="text-fg-muted mt-8 text-xs">
                 PVP:{' '}

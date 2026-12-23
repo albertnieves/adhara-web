@@ -19,11 +19,14 @@ alter table public.products
   add column ingredients text check (char_length(ingredients) <= 6000),
   -- Meses de uso una vez abierto (PAO, el tarro abierto del envase).
   add column pao_months smallint check (pao_months between 1 and 60),
+  -- Persona responsable en la UE (nombre y dirección), como en el envase.
+  add column responsible_person text check (char_length(responsible_person) <= 500),
   add constraint products_category_fields check (
     case category
       when 'perfume' then
         origin is null and cosmetic_type is null and skin_types = '{}'
         and ingredients is null and pao_months is null
+        and responsible_person is null
       else concentration is null and unboxing_scene is null
     end
   );
@@ -31,10 +34,42 @@ alter table public.products
 comment on column public.products.category is
   'Sección de la tienda: perfume o cosmetic.';
 
--- Publicar una cosmética exige, además del formato con PVP, saber de dónde es
--- y qué es: sin eso la sección no sabe colocarla. Igual que el resto de la
--- función, solo se comprueba al pasar a publicado; una ya publicada no puede
--- quedarse sin esos datos.
+-- Modo de empleo y advertencias del envase, por idioma. Van con los demás
+-- textos: misma tabla, mismas políticas y misma auditoría.
+alter table public.product_translations
+  add column usage text check (char_length(usage) <= 4000),
+  add column warnings text check (char_length(warnings) <= 4000);
+
+-- Publicar una cosmética exige, además del formato con PVP, saber dónde
+-- colocarla (país y tipo) y lo que el Reglamento (CE) 1223/2009 pide que el
+-- comprador tenga a la vista: ingredientes, persona responsable, modo de empleo
+-- y advertencias, copiados del envase, y la procedencia de los datos.
+--
+-- Lo que vive en otras tablas se lee sin depender de las políticas de quien
+-- publica: el permiso ya lo comprueba enforce_product_publication().
+create function private.cosmetic_texts_ready(p_product_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+      select 1 from public.product_translations t
+      where t.product_id = p_product_id and t.locale = 'es'
+        and nullif(btrim(t.description), '') is not null
+        and nullif(btrim(t.usage), '') is not null
+        and nullif(btrim(t.warnings), '') is not null
+    )
+    and exists (
+      select 1 from public.product_sources s where s.product_id = p_product_id
+    );
+$$;
+revoke all on function private.cosmetic_texts_ready(uuid) from public;
+grant execute on function private.cosmetic_texts_ready(uuid)
+  to authenticated, service_role;
+
+-- Se comprueba en cada cambio: una publicada no puede quedarse sin sus datos.
 create function private.enforce_cosmetic_publication()
 returns trigger
 language plpgsql
@@ -42,7 +77,10 @@ set search_path = ''
 as $$
 begin
   if new.status = 'published' and new.category = 'cosmetic'
-     and (new.origin is null or new.cosmetic_type is null) then
+     and (new.origin is null or new.cosmetic_type is null
+          or nullif(btrim(new.ingredients), '') is null
+          or nullif(btrim(new.responsible_person), '') is null
+          or not private.cosmetic_texts_ready(new.id)) then
     raise exception 'publish_requires_cosmetic_data' using errcode = '23514';
   end if;
   return new;
@@ -52,6 +90,35 @@ $$;
 create trigger products_cosmetic_publication
   before insert or update on public.products
   for each row execute function private.enforce_cosmetic_publication();
+
+-- Lo mismo desde los textos: no se borran los obligatorios de una publicada.
+-- Al eliminar el producto en cascada, su fila ya no está y no se comprueba.
+create function private.keep_cosmetic_texts()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if exists (
+      select 1 from public.products p
+      where p.id = old.product_id and p.category = 'cosmetic'
+        and p.status = 'published'
+    )
+    and not private.cosmetic_texts_ready(old.product_id) then
+    raise exception 'publish_requires_cosmetic_data' using errcode = '23514';
+  end if;
+  return null;
+end;
+$$;
+revoke all on function private.keep_cosmetic_texts() from public;
+
+create trigger product_translations_cosmetic_texts
+  after update or delete on public.product_translations
+  for each row execute function private.keep_cosmetic_texts();
+create trigger product_sources_cosmetic_source
+  after update or delete on public.product_sources
+  for each row execute function private.keep_cosmetic_texts();
 
 -- Calidad de los datos (consola): la misma función de 20261017120000; solo
 -- cambia que una cosmética no tiene perfil olfativo que echar en falta.

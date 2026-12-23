@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { PageHeader, StatusBadge } from '@/modules/admin';
 import { isAllowed } from '@/modules/auth';
 import { requirePermission } from '@/modules/auth/server';
-import { productHref } from '@/modules/catalog';
+import { missingCosmeticData, productHref } from '@/modules/catalog';
 import { updateProduct } from '@/modules/catalog/server/actions';
 import {
   getAdminProduct,
@@ -87,6 +87,10 @@ export default async function EditProduct({
   ]);
   if (!product) notFound();
   const cosmetic = product.category === 'cosmetic';
+  const missing =
+    cosmetic && product.status !== 'archived'
+      ? missingCosmeticData(product)
+      : [];
   const storePath = getPathname({
     locale: 'es',
     href: productHref({ slug: product.slug, cosmetic }),
@@ -171,6 +175,13 @@ export default async function EditProduct({
         </p>
       )}
 
+      {missing.length > 0 && (
+        <p className="border-border bg-surface-raised mb-4 border p-4 text-sm leading-relaxed">
+          <strong className="font-semibold">Falta para publicar:</strong>{' '}
+          {missing.join(' · ')}.
+        </p>
+      )}
+
       <nav
         aria-label="Secciones de la ficha"
         className="border-border bg-surface/95 sticky top-0 z-20 -mx-5 mb-2 flex gap-1 overflow-x-auto border-b px-5 py-2 backdrop-blur sm:-mx-10 sm:px-10 print:hidden"
@@ -232,7 +243,7 @@ export default async function EditProduct({
         title="Datos"
         description={
           cosmetic
-            ? 'Nombre, marca, país, tipo e ingredientes. El tipo decide el paso de la rutina.'
+            ? 'Nombre, marca, país, tipo, ingredientes y persona responsable. El tipo decide el paso de la rutina.'
             : 'Nombre, marca y clasificación.'
         }
       >
@@ -249,6 +260,7 @@ export default async function EditProduct({
             cosmeticType: product.cosmetic_type,
             skinTypes: product.skin_types,
             ingredients: product.ingredients,
+            responsiblePerson: product.responsible_person,
             paoMonths: product.pao_months,
             concentration: product.concentration,
             audience: product.audience,
@@ -276,11 +288,16 @@ export default async function EditProduct({
       <Section
         id="textos"
         title="Textos"
-        description="Frase corta y descripción en cada idioma. Si falta un idioma, la ficha no muestra texto."
+        description={
+          cosmetic
+            ? 'Frase corta, descripción, modo de empleo y advertencias en cada idioma. En español, todo menos la frase corta es obligatorio para publicar.'
+            : 'Frase corta y descripción en cada idioma. Si falta un idioma, la ficha no muestra texto.'
+        }
       >
         <TranslationEditor
           productId={product.id}
           translations={product.translations}
+          cosmetic={cosmetic}
         />
       </Section>
 

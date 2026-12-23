@@ -848,6 +848,9 @@
     "pao": "Once opened",
     "paoMonths": "{months, plural, one {# month} other {# months}}",
     "ingredients": "Ingredients (INCI)",
+    "usage": "How to use",
+    "warnings": "Warnings",
+    "responsible": "EU responsible person",
     "related": "Complete the routine",
     "viewAll": "View all cosmetics"
   }

@@ -78,10 +78,9 @@ Ya no faltan (24/10): el **teléfono y el email**, puestos en Panel → Configur
 
 ## Antes de vender la primera cosmética (§209)
 
-La sección existe, pero no hay productos. Estos puntos son del titular y de la asesoría; el panel no los comprueba:
+La sección existe, pero no hay productos. La tienda es **distribuidora**: compra a un comercio en España y no importa (titular, 07/12). El registro en el CPNP, el expediente y la persona responsable son del fabricante o del importador; la tienda no notifica nada ni guarda ese número. Si algún día importa directamente de Corea o Japón, cambia todo esto. A confirmar con la asesoría:
 
-- **Reglamento (CE) 1223/2009:** cada producto necesita una persona responsable establecida en la UE y estar notificado en el CPNP. Pedirlo por escrito al proveedor. Si la tienda importa directamente de Corea o Japón, la persona responsable puede ser ella, con el expediente y el informe de seguridad que eso exige.
-- **Etiqueta:** nombre y dirección de la persona responsable, contenido, lote, caducidad o meses una vez abierto, precauciones, función e ingredientes (INCI). Las menciones obligatorias, en español. Un envase solo en coreano o japonés no vale.
-- **Ficha de la web:** ingredientes y meses una vez abierto, copiados del envase. Nada de propiedades que no diga la marca (Reglamento (UE) 655/2013): ni curar, ni tratar enfermedades.
-- **Protección solar:** el factor, según el etiquetado europeo.
-- **Textos legales:** las condiciones de venta y el desistimiento hablan solo de perfumes. Revisar en particular la excepción de los productos precintados por higiene una vez abiertos.
+- **Qué comprueba un distribuidor (Reglamento (CE) 1223/2009, art. 6):** que el envase lleve la persona responsable en la UE, el lote y los ingredientes; que las menciones obligatorias estén en español; y que no haya caducado. Un envase solo en coreano o japonés no vale.
+- **Qué enseña la ficha:** ingredientes, persona responsable, modo de empleo, advertencias y meses una vez abierto, copiados del envase. El panel no deja publicar sin los cuatro primeros, y una cosmética publicada no puede quedarse sin ellos. Que sean verdad lo garantiza quien los copia.
+- **Propiedades:** nada que no diga la marca (Reglamento (UE) 655/2013): ni curar, ni tratar enfermedades. En protección solar, el factor según el etiquetado europeo.
+- **Textos legales, en una PR aparte (titular, 07/12):** las condiciones de venta y el desistimiento hablan solo de perfumes. Revisar en particular la excepción de los productos precintados por higiene una vez abiertos.

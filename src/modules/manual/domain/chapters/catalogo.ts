@@ -98,9 +98,10 @@ export const CATALOGO: Chapter = {
         'En Catálogo, pulsa «Nueva cosmética».',
         'Escribe el «Nombre» tal como sale en el envase, sin la marca, y elige la «Marca».',
         'Elige el «País de origen» y el «Tipo de cosmética». El tipo decide en qué paso de la rutina sale: limpiar, preparar, tratar, hidratar o proteger.',
-        'Copia del envase los «Meses una vez abierto» (el número del tarro abierto) y los «Ingredientes (INCI)».',
+        'Copia del envase los «Meses una vez abierto» (el número del tarro abierto), los «Ingredientes (INCI)» y la «Persona responsable en la UE», con su dirección.',
         'Marca el «Tipo de piel» solo si lo dice la marca.',
         'En «Procedencia de los datos», apunta de dónde los has sacado y pulsa «Crear borrador».',
+        'En «Textos», escribe la «Descripción» y copia del envase el «Modo de empleo» y las «Advertencias». Pulsa «Guardar texto».',
       ],
       figures: [
         {
@@ -111,15 +112,16 @@ export const CATALOGO: Chapter = {
       ],
       tips: [
         'El formato, el precio, las fotos, los textos y las unidades se ponen igual que en un perfume. Si el tamaño va en gramos o en unidades, escríbelo en la «Etiqueta»: 50 g, 10 mascarillas.',
-        'El modo de empleo va en la descripción, en el apartado «Textos».',
+        'La ficha dice arriba lo que «Falta para publicar». Cuando no falta nada, el aviso desaparece.',
+        'Si no hay advertencias en catalán o en inglés, la tienda enseña las de español.',
         'Antes de vender la primera, el responsable de la tienda tiene que confirmar que el producto se puede vender en la Unión Europea y que la etiqueta está en español.',
       ],
       problems: [
         {
           message:
-            'Para publicar una cosmética hacen falta el país de origen y el tipo.',
+            'A la cosmética le faltan datos obligatorios. Mira «Falta para publicar» en su ficha; una publicada tampoco puede quedarse sin ellos.',
           solution:
-            'Abre la ficha, ve a «Datos», elige los dos y pulsa «Guardar cambios».',
+            'Abre la ficha, rellena lo que dice «Falta para publicar» en «Datos» y en «Textos», guarda y vuelve a publicar.',
         },
       ],
       next: ['anadir-formato', 'cambiar-precio', 'anadir-foto', 'publicar'],

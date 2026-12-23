@@ -74,6 +74,7 @@ const productFields = z.object({
   cosmeticType: optionalEnum(COSMETIC_TYPES),
   skinTypes: z.array(z.enum(SKIN_TYPES)),
   ingredients: optionalText(6000),
+  responsiblePerson: optionalText(500),
   paoMonths: z
     .string()
     .trim()
@@ -100,6 +101,7 @@ function readProduct(formData: FormData) {
     cosmeticType: formData.get('cosmeticType') ?? '',
     skinTypes: formData.getAll('skinTypes'),
     ingredients: formData.get('ingredients') ?? '',
+    responsiblePerson: formData.get('responsiblePerson') ?? '',
     paoMonths: formData.get('paoMonths') ?? '',
     concentration: formData.get('concentration') ?? '',
     audience: formData.get('audience') ?? '',
@@ -125,6 +127,7 @@ function categoryColumns(input: z.output<typeof productFields>) {
     cosmetic_type: cosmetic ? input.cosmeticType : null,
     skin_types: cosmetic ? input.skinTypes : [],
     ingredients: cosmetic ? input.ingredients : null,
+    responsible_person: cosmetic ? input.responsiblePerson : null,
     pao_months: cosmetic ? input.paoMonths : null,
   };
 }
@@ -588,6 +591,9 @@ const translationInput = z.object({
   locale: z.enum(LOCALES),
   tagline: optionalText(200),
   description: optionalText(4000),
+  // Solo los trae el formulario de una cosmética (§209).
+  usage: optionalText(4000).optional(),
+  warnings: optionalText(4000).optional(),
 });
 
 export async function saveTranslation(
@@ -600,6 +606,8 @@ export async function saveTranslation(
     locale: formData.get('locale'),
     tagline: formData.get('tagline') ?? '',
     description: formData.get('description') ?? '',
+    usage: formData.get('usage') ?? undefined,
+    warnings: formData.get('warnings') ?? undefined,
   });
   if (!parsed.success) return fail('Texto no válido.');
   const t = parsed.data;
@@ -608,6 +616,8 @@ export async function saveTranslation(
     locale: t.locale,
     tagline: t.tagline,
     description: t.description,
+    ...(t.usage !== undefined && { usage: t.usage }),
+    ...(t.warnings !== undefined && { warnings: t.warnings }),
   });
   if (error) return fail(describeDbError(error));
   refreshStorefront(t.productId);
