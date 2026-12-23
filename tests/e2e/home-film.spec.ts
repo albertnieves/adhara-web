@@ -8,15 +8,10 @@ import { expect, test, type Page } from '@playwright/test';
  */
 
 async function openHome(page: Page) {
-  // La portada se regenera en segundo plano: la primera visita puede traer la
-  // de antes de publicar al protagonista.
   const film = page.locator('[data-hero-film]');
-  if (process.env.HERO_FILM_EXPECTED === '1')
-    await expect(async () => {
-      await page.goto('/es');
-      await expect(film).toHaveCount(1, { timeout: 1_000 });
-    }).toPass({ timeout: 60_000 });
-  else await page.goto('/es');
+  await page.goto('/es');
+  // En su paso de la CI tiene que estar: que no se omita sin avisar.
+  if (process.env.HERO_FILM_EXPECTED === '1') await expect(film).toHaveCount(1);
   test.skip((await film.count()) === 0, 'Sin el protagonista en esta base');
   return film;
 }

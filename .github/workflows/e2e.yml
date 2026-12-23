@@ -72,6 +72,10 @@ jobs:
           docker exec -i supabase_db_adhara-admin-delivery
           psql -U postgres -d postgres -v ON_ERROR_STOP=1
           < tests/fixtures/lighthouse.sql
+      # La tienda guarda páginas y datos 5 minutos: sin vaciarlos, la portada
+      # seguiría siendo la de antes de dar de alta al protagonista.
+      - name: Compilar con esos datos
+        run: rm -rf .next/cache/fetch-cache && pnpm build:local
       - name: Secuencia de la portada (necesita a su protagonista)
         run: node scripts/local-env.ts pnpm exec playwright test home-film
         env:
