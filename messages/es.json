@@ -212,7 +212,20 @@
   },
   "notFound": {
     "title": "Esta página no existe",
-    "cta": "Volver al inicio"
+    "lead": "Puede que el enlace sea antiguo o que haya una errata en la dirección. Busca lo que querías o sigue por aquí.",
+    "exits": "Seguir por la tienda",
+    "exit": {
+      "collection": "Todas las fragancias, con su precio",
+      "scentCatalog": "Por notas, familias y momento del día",
+      "cosmetics": "De Corea y Japón",
+      "home": "Empezar desde el principio"
+    }
+  },
+  "pageError": {
+    "title": "Algo ha fallado",
+    "body": "No hemos podido cargar esta página. Suele ser algo momentáneo: vuelve a intentarlo en unos segundos.",
+    "retry": "Volver a intentarlo",
+    "home": "Volver al inicio"
   },
   "scent": {
     "eyebrow": "Catálogo olfativo",

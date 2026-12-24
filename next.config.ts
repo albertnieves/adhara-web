@@ -11,6 +11,9 @@ const config: NextConfig = {
     '/admin/manual': ['./docs/manual/*.pdf'],
   },
   experimental: {
+    // La 404 de la tienda para las direcciones que no son de ninguna ruta
+    // (src/app/global-not-found.tsx, DECISIONS §211).
+    globalNotFound: true,
     // Subida de imágenes desde el panel. Vercel limita el cuerpo de la
     // petición a 4,5 MB, así que el límite se queda por debajo.
     serverActions: { bodySizeLimit: '4mb' },

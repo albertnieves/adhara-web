@@ -212,7 +212,20 @@
   },
   "notFound": {
     "title": "Aquesta pàgina no existeix",
-    "cta": "Torna a l’inici"
+    "lead": "Pot ser que l’enllaç sigui antic o que hi hagi una errada a l’adreça. Cerca el que volies o continua per aquí.",
+    "exits": "Continuar per la botiga",
+    "exit": {
+      "collection": "Totes les fragàncies, amb el seu preu",
+      "scentCatalog": "Per notes, famílies i moment del dia",
+      "cosmetics": "De Corea i el Japó",
+      "home": "Començar des del principi"
+    }
+  },
+  "pageError": {
+    "title": "Alguna cosa ha fallat",
+    "body": "No hem pogut carregar aquesta pàgina. Sol ser una cosa momentània: torna-ho a provar d’aquí a uns segons.",
+    "retry": "Torna-ho a provar",
+    "home": "Torna a l’inici"
   },
   "scent": {
     "eyebrow": "Catàleg olfactiu",

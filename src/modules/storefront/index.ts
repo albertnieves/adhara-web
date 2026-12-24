@@ -16,6 +16,7 @@ export { StoreVisit } from './ui/StoreVisit';
 export { HouseGallery } from './ui/HouseGallery';
 export { ProductCard } from './ui/ProductCard';
 export { ProductImage } from './ui/ProductImage';
+export { NotFoundView } from './ui/NotFoundView';
 export { PreviewBanner } from './ui/PreviewBanner';
 export { ProductStage } from './ui/ProductStage';
 export { PurchasePanel } from './ui/PurchasePanel';
