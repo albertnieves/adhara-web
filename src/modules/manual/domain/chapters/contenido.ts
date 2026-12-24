@@ -32,7 +32,7 @@ export const CONTENIDO: Chapter = {
       ],
       tips: [
         'Si te arrepientes, busca la versión en «Historial», pulsa «Restaurar como borrador» y publícala.',
-        'Los perfumes, precios y nombres que salen en la portada se cambian en la ficha de cada perfume.',
+        'En «Perfumes de la portada» ves, con su foto, los que salen ahora. Pulsa uno para abrir su ficha. Para elegir cuáles salen, marca «Destacado en la portada» en su apartado «Datos».',
         'La «Imagen editorial opcional» no se ve mientras la portada enseñe el vídeo del perfume.',
       ],
       asks: [

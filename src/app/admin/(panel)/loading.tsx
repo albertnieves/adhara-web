@@ -1,18 +1,11 @@
-import { cardClass, Skeleton } from '@/components/ui';
+import { PanelSkeleton } from '@/modules/admin/ui/PanelSkeletons';
 
-/** Mientras carga una sección del panel: estructura tenue, sin saltos. */
+/**
+ * El único `loading.tsx` del panel, a propósito. Uno dentro de una sección
+ * rompe los enlaces a un apartado (`/admin/catalogo/…#imagenes`): Next da el
+ * salto por hecho en cuanto pinta el esqueleto, donde el apartado aún no
+ * existe, y la ficha se queda arriba (DECISIONS §212).
+ */
 export default function PanelLoading() {
-  return (
-    <div role="status" aria-busy="true" aria-label="Cargando">
-      <div className="border-border mb-10 border-b pb-8">
-        <Skeleton className="h-3 w-24" />
-        <Skeleton className="mt-4 h-10 w-72" />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className={cardClass({ className: 'h-32' })} />
-        ))}
-      </div>
-    </div>
-  );
+  return <PanelSkeleton />;
 }

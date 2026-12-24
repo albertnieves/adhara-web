@@ -4,6 +4,7 @@ import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { CloseButton } from './Dialog';
 import type { OverlayTone } from './Dialog';
+import { Frozen, useExit } from './useExit';
 import { useModal } from './useModal';
 
 /**
@@ -34,9 +35,11 @@ export function Sheet({
 }) {
   const ref = useModal(open);
   const titleId = useId();
+  const { present, round } = useExit(open);
   return (
     <dialog
       ref={ref}
+      inert={!open}
       aria-labelledby={titleId}
       data-side={side}
       data-tone={tone === 'light' ? undefined : tone}
@@ -46,24 +49,28 @@ export function Sheet({
         if (event.target === ref.current) onClose();
       }}
     >
-      {open && (
-        <div className="flex min-h-full flex-col">
-          <header className="border-border bg-surface sticky top-0 z-10 flex items-start justify-between gap-4 border-b px-6 py-5">
-            <div className="min-w-0">
-              <h2
-                id={titleId}
-                className="font-display text-2xl leading-tight font-light"
-              >
-                {title}
-              </h2>
-              {description && (
-                <div className="text-fg-muted mt-1 text-sm">{description}</div>
-              )}
-            </div>
-            <CloseButton label={closeLabel} onClick={onClose} />
-          </header>
-          <div className="flex-1 px-6 py-6">{children}</div>
-        </div>
+      {present && (
+        <Frozen key={round} frozen={!open}>
+          <div className="flex min-h-full flex-col">
+            <header className="border-border bg-surface sticky top-0 z-10 flex items-start justify-between gap-4 border-b px-6 py-5">
+              <div className="min-w-0">
+                <h2
+                  id={titleId}
+                  className="font-display text-2xl leading-tight font-light"
+                >
+                  {title}
+                </h2>
+                {description && (
+                  <div className="text-fg-muted mt-1 text-sm">
+                    {description}
+                  </div>
+                )}
+              </div>
+              <CloseButton label={closeLabel} onClick={onClose} />
+            </header>
+            <div className="flex-1 px-6 py-6">{children}</div>
+          </div>
+        </Frozen>
       )}
     </dialog>
   );

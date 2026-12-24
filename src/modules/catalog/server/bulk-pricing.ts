@@ -16,6 +16,7 @@ import {
   parseSignedEuros,
   planBulkPriceChange,
 } from '@/modules/pricing';
+import { mainMedia } from '../domain/product';
 import { getVariantCosts } from './admin';
 
 /* La revisión queda almacenada en SQL con actor, versiones y caducidad.
@@ -30,6 +31,7 @@ export type BulkRowView = {
   brandName: string;
   productName: string;
   variantLabel: string;
+  imageUrl: string | null;
   retailCents: Cents | null;
   proposedCents: Cents | null;
   changeBp: BasisPoints | null;
@@ -125,12 +127,13 @@ export async function bulkChangePrices(
   }
 
   let variants: BulkVariant[];
+  const images = new Map<string, string | null>();
   try {
     const rows = await fetchAll((from, to) => {
       let query = supabase
         .from('product_variants')
         .select(
-          'id, updated_at, label, size_ml, position, retail_price_cents, compare_at_price_cents, product:products!inner(id, name, status, brand_id, position, brand:brands!inner(name))',
+          'id, updated_at, label, size_ml, position, retail_price_cents, compare_at_price_cents, product:products!inner(id, name, status, brand_id, position, brand:brands!inner(name), media:product_media(url, role, position))',
         )
         .eq('active', true)
         .in(
@@ -141,7 +144,10 @@ export async function bulkChangePrices(
       if (params.brandId) query = query.eq('product.brand_id', params.brandId);
       return query.range(from, to);
     });
-    for (const row of rows) versions.set(row.id, row.updated_at);
+    for (const row of rows) {
+      versions.set(row.id, row.updated_at);
+      images.set(row.id, mainMedia(row.product.media)?.url ?? null);
+    }
     const costs = canViewCost
       ? await getVariantCosts(
           supabase,
@@ -209,6 +215,7 @@ export async function bulkChangePrices(
       brandName: row.brandName,
       productName: row.productName,
       variantLabel: row.variantLabel,
+      imageUrl: images.get(row.variantId) ?? null,
       retailCents: row.retailCents,
       proposedCents: row.proposedCents,
       changeBp: row.changeBp,

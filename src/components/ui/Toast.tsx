@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cx } from './cx';
 import { Icon } from './Icon';
 
@@ -33,8 +33,20 @@ export function Toaster({
   closeLabel?: string;
 }) {
   const [items, setItems] = useState<Item[]>([]);
+  const zone = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    // Un panel lateral o un diálogo se pintan en la capa superior del
+    // navegador, por encima de cualquier z-index. La zona entra también en
+    // esa capa con cada aviso, así que queda delante aunque haya uno abierto
+    // o cerrándose (DECISIONS §211).
+    const raise = () => {
+      const element = zone.current;
+      if (!element?.showPopover) return;
+      if (element.matches(':popover-open')) element.hidePopover();
+      element.showPopover();
+    };
     const add = (item: Item) => {
+      raise();
       setItems((list) => [...list.slice(-2), item]);
       if (item.tone === 'ok')
         window.setTimeout(() => dismiss(item.id), OK_TIMEOUT);
@@ -82,7 +94,11 @@ export function Toaster({
       ));
 
   return (
-    <div className="pointer-events-none fixed inset-x-4 bottom-4 z-(--z-toast) flex flex-col items-end gap-2 sm:inset-x-auto sm:right-6 sm:bottom-6 print:hidden">
+    <div
+      ref={zone}
+      popover="manual"
+      className="text-fg pointer-events-none fixed inset-x-4 top-auto bottom-4 z-(--z-toast) m-0 flex h-auto w-auto flex-col items-end gap-2 overflow-visible border-0 bg-transparent p-0 sm:right-6 sm:bottom-6 sm:left-auto print:hidden"
+    >
       <div role="alert" className="flex flex-col items-end gap-2">
         {render('error')}
       </div>

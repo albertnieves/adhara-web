@@ -1,6 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PageHeader } from '@/modules/admin';
+import {
+  LinkPending,
+  PageHeader,
+  Pagination,
+  ProductThumb,
+  matchesSearch,
+  pageHref,
+  paginate,
+} from '@/modules/admin';
 import { SearchField } from '@/modules/admin/ui/SearchField';
 import { isAllowed } from '@/modules/auth';
 import { requirePermission } from '@/modules/auth/server';
@@ -14,10 +22,10 @@ export const metadata: Metadata = { title: 'Inventario' };
 export default async function Inventory({
   searchParams,
 }: {
-  searchParams: Promise<{ filtro?: string; q?: string }>;
+  searchParams: Promise<{ filtro?: string; q?: string; pagina?: string }>;
 }) {
   const staff = await requirePermission('inventory.view');
-  const { filtro = '', q = '' } = await searchParams;
+  const { filtro = '', q = '', pagina } = await searchParams;
   const location = await getDefaultLocation(staff.supabase);
   const can = (p: Parameters<typeof isAllowed>[1]) =>
     isAllowed({ role: staff.role, aal: 'aal2' }, p);
@@ -35,19 +43,18 @@ export default async function Inventory({
     );
   }
   const rows = await listStock(staff.supabase, location.id);
-  const needle = q.trim().toLowerCase();
   const isLow = (r: (typeof rows)[number]) =>
     r.onHand - r.reserved <= 0 ||
     (r.reorderPoint !== null && r.onHand - r.reserved <= r.reorderPoint);
   const visible = rows
     .filter((r) => filtro !== 'bajo' || (r.active && isLow(r)))
-    .filter(
-      (r) =>
-        !needle ||
-        `${r.brandName} ${r.productName} ${r.sku ?? ''}`
-          .toLowerCase()
-          .includes(needle),
+    .filter((r) =>
+      matchesSearch(
+        `${r.brandName} ${r.productName} ${r.variantLabel} ${r.sku ?? ''}`,
+        q,
+      ),
     );
+  const page = paginate(visible, pagina);
   const units = rows.reduce((sum, r) => sum + r.onHand, 0);
 
   return (
@@ -58,7 +65,7 @@ export default async function Inventory({
         </Link>
       </PageHeader>
 
-      <form className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <form className="mb-8 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <nav className="flex flex-wrap gap-2" aria-label="Filtro">
           {[
             { value: '', label: `Todo · ${rows.length}` },
@@ -69,25 +76,21 @@ export default async function Inventory({
           ].map((f) => (
             <Link
               key={f.value}
-              href={`/admin/inventario${
-                f.value || q
-                  ? `?${new URLSearchParams({
-                      ...(f.value && { filtro: f.value }),
-                      ...(q && { q }),
-                    })}`
-                  : ''
-              }`}
+              href={pageHref('/admin/inventario', { filtro: f.value, q })}
               aria-current={filtro === f.value ? 'page' : undefined}
               className={buttonClass(
                 filtro === f.value ? 'primary' : 'outline',
+                'md',
+                'relative',
               )}
             >
               {f.label}
+              <LinkPending />
             </Link>
           ))}
         </nav>
         {filtro && <input type="hidden" name="filtro" value={filtro} />}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+        <div className="flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-6 xl:flex-row">
           <p className="text-fg-muted tracking-caps-sm text-xs uppercase">
             {units} uds. en tienda
           </p>
@@ -95,7 +98,7 @@ export default async function Inventory({
             defaultValue={q}
             placeholder="Buscar perfume, marca o SKU"
             label="Buscar en el inventario"
-            className="w-full sm:w-64"
+            className="w-full sm:w-80"
           />
         </div>
       </form>
@@ -108,32 +111,49 @@ export default async function Inventory({
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <Table caption="Stock de la tienda" className="md:min-w-[48rem]">
+          <Table caption="Stock de la tienda">
             <thead>
               <tr>
                 <th>Perfume</th>
-                <th>Formato</th>
+                <th className="md:max-xl:hidden">Formato</th>
                 <th className="text-right">En tienda</th>
-                <th className="text-right">Reservado</th>
+                <th className="text-right md:max-xl:hidden">Reservado</th>
                 <th className="text-right">Disponible</th>
                 <th className="text-right">Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {visible.map((r) => {
+              {page.rows.map((r) => {
                 const available = r.onHand - r.reserved;
                 return (
                   <tr key={r.variantId}>
                     <td data-primary>
-                      <Link
-                        href={`/admin/catalogo/${r.productId}`}
-                        className="link-underline"
-                      >
-                        {r.productName}
-                      </Link>
-                      <p className="text-fg-muted text-xs">{r.brandName}</p>
+                      <div className="flex items-center gap-3">
+                        <ProductThumb src={r.imageUrl} />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/admin/catalogo/${r.productId}`}
+                            className="link-underline relative"
+                          >
+                            {r.productName}
+                            <LinkPending />
+                          </Link>
+                          <p className="text-fg-muted text-xs">
+                            {r.brandName}
+                            {/* A media anchura el formato va aquí y no en su columna. */}
+                            <span className="hidden md:max-xl:inline">
+                              {' '}
+                              · {r.variantLabel}
+                              {!r.active && ' · inactivo'}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
                     </td>
-                    <td data-label="Formato" className="text-sm">
+                    <td
+                      data-label="Formato"
+                      className="text-sm md:max-xl:hidden"
+                    >
                       <span>
                         {r.variantLabel}
                         {r.sku && (
@@ -152,7 +172,7 @@ export default async function Inventory({
                     </td>
                     <td
                       data-label="Reservado"
-                      className="text-fg-muted text-right tabular-nums"
+                      className="text-fg-muted text-right tabular-nums md:max-xl:hidden"
                     >
                       {r.reserved}
                     </td>
@@ -187,6 +207,12 @@ export default async function Inventory({
               })}
             </tbody>
           </Table>
+          <Pagination
+            page={page}
+            path="/admin/inventario"
+            filters={{ filtro, q }}
+            noun="formatos"
+          />
         </div>
       )}
     </main>

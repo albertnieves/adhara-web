@@ -15,7 +15,8 @@ type ChoiceProps = Omit<ComponentProps<'input'>, 'type' | 'children'> & {
 
 /*
  * La caja es de 24 px y la etiqueta entera es el objetivo táctil (44 px de
- * alto). Dibujadas con los semánticos, no con el control nativo, para que se
+ * alto). El relleno vertical compensa el margen negativo de la ayuda: sin él,
+ * una etiqueta de tres líneas la pisaba en el móvil. Dibujadas con los semánticos, no con el control nativo, para que se
  * vean igual en el tono claro y en los oscuros.
  */
 const BOX =
@@ -44,7 +45,7 @@ function Choice({
     <div className={cx('flex flex-col', className)}>
       <label
         htmlFor={id}
-        className="text-fg flex min-h-11 cursor-pointer items-center gap-3 text-sm has-disabled:cursor-not-allowed has-disabled:opacity-45"
+        className="text-fg flex min-h-11 cursor-pointer items-center gap-3 py-1.5 text-sm has-disabled:cursor-not-allowed has-disabled:opacity-45"
       >
         <span className="grid shrink-0 place-items-center">
           <input

@@ -1224,3 +1224,24 @@ A petición del usuario: «agregar la futura cosmética coreana y japonesa en la
      - **Dos encuadres de un solo cálculo:** ancho desde 64rem y, por debajo, un recorte 4:5 centrado en la gota, encima del título y con un alto máximo del 62 % de la pantalla: debajo del texto, con las barras del navegador del móvil, la caída quedaba fuera de la vista. Carpeta con versión (`public/media/film/serum-v1`) y caché de un año: un vídeo nuevo va en `serum-v2`.
      - **Los pasos siguen siendo el índice** de la sección y filtran. El dibujo de los surcos se conserva en tarjetas, ficha y portada como las ondas de la gota (`DropRings`).
      - **Lighthouse** mide el vídeo aparte del resto, con límite propio. La respuesta al aviso de cookies se pone ahora en el navegador y no en una cabecera: el servidor la veía, pero la página no, así que todas las medidas se hacían con el aviso abierto y la gota no empezaba. En móvil la red simulada es lenta, el vídeo no se descarga y se mide la imagen final.
+
+## Panel: fotos, fluidez y superposiciones — 24/12/2026
+
+211. **Todo producto que sale en una lista del panel lleva su foto al lado del nombre, y lo que se abre encima no tapa ni se vacía.** Encargo del usuario: «los perfumes no salen con foto cuando vemos el inventario o los productos o la portada» y «hay cosas que se solapan al interactuar».
+     - **Causa de las fotos:** no era de datos (151 de 151 publicados tienen foto principal). Inventario, Mostrador, Movimientos, Reposición, Pedidos, Cambiar precios e Inicio nunca la pedían, y Catálogo la escondía en el móvil.
+     - **Una sola miniatura** (`ProductThumb`) y una sola regla para elegir la foto (`mainMedia`: la principal o, si no hay, la primera). Sin foto, o si no carga, sale la estrella de la casa: nunca un icono roto ni una imagen de otro producto. Va dentro de la celda del nombre, no en una columna aparte: en el móvil la tabla se apila y la columna suelta era lo que se perdía.
+     - **Contenido** enseña arriba los «Perfumes de la portada» que ve cualquiera ahora mismo (protagonista del vídeo y selección), con enlace a su ficha. Usa la misma función que la portada (`homeSelection`), así que no pueden decir cosas distintas. Solo informa: se eligen con «Destacado en la portada», como siempre.
+     - **Paneles laterales y diálogos** conservan su contenido mientras salen (`useExit`): quien los abre suele vaciarlos en el mismo momento en que los cierra, y se veía deslizarse un panel vacío. Mientras salen quedan inertes, para que un doble toque no envíe dos veces. Un formulario reabierto empieza limpio.
+     - **Los avisos entran en la capa superior del navegador** (`popover`): un `<dialog>` modal se pinta por encima de cualquier `z-index`, así que el aviso de «guardado» quedaba debajo del panel que se estaba cerrando. Descartado subir el `z-index`: no puede funcionar.
+     - **Con algo abierto, la página de detrás no se mueve.** Solo en el panel (`data-panel`); la tienda no cambia.
+     - **Inventario** cabe entero desde 768 px: entre 768 y 1279 el formato va bajo el nombre y «Reservado» se deja para pantallas anchas y para la ficha del móvil. Antes la tabla se desplazaba en horizontal y cortaba los botones.
+     - **Cabecera fija en móvil y tableta:** el menú está a mano al bajar por una lista larga; los apartados de la ficha se paran debajo.
+     - **Ayudante:** las sugerencias van en una fila que se desplaza; en varias empujaban la caja mientras se escribía.
+     - **Casillas y opciones:** una etiqueta de tres líneas pisaba su texto de ayuda en el móvil (Lotes de descuento). Corregido en el componente, no en la pantalla.
+
+212. **Las listas largas del panel van de 50 en 50.** Catálogo pintaba los 560 perfumes de golpe: 3,2 MB de página y 544 fotos.
+     - **Páginas numeradas en la URL** (`?pagina=2`), no carga al desplazarse: se puede volver atrás, compartir y usar sin JavaScript. Cambiar de filtro o de búsqueda vuelve a la primera; una página que ya no existe lleva a la última.
+     - **Los recuentos de los filtros siguen siendo del total.** El filtro se hace en el servidor sobre la lectura completa, como antes: con unos cientos de filas, lo lento era pintarlas. Si el catálogo pasa de unos miles, tocará paginar en la base.
+     - **Buscar por palabras sueltas, en cualquier orden y sin tildes**, en Catálogo e Inventario: «lattafa khamrah» y «khamrah lattafa» encuentran lo mismo.
+     - **Aviso de que algo carga:** una línea en el enlace o filtro pulsado y un esqueleto con forma de lista o de ficha según a dónde se va, en lugar de cuatro tarjetas que daban un salto. Hay un solo `loading.tsx`, en la raíz del panel: con uno por sección, los enlaces del ayudante a un apartado de la ficha dejaban la página arriba.
+     - **Fuera:** etiquetas, que se imprimen todas juntas, y Reposición, que es una lista de tareas.

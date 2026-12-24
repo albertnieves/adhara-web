@@ -176,10 +176,13 @@ export default async function PanelLayout({
   );
 
   const panel = (
-    <div className="min-h-screen lg:grid lg:grid-cols-[15rem_1fr] print:block print:min-h-0">
+    <div
+      data-panel
+      className="min-h-screen lg:grid lg:grid-cols-[15rem_1fr] print:block print:min-h-0"
+    >
       <aside
         data-tone="dark"
-        className="bg-surface text-fg flex items-center justify-between gap-4 px-5 py-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:justify-start lg:gap-8 lg:overflow-y-auto lg:overscroll-contain lg:px-4 lg:py-8 print:hidden"
+        className="bg-surface text-fg sticky top-0 z-(--z-header) flex items-center justify-between gap-4 px-5 py-3 lg:z-auto lg:h-screen lg:flex-col lg:items-stretch lg:justify-start lg:gap-8 lg:overflow-y-auto lg:overscroll-contain lg:px-4 lg:py-8 print:hidden"
       >
         <Link
           href="/admin"

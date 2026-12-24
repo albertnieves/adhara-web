@@ -1,6 +1,7 @@
 import 'server-only';
 import { fetchAll } from '@/lib/supabase/paginate';
 import type { StaffContext } from '@/modules/auth/server';
+import { mainMedia } from '@/modules/catalog';
 import type { CounterItem, SearchableVariant } from '../domain/counter';
 import type { WatchLevel } from '../domain/watch-snapshot';
 
@@ -27,7 +28,7 @@ export async function listVariantDirectory(
     supabase
       .from('product_variants')
       .select(
-        'id, label, size_ml, sku, ean, retail_price_cents, active, product:products!inner(id, name, status, brand:brands!inner(id, name))',
+        'id, label, size_ml, sku, ean, retail_price_cents, active, product:products!inner(id, name, status, brand:brands!inner(id, name), media:product_media(url, role, position))',
       )
       .neq('product.status', 'archived')
       .order('id')
@@ -41,6 +42,7 @@ export async function listVariantDirectory(
       productStatus: v.product.status,
       brandId: v.product.brand.id,
       brandName: v.product.brand.name,
+      imageUrl: mainMedia(v.product.media)?.url ?? null,
       variantLabel: v.label?.trim() || (v.size_ml ? `${v.size_ml} ml` : '—'),
       sku: v.sku,
       ean: v.ean,
@@ -100,6 +102,7 @@ export function toCounterItems(
         variantId: row.variantId,
         productName: row.productName,
         brandName: row.brandName,
+        imageUrl: row.imageUrl,
         variantLabel: row.variantLabel,
         sku: row.sku,
         ean: row.ean,
