@@ -2,7 +2,7 @@
 
 ## Cosmética coreana y japonesa (23/12)
 
-Rama `claude/wonderful-gauss-8pv6xl`, con la portada nueva (PR 77) ya incorporada. Decisiones §209 y §210. La sección está hecha y vacía: no hay productos todavía.
+Rama `claude/wonderful-gauss-8pv6xl` (PR 78). La portada nueva (PR 77) se fusionó el 24/12. Decisiones §209 y §210. La sección está hecha y no tiene productos todavía: pone «Próximamente… ven a descubrirlos a nuestra tienda», con cómo llegar, hasta que se publique el primero.
 
 - **Tienda:** `/es/cosmetica` (`/ca/cosmetica`, `/en/cosmetics`) con un vídeo realista de entrada (una gota de sérum cae del cuentagotas sobre la piel), los cinco pasos de la rutina como filtro, tarjetas y ficha propias en tono celadón; banda en la portada, enlace en el menú y el pie, buscador, sitemap y feed.
 - **Datos del envase:** ingredientes, persona responsable en la UE, modo de empleo y advertencias en la ficha. Sin ellos no se publica, y el panel dice lo que falta.
@@ -11,7 +11,7 @@ Rama `claude/wonderful-gauss-8pv6xl`, con la portada nueva (PR 77) ya incorporad
 - **Vídeo de entrada (§210):** aprobado por el usuario. Calculado con `scripts/serum-film`; cuentagotas genérico, sin marca. 241 imágenes a 1440 × 810, 8 segundos; 1,0 MB en ordenador y 0,6 MB en móvil. En el móvil va encima del título: debajo, las barras del navegador tapaban la caída.
 - **Los dos vídeos de entrada** (este y el de la portada) esperan en la primera visita a que se conteste el aviso de cookies: en el móvil, el de la portada se reproducía detrás.
 - **Comprobado en local, ya con la PR 77 dentro:** lint, tipos, formato, secretos, 1488 unitarias en 94 archivos y build; pgTAP, 1223; tienda pública entera, 377 correctas y 81 omitidas; panel con sesión, 77 (76 en la pasada completa; la de la cosmética, tras corregir la propia prueba, aparte); auditoría de diseño y axe sin infracciones en 49 pantallas; Lighthouse, las 12 medidas dentro de presupuesto (cosmética: 85 en móvil y 91 en ordenador; portada: 91 y 100). Capturas a 320, 390 y 1440 px revisadas. **Sin comprobar:** la fluidez de los vídeos en un teléfono real.
-- **Orden para publicar:** fusionar la PR 77 y después esta rama. La base ya está lista.
+- **Para publicar:** fusionar la PR 78. La base ya está lista.
 - **Visto de paso, sin tocar:** a 320 px de ancho, «CESTA» se corta en la cabecera de toda la tienda (ya pasaba). `atelier-dev` tiene aplicada `20261209120000_control_milestones`, de la PR 74, que sigue abierta.
 - **Para el titular:** los productos, con los datos de su envase y sus fotos; las condiciones de venta, que hoy hablan solo de perfumes (LEGAL.md); y ver los dos vídeos en un teléfono real.
 

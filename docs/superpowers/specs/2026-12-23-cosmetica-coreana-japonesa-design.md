@@ -9,7 +9,7 @@ La tienda venderá más adelante cosmética coreana y japonesa. Hace falta su se
 ## 2. Qué es y qué no es
 
 - **Es:** sección pública en es/ca/en, ficha propia, alta y edición en el panel, y que cesta, pago, existencias, precios, búsqueda, sitemap y feed funcionen con esos productos.
-- **No es:** cargar productos. No hay ninguno todavía y no se inventan (CLAUDE.md): la sección dice que la selección se está preparando y no enseña nada de relleno.
+- **No es:** cargar productos. No hay ninguno todavía y no se inventan (CLAUDE.md): la sección pone «Próximamente… ven a descubrirlos a nuestra tienda» y no enseña nada de relleno.
 - **Sería un fracaso** que un sérum apareciera como «fragancia» en la colección, en las casas o en el recorrido olfativo, o que la sección pareciera otra tienda.
 
 ## 3. Concepto
@@ -32,7 +32,7 @@ El vídeo dura 8 s, se ve una vez, se puede parar y con «reducir movimiento» s
 | Datos                  | Columnas en `products` (`category` y las propias de la cosmética) | Tabla de productos aparte: duplicaría formatos, precios, stock, pedidos y envíos. Tabla satélite: si su lectura falla, un sérum se vería como perfume. |
 | Animación              | Vídeo calculado en Blender (§210)                                 | SVG + CSS: fue la primera versión, plana para lo que se buscaba. three.js: ni la piel ni el líquido saldrían realistas en el navegador.                |
 | URL                    | `/cosmetica` y `/cosmetica/[slug]`; una URL cruzada redirige      | Reutilizar `/perfume/[slug]`: miente en la URL y en los metadatos.                                                                                     |
-| Sin stock de productos | Sección visible con «en preparación» y el Club                    | Ocultarla con una variable: el usuario la quiere en la tienda ya. Fuera del sitemap hasta que haya algún producto.                                     |
+| Sin stock de productos | Sección visible con «Próximamente…» y el Club                     | Ocultarla con una variable: el usuario la quiere en la tienda ya. Fuera del sitemap hasta que haya algún producto.                                     |
 
 ## 5. Datos
 

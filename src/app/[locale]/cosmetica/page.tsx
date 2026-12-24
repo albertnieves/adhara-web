@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { availableFirst, soldOutProductIds } from '@/modules/catalog';
 import { getAvailability, listCosmetics } from '@/modules/catalog/server';
+import { STORE_DEFAULTS, storeContent } from '@/modules/content';
+import { readStoreContent } from '@/modules/content/server';
 import { checkoutEnabled } from '@/modules/checkout/server';
 import { alternatesMetadata } from '@/modules/i18n/metadata';
 import { requireLocale } from '@/modules/i18n/server';
 import { NewsletterSection } from '@/modules/newsletter/server';
-import { CosmeticsSection } from '@/modules/storefront';
+import { CosmeticsSection, StoreVisit } from '@/modules/storefront';
 
 export const revalidate = 300;
 
@@ -41,7 +43,12 @@ export default async function Cosmetics({
 }) {
   const { locale } = await params;
   requireLocale(locale);
-  const published = await listCosmetics(locale);
+  const [t, published] = await Promise.all([
+    getTranslations('cosmetics'),
+    listCosmetics(locale),
+  ]);
+  const store =
+    published.length === 0 ? await readStoreContent('store', 'es') : null;
   // Con la venta encendida, los agotados van al final y lo dicen (§195).
   const soldOut = checkoutEnabled()
     ? soldOutProductIds(
@@ -55,6 +62,13 @@ export default async function Cosmetics({
         <CosmeticsSection
           products={availableFirst(published, soldOut)}
           soldOut={[...soldOut]}
+          soon={
+            <StoreVisit
+              store={store ? storeContent.parse(store.payload) : STORE_DEFAULTS}
+              title={t('soonTitle')}
+              body={t('soonBody')}
+            />
+          }
         />
       </main>
       <NewsletterSection />

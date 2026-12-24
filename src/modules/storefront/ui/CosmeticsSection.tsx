@@ -1,8 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
-import { EmptyState, Heading, buttonClass } from '@/components/ui';
+import { Heading } from '@/components/ui';
 import type {
   Cosmetic,
   RoutineFilter,
@@ -10,7 +11,6 @@ import type {
   StorefrontProduct,
 } from '@/modules/catalog';
 import { ROUTINE_STEPS, matchesRoutine } from '@/modules/catalog';
-import { Link } from '@/modules/i18n';
 import { CosmeticsBrowser } from './CosmeticsBrowser';
 import { RisingWords } from './Hero';
 import { SerumFilm } from './SerumFilm';
@@ -18,20 +18,23 @@ import { SerumFilm } from './SerumFilm';
 /**
  * Sección de cosmética coreana y japonesa (DECISIONS §209 y §210): el vídeo de
  * la gota de sérum, los pasos de la rutina, que son su índice, y debajo los
- * productos. Pulsar un paso filtra. Sin productos, los pasos son texto y la
- * sección dice que se está preparando.
+ * productos. Pulsar un paso filtra. Sin productos, los pasos son texto y en su
+ * lugar va `soon`: próximamente, y dónde está la tienda.
  */
 export function CosmeticsSection({
   products,
   soldOut = [],
+  soon,
 }: {
   products: Cosmetic<StorefrontProduct>[];
   soldOut?: string[];
+  soon: ReactNode;
 }) {
   const t = useTranslations('cosmetics');
   const [filter, setFilter] = useState<RoutineFilter | null>(null);
   const [pointed, setPointed] = useState<RoutineStep | null>(null);
   const list = useRef<HTMLElement>(null);
+  const empty = products.length === 0;
   const active = pointed ?? (filter === 'extra' ? null : filter);
 
   const choose = (step: RoutineStep) => {
@@ -52,7 +55,7 @@ export function CosmeticsSection({
             className="cosmetics-rise text-fg-muted lg:text-fg mt-5 max-w-md text-lg leading-relaxed lg:mt-8"
             style={{ animationDelay: '0.7s' }}
           >
-            {t('lead')}
+            {t(empty ? 'soonLead' : 'lead')}
           </p>
         </div>
 
@@ -123,34 +126,26 @@ export function CosmeticsSection({
         </ol>
       </section>
 
-      <section
-        ref={list}
-        tabIndex={-1}
-        aria-labelledby="cosmetica-productos"
-        className="mx-auto max-w-[90rem] scroll-mt-18 px-5 pt-16 pb-28 outline-none sm:px-10 sm:pt-20 sm:pb-36"
-      >
-        <h2 id="cosmetica-productos" className="sr-only">
-          {t('products')}
-        </h2>
-        {products.length === 0 ? (
-          <EmptyState
-            title={t('empty')}
-            description={t('emptyLead')}
-            action={
-              <Link href="/catalogo" className={buttonClass('primary')}>
-                {t('emptyCta')}
-              </Link>
-            }
-          />
-        ) : (
+      {empty ? (
+        soon
+      ) : (
+        <section
+          ref={list}
+          tabIndex={-1}
+          aria-labelledby="cosmetica-productos"
+          className="mx-auto max-w-[90rem] scroll-mt-18 px-5 pt-16 pb-28 outline-none sm:px-10 sm:pt-20 sm:pb-36"
+        >
+          <h2 id="cosmetica-productos" className="sr-only">
+            {t('products')}
+          </h2>
           <CosmeticsBrowser
             products={products}
             soldOut={soldOut}
             step={filter}
             onStep={setFilter}
           />
-        )}
-      </section>
+        </section>
+      )}
     </div>
   );
 }

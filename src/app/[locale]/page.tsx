@@ -11,6 +11,7 @@ import {
 import {
   getAvailability,
   listScentProfiles,
+  listCosmetics,
   listStorefrontProducts,
 } from '@/modules/catalog/server';
 import { checkoutEnabled } from '@/modules/checkout/server';
@@ -58,16 +59,17 @@ export default async function Home({
   params: Promise<{ locale: string }>;
 }) {
   const locale = requireLocale((await params).locale);
-  const [t, tCatalog, products, profiles, editorial, store] = await Promise.all(
-    [
+  const [t, tCatalog, products, cosmetics, profiles, editorial, store] =
+    await Promise.all([
       getTranslations('home'),
       getTranslations('catalog'),
       listStorefrontProducts(locale),
+      listCosmetics(locale),
       listScentProfiles(),
       readStoreContent('home', locale),
       readStoreContent('store', 'es'),
-    ],
-  );
+    ]);
+  const hasCosmetics = cosmetics.length > 0;
   const content = editorial ? homeContent.parse(editorial.payload) : null;
   const details = store ? storeContent.parse(store.payload) : STORE_DEFAULTS;
   // Con la venta encendida, lo agotado no abre la portada (§195): la selección
@@ -226,7 +228,7 @@ export default async function Home({
                 {t('cosmeticsTitle')}
               </Heading>
               <p className="text-fg-muted mt-6 text-lg leading-relaxed">
-                {t('cosmeticsBody')}
+                {t(hasCosmetics ? 'cosmeticsBody' : 'cosmeticsSoon')}
               </p>
               <Link
                 href="/cosmetica"
@@ -240,6 +242,7 @@ export default async function Home({
 
         <StoreVisit
           store={details}
+          title={t('storeTitle')}
           body={content?.storeBody ?? t('storeBody')}
         />
 
