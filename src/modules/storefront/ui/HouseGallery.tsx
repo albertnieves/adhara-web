@@ -100,7 +100,8 @@ export function HouseGallery({
               className="group block"
             >
               <span className="bg-stage relative block aspect-[3/4] overflow-hidden rounded-t-full">
-                <span className="absolute inset-0 block transition-transform duration-1000 ease-(--ease-luxe) group-hover:scale-105 group-focus-visible:scale-105">
+                {/* Fondo propio: al ampliarse, la capa se aísla y multiply lo necesita dentro. */}
+                <span className="bg-stage absolute inset-0 block transition-transform duration-1000 ease-(--ease-luxe) group-hover:scale-105 group-focus-visible:scale-105">
                   <ProductImage
                     media={house.media}
                     alt=""

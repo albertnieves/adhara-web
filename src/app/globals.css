@@ -181,6 +181,20 @@
     --color-success: #94c2a0;
     --color-warning: #e2b66c;
   }
+  /* Vuelta al tono claro dentro de una sección oscura (final de la portada). */
+  [data-tone='light'] {
+    --color-surface: var(--color-ivory);
+    --color-surface-raised: var(--color-paper);
+    --color-surface-sunken: var(--color-sand);
+    --color-fg: var(--color-ink);
+    --color-fg-muted: var(--color-smoke);
+    --color-fg-inverse: var(--color-ivory);
+    --color-border: var(--color-line);
+    --color-border-strong: var(--color-line-strong);
+    --color-accent: var(--color-gold);
+    --color-accent-fg: var(--color-gold-deep);
+    --color-focus: var(--color-gold-deep);
+  }
   [data-tone='oud'] {
     --color-surface: var(--color-oud);
   }
@@ -416,6 +430,224 @@
     from {
       opacity: 0;
       transform: scale(0.6);
+    }
+  }
+
+  /* Control del tiempo de «La experiencia»: una línea y un sol que se arrastra. */
+  .time-range {
+    height: 2.75rem;
+    appearance: none;
+    background: linear-gradient(
+        var(--color-border-strong),
+        var(--color-border-strong)
+      )
+      center / 100% 1px no-repeat;
+    cursor: grab;
+  }
+  .time-range:active {
+    cursor: grabbing;
+  }
+  .time-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-fg);
+  }
+  .time-range::-moz-range-thumb {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-fg);
+  }
+
+  /*
+   * Secuencia de la portada (HeroFilm, DECISIONS §206). Lo de fuera de la
+   * consulta es la versión quieta: la noche con el titular, los textos
+   * seguidos y el frasco terminado, para quien pide menos movimiento o no
+   * tiene JavaScript. Dentro, el vídeo llena una pantalla y los textos entran
+   * y salen con el valor `--cue` que escribe film-player.ts.
+   */
+  .film,
+  .film-stage {
+    position: relative;
+  }
+  .film-picture {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: 100svh;
+    object-fit: cover;
+    object-position: 64% 82%;
+  }
+  .film-video,
+  .film-control,
+  .film-motion-only {
+    display: none;
+  }
+  .film-cue {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .film-cue[data-cue-in='0'],
+  .film-dawn {
+    min-height: 100svh;
+  }
+  .film-copy {
+    position: relative;
+    width: min(100%, 90rem);
+    margin-inline: auto;
+    padding: 6rem 1.25rem 3rem;
+  }
+  .film-still {
+    position: absolute;
+    inset: 0;
+  }
+  /* Velos: noche o arena del lado del texto, nunca sobre el frasco. */
+  .film-dawn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--color-surface) 78%, transparent),
+      transparent 52%
+    );
+  }
+  .film-dawn .film-copy {
+    z-index: 2;
+  }
+  @media (min-width: 40rem) {
+    .film-copy {
+      padding-inline: 2.5rem;
+    }
+  }
+  @media (min-aspect-ratio: 1/1) {
+    .film-copy > * {
+      max-width: 40%;
+    }
+  }
+  /* Entre cuadrado y 3:2 el encuadre corre a la derecha para dejar sitio. */
+  @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+    .film-picture {
+      object-position: 34% 82%;
+    }
+    .film-copy > * {
+      max-width: 42%;
+    }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .film-picture {
+      object-position: 50% 30%;
+    }
+    .film-cue {
+      align-items: flex-end;
+    }
+    .film-copy {
+      padding-bottom: 5.5rem;
+    }
+    .film-cue[data-cue-in='0']::before,
+    .film-dawn::before {
+      content: '';
+      position: absolute;
+      inset: 35% 0 0;
+      background: linear-gradient(
+        0deg,
+        var(--color-surface) 12%,
+        color-mix(in oklab, var(--color-surface) 82%, transparent) 55%,
+        transparent
+      );
+    }
+  }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .film-stage {
+      height: 100svh;
+      min-height: 34rem;
+      overflow: clip;
+    }
+    .film-picture {
+      height: 100%;
+    }
+    .film-video {
+      display: block;
+      opacity: 0;
+    }
+    .film-video[data-ready] {
+      opacity: 1;
+    }
+    /* Sobre la noche en claro y sobre el amanecer en tinta, como los textos. */
+    .film-control:not([hidden]) {
+      position: absolute;
+      right: 1.25rem;
+      bottom: 1rem;
+      z-index: 3;
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+    .film-motion-only {
+      display: revert;
+    }
+    .film-still {
+      display: none;
+    }
+    .film[data-film='end'] .film-still {
+      display: block;
+    }
+    .film-cue {
+      position: absolute;
+      inset: 0;
+      opacity: var(--cue, 0);
+    }
+    .film-cue[data-cue-in='0'] {
+      opacity: var(--cue, 1);
+    }
+    .film-cue:not([data-shown='yes']) {
+      pointer-events: none;
+    }
+    .film-cue > .film-copy {
+      transform: translateY(calc((1 - var(--cue, 1)) * 1.25rem));
+    }
+    .film-line {
+      opacity: var(--cue, 0);
+    }
+    /* La secuencia termina en el beige de la página. */
+    .film-dawn::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 22%;
+      background: linear-gradient(0deg, var(--color-surface), transparent);
+    }
+    /* Con ratón, la secuencia avanza en poco más de una pantalla de scroll. */
+    @media (min-aspect-ratio: 1001/1000) and (hover: hover) and (pointer: fine) {
+      .film {
+        height: 230svh;
+      }
+      .film-stage {
+        position: sticky;
+        top: 0;
+      }
+    }
+    @media (max-aspect-ratio: 1/1) {
+      .film-night::before {
+        content: '';
+        position: absolute;
+        inset: 35% 0 0;
+        background: linear-gradient(
+          0deg,
+          var(--color-surface) 12%,
+          color-mix(in oklab, var(--color-surface) 80%, transparent) 55%,
+          transparent
+        );
+      }
     }
   }
 }

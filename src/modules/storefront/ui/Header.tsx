@@ -3,12 +3,13 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Eyebrow, Icon, SearchField } from '@/components/ui';
 import { AccountLink } from '@/modules/account/ui';
 import { Logo } from '@/modules/brand';
 import { CartLink } from '@/modules/checkout/ui';
 import { Link, routing, usePathname, useRouter } from '@/modules/i18n';
+import { getFilmTone, subscribeFilmTone } from '../domain/film-tone';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -65,6 +66,8 @@ export function Header({
   const overlayPage = pathname === '/';
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  // Mientras pasa la secuencia de la portada, la cabecera va sobre ella.
+  const film = useSyncExternalStore(subscribeFilmTone, getFilmTone, () => null);
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 32);
@@ -87,16 +90,16 @@ export function Header({
     };
   }, [open]);
 
-  const transparent = overlayPage && !scrolled && !open;
+  const transparent = overlayPage && !open && (film !== null || !scrolled);
 
   return (
     <>
       <header
-        // Sobre el vídeo de la portada, los semánticos del tono oscuro.
-        data-tone={transparent ? 'dark' : undefined}
+        // Sobre la portada, claro de noche y tinta al amanecer.
+        data-tone={transparent && film !== 'dawn' ? 'dark' : undefined}
         className={`text-fg fixed inset-x-0 top-0 z-40 border-b transition-[background-color,color,border-color,backdrop-filter] duration-700 ease-(--ease-luxe) ${
           transparent
-            ? 'border-transparent bg-transparent'
+            ? 'from-surface/70 border-transparent bg-linear-to-b to-transparent bg-no-repeat'
             : 'border-border bg-surface/85 backdrop-blur-md'
         }`}
       >

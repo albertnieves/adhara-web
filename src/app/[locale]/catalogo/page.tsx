@@ -65,7 +65,7 @@ export default async function Catalog({
               <RisingWords text={t('title')} delay={0.1} />
             </Heading>
             {products.length > 0 && (
-              <Reveal delay={0.5}>
+              <Reveal delay={0.2}>
                 <p className="text-fg-muted mt-8 text-lg leading-relaxed">
                   {t('summary', { count: products.length, brands })}
                 </p>

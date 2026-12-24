@@ -1,5 +1,18 @@
 # Estado real — 22/12/2026
 
+## Portada nueva: del alambique al frasco (22/12)
+
+Rama `claude/beautiful-cori-f45mt5`. A petición del usuario: quitar el carrusel 3D, cambiar «La experiencia» y rediseñar lo que ve la gente, empezando por una animación realista del perfume. Decisiones §206 a §208.
+
+- **Portada:** vídeo mudo (gota, llenado y frasco de Khamrah al amanecer) que en ordenador avanza con un scroll corto y en móvil se reproduce solo, con botón de pausa; termina en el perfume, con su precio y el enlace a la ficha. Se cambia de protagonista con [scripts/film/README.md](../scripts/film/README.md).
+- **«La experiencia»:** qué se huele de un perfume a cada hora, con las notas de su ficha y un control de tiempo.
+- **También:** selección de seis perfumes, entrada por familias olfativas, tienda física con «Cómo llegar», cabecera que cambia de tono con el cielo y recreaciones a toda la vitrina en las rejillas.
+- **Retirado:** carrusel 3D (`HeroCarousel`, `modules/unboxing/carousel`), sus textos y pruebas. La vista 3D de la ficha sigue igual.
+- **Sin cambios** en datos, migraciones ni variables. Contra `atelier-dev`, solo lecturas.
+- **Comprobado en local** (Node 22, build contra `atelier-dev`, solo lecturas), con los vídeos definitivos y `main` incorporado: tipos, lint, build y 1460 unitarias, correctos. Tienda pública: 129 E2E correctas y un fallo, el filtro de `catalog-motion`, que necesita la marca de prueba de la CI. Lighthouse de la portada, dentro de presupuesto: móvil LCP 2,4 s, TBT 545 ms, CLS 0, 780 KB; escritorio LCP 0,3 s, 837 KB más 4,2 MB de vídeo, que se piden con la página ya cargada; accesibilidad 100 en los dos. Sin ejecutar: pgTAP, E2E del panel (sin Docker aquí) y las que envían formularios (la base es la real).
+- **Pendiente:** el manual (`modules/manual/domain/chapters/contenido.ts`) dice que la imagen editorial no se ve «mientras la portada enseñe el carrusel 3D»; ahora es el vídeo. Cambiarlo junto con `pnpm manual`, que necesita Supabase local.
+- **Para el titular:** ver la portada en un móvil real (fluidez). Khamrah, confirmado como protagonista (22/12).
+
 ## Fotos reales de los que faltaban (22/12)
 
 Rama `claude/fotos-que-faltan`. Decisión §205. 34 fotos de 21 perfumes; seis recreaciones de IA retiradas; 15 borradores listos para publicar.

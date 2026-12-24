@@ -35,20 +35,9 @@ type Page = {
 
 /** Una página de cada plantilla de la tienda. */
 const PAGES: Page[] = [
-  // Con un perfume con escena (lighthouse.sql) la portada es el carrusel 3D.
-  // El navegador de la CI no tiene tarjeta gráfica: se ven las fotos y
-  // three.js no se descarga (§199).
+  // Con el protagonista de lighthouse.sql la portada abre con su vídeo
+  // (§207–208), que se pide con la página ya cargada: va con su propio límite.
   { name: 'Portada', path: '/es' },
-  // La misma portada como la ve un visitante con tarjeta gráfica (`?3d`):
-  // three.js y las texturas llegan después de cargar. Los tiempos no valen
-  // aquí (la escena se pinta sin GPU, a saltos), así que solo cuentan los
-  // pesos y el CLS: que el lienzo no mueva nada al aparecer.
-  {
-    name: 'Portada con 3D',
-    path: '/es?3d',
-    weightOnly: { scriptKB: 650, totalKB: 1800 },
-    factors: ['móvil'],
-  },
   { name: 'Colección', path: '/es/catalogo' },
   // Perfume con escena 3D (tests/fixtures/lighthouse.sql): three.js no se
   // descarga hasta pulsar «Abrir la caja en 3D».
@@ -61,7 +50,9 @@ const PAGES: Page[] = [
 type Factor = 'móvil' | 'escritorio';
 type Budget = {
   scriptKB: number;
+  /** Todo menos el vídeo. */
   totalKB: number;
+  mediaKB: number;
   cls: number;
   lcpMs: number;
   tbtMs: number;
@@ -79,6 +70,7 @@ const BUDGETS: Record<Factor, Budget> = {
   móvil: {
     scriptKB: 330,
     totalKB: 900,
+    mediaKB: 2000,
     cls: 0.1,
     lcpMs: 4000,
     tbtMs: 1200,
@@ -87,6 +79,7 @@ const BUDGETS: Record<Factor, Budget> = {
   escritorio: {
     scriptKB: 330,
     totalKB: 900,
+    mediaKB: 4500,
     cls: 0.1,
     lcpMs: 2500,
     tbtMs: 300,
@@ -107,6 +100,7 @@ type Measure = {
   cls: number;
   script: number;
   total: number;
+  media: number;
 };
 
 function numeric(lhr: Result, id: string) {
@@ -129,6 +123,8 @@ function overBudget(m: Measure, budget: Budget) {
       `JavaScript ${Math.round(m.script)} KB > ${budget.scriptKB} KB`,
     m.total > budget.totalKB &&
       `total ${Math.round(m.total)} KB > ${budget.totalKB} KB`,
+    m.media > budget.mediaKB &&
+      `vídeo ${Math.round(m.media)} KB > ${budget.mediaKB} KB`,
     !(m.cls <= budget.cls) && `CLS ${m.cls.toFixed(3)} > ${budget.cls}`,
     accessibility < budget.accessibility &&
       `accesibilidad ${Math.round(accessibility * 100)} < ${budget.accessibility * 100}`,
@@ -199,7 +195,8 @@ try {
       tbt: numeric(lhr, 'total-blocking-time'),
       cls: numeric(lhr, 'cumulative-layout-shift'),
       script: transferKB(lhr, 'script'),
-      total: transferKB(lhr, 'total'),
+      total: transferKB(lhr, 'total') - transferKB(lhr, 'media'),
+      media: transferKB(lhr, 'media'),
     };
   };
 
