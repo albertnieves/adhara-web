@@ -1,4 +1,17 @@
-# Estado real — 23/12/2026
+# Estado real — 24/12/2026
+
+## Panel: fotos, fluidez y solapes (24/12)
+
+Rama `claude/blissful-lamport-hp2wou`, sobre `main` con la portada (PR 77) y la cosmética (PR 78) ya dentro. Decisiones §211 y §212. Sin migraciones, variables ni librerías nuevas; contra `atelier-dev`, solo lecturas.
+
+- **Fotos** junto al nombre en Inventario, Catálogo (también en el móvil), Mostrador, Movimientos, Reposición, Pedidos, Cambiar precios, buscadores de perfumes e Inicio. Contenido enseña los «Perfumes de la portada».
+- **Fluidez:** Catálogo e Inventario van de 50 en 50; Catálogo pasa de 3,2 MB a 0,2 MB de página con los 560 productos. Aviso de carga en menú, filtros y páginas.
+- **Solapes corregidos:** el panel lateral se vaciaba al cerrarse, los avisos quedaban detrás de lo abierto, la página se movía por debajo, la tabla de Inventario cortaba sus botones entre 768 y 1279 px, y en el móvil una casilla de Lotes de descuento pisaba su ayuda. La cabecera del panel queda fija en móvil y tableta.
+- **Búsqueda** por palabras sueltas, en cualquier orden y sin tildes, en Catálogo e Inventario.
+- **Manual** regenerado (3,9 MB; el límite son 4).
+- **Comprobado en local** (Node 22): lint, tipos, formato, secretos, 1511 unitarias y build; pgTAP, 1223; tienda pública, 377 correctas y 81 omitidas; panel con sesión, 81 de 81. **Sin comprobar:** un teléfono real y la velocidad ya desplegado.
+- **Para publicar:** fusionar la rama. No necesita nada en la base.
+- **PR abiertas:** la 74 y la 39 tienen conflictos con `main` desde antes, y esta rama no añade archivos a la lista.
 
 ## Cosmética coreana y japonesa (23/12)
 

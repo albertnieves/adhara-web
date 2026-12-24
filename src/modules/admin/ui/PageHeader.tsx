@@ -17,7 +17,9 @@ export function PageHeader({
           {title}
         </Heading>
       </div>
-      {children && <div className="flex flex-wrap gap-3">{children}</div>}
+      {children && (
+        <div className="flex flex-wrap gap-3 sm:justify-end">{children}</div>
+      )}
     </header>
   );
 }
