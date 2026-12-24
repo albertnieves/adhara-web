@@ -114,6 +114,10 @@ test('se crea en borrador y se publica con los datos del envase', async ({
   await page.goto(`/admin/catalogo/${id}`);
   await page.getByRole('button', { name: 'Retirar de la tienda' }).click();
   await expect.poll(async () => (await read())?.status).toBe('draft');
+  // Hasta que la ficha se refresca, guardar da conflicto de edición.
+  await expect(
+    page.getByRole('button', { name: 'Publicar en la tienda' }),
+  ).toBeVisible();
 
   // Al pasarla a perfume se vacían los datos de cosmética, y al revés.
   await main.getByLabel('Tipo de producto').selectOption('perfume');
