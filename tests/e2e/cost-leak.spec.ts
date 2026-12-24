@@ -17,6 +17,9 @@ const PUBLIC_PATHS = [
   '/en/catalog',
   '/es/casas',
   '/es/perfume/no-existe',
+  '/es/cosmetica',
+  '/ca/cosmetica',
+  '/en/cosmetics',
 ];
 
 for (const path of PUBLIC_PATHS) {
@@ -69,6 +72,9 @@ test.describe('coste centinela', () => {
     '/ca/perfum/perfume-centinela',
     '/en/fragrance/perfume-centinela',
     '/es/casas/marca-centinela',
+    '/es/cosmetica/serum-de-prueba',
+    '/en/cosmetics/serum-de-prueba',
+    '/es/buscar?q=prueba',
     '/api/health',
     '/api/health?check=readiness',
     '/robots.txt',

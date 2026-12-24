@@ -1,10 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Eyebrow, Heading } from '@/components/ui';
-import {
-  listScentProfiles,
-  listStorefrontProducts,
-} from '@/modules/catalog/server';
+import { listAllProducts, listScentProfiles } from '@/modules/catalog/server';
 import { alternatesMetadata } from '@/modules/i18n/metadata';
 import { requireLocale } from '@/modules/i18n/server';
 import { Reveal, SiteSearch } from '@/modules/storefront';
@@ -39,14 +36,23 @@ export default async function SearchPage({
 }) {
   const { locale } = await params;
   requireLocale(locale);
-  const [t, products, profiles] = await Promise.all([
+  const [t, tCosmetics, products, profiles] = await Promise.all([
     getTranslations('search'),
-    listStorefrontProducts(locale),
+    getTranslations('cosmetics'),
+    listAllProducts(locale),
     listScentProfiles(),
   ]);
   const documents = products.map((product) => ({
     product,
     profile: profiles[product.id] ?? null,
+    // Una cosmética se encuentra también por su tipo y su país (§209).
+    keywords: product.cosmetic
+      ? [
+          product.cosmetic.type && tCosmetics(`type.${product.cosmetic.type}`),
+          product.cosmetic.origin &&
+            tCosmetics(`origin.${product.cosmetic.origin}`),
+        ].filter((word): word is string => Boolean(word))
+      : [],
   }));
   return (
     <main className="mx-auto max-w-[90rem] px-5 pt-36 pb-32 sm:px-10 sm:pt-44">

@@ -5,13 +5,19 @@ import { createSupabasePublicClient } from '@/lib/supabase/public';
 import { fetchAll } from '@/lib/supabase/paginate';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type { Availability, StorefrontProduct } from '../domain/product';
+import type { Cosmetic, CosmeticLabel } from '../domain/cosmetics';
+import {
+  isCosmetic,
+  toCosmeticLabel,
+  toCosmeticProfile,
+} from '../domain/cosmetics';
 import { AVAILABILITY, isAudience, isConcentration } from '../domain/product';
 import { withGeneratedProductImage } from '../domain/generated-product-images';
 import type { ScentProfile } from '../domain/scent';
 import { toScentProfile } from '../domain/scent';
 
 /*
- * Lecturas de la tienda con el cliente anónimo: RLS solo devuelve perfumes
+ * Lecturas de la tienda con el cliente anónimo: RLS solo devuelve productos
  * publicados, sus formatos activos, textos e imágenes. Sin Supabase configurado
  * (CI, local sin .env) la tienda muestra la colección vacía.
  *
@@ -22,7 +28,7 @@ import { toScentProfile } from '../domain/scent';
  */
 
 const PRODUCT_SELECT =
-  'id, slug, name, concentration, audience, featured, position, unboxing_scene, brand:brands!inner(slug, name), variants:product_variants(id, label, size_ml, retail_price_cents, compare_at_price_cents, position), media:product_media(url, alt, role, origin, provisional, position), translations:product_translations(locale, tagline, description)';
+  'id, slug, name, concentration, audience, featured, position, unboxing_scene, category, origin, cosmetic_type, skin_types, ingredients, pao_months, brand:brands!inner(slug, name), variants:product_variants(id, label, size_ml, retail_price_cents, compare_at_price_cents, position), media:product_media(url, alt, role, origin, provisional, position), translations:product_translations(locale, tagline, description)';
 
 type Row = {
   id: string;
@@ -33,6 +39,12 @@ type Row = {
   featured: boolean;
   position: number;
   unboxing_scene: string | null;
+  category: string;
+  origin: string | null;
+  cosmetic_type: string | null;
+  skin_types: string[];
+  ingredients: string | null;
+  pao_months: number | null;
   brand: { slug: string; name: string } | null;
   variants: {
     id: string;
@@ -71,6 +83,7 @@ function toProduct(row: Row, locale: string): StorefrontProduct {
     featured: row.featured,
     position: row.position,
     unboxingScene: row.unboxing_scene,
+    cosmetic: toCosmeticProfile(row),
     tagline: text?.tagline ?? null,
     description: text?.description ?? null,
     translatedLocales: row.translations
@@ -117,7 +130,8 @@ async function storefrontSource() {
   return supabase ? { supabase, statuses: PUBLIC_STATUSES } : null;
 }
 
-export const listStorefrontProducts = cache(
+/** Todo lo que la tienda enseña: perfumes y cosmética (la búsqueda). */
+export const listAllProducts = cache(
   async (locale: string): Promise<StorefrontProduct[]> => {
     const source = await storefrontSource();
     if (!source) return [];
@@ -141,6 +155,25 @@ export const listStorefrontProducts = cache(
     }
   },
 );
+
+/**
+ * La colección: solo perfumes. La cosmética tiene su sección (§209) y no sale
+ * en la portada, las casas, el catálogo olfativo ni el recorrido.
+ */
+export async function listStorefrontProducts(
+  locale: string,
+): Promise<StorefrontProduct[]> {
+  return (await listAllProducts(locale)).filter(
+    (product) => !isCosmetic(product),
+  );
+}
+
+/** Cosmética coreana y japonesa (§209). */
+export async function listCosmetics(
+  locale: string,
+): Promise<Cosmetic<StorefrontProduct>[]> {
+  return (await listAllProducts(locale)).filter(isCosmetic);
+}
 
 /**
  * Lo publicado con el cliente anónimo, sin mirar Draft Mode: para lo que sale
@@ -176,12 +209,35 @@ export const getStorefrontProduct = cache(
       .eq('slug', slug)
       .maybeSingle();
     if (error) {
-      console.error('[catalog] no se pudo leer el perfume', error.message);
+      console.error('[catalog] no se pudo leer el producto', error.message);
       return null;
     }
     return data ? withGeneratedProductImage(toProduct(data, locale)) : null;
   },
 );
+
+/**
+ * Modo de empleo, advertencias y persona responsable de una cosmética. Aparte
+ * de `PRODUCT_SELECT`: son textos largos y las rejillas no los usan.
+ */
+export async function getCosmeticLabel(
+  productId: string,
+  locale: string,
+): Promise<CosmeticLabel | null> {
+  const source = await storefrontSource();
+  if (!source) return null;
+  const { data, error } = await source.supabase
+    .from('products')
+    .select(
+      'responsible_person, translations:product_translations(locale, usage, warnings)',
+    )
+    .in('status', source.statuses)
+    .eq('id', productId)
+    .maybeSingle();
+  // Sin las advertencias no se enseña la ficha a medias: que falle y reintente.
+  if (error) throw new Error(`No se pudo leer la etiqueta: ${error.message}`);
+  return data ? toCosmeticLabel(data, locale) : null;
+}
 
 /** Estado de disponibilidad por formato (nunca unidades exactas). */
 export async function getAvailability(

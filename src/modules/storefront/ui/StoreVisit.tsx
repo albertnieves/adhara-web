@@ -10,9 +10,11 @@ import { Reveal } from './Reveal';
  */
 export function StoreVisit({
   store,
+  title,
   body,
 }: {
   store: StoreContent;
+  title: string;
   body: string;
 }) {
   const t = useTranslations('home');
@@ -28,7 +30,7 @@ export function StoreVisit({
       <Reveal className="relative mx-auto grid max-w-[90rem] gap-x-16 gap-y-12 px-5 py-24 sm:px-10 sm:py-32 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
         <div>
           <Heading level={2} size="h1" id="tienda-titulo">
-            {t('storeTitle')}
+            {title}
           </Heading>
           <p className="text-fg-muted mt-6 max-w-lg text-lg leading-relaxed">
             {body}

@@ -64,6 +64,7 @@ export function Header({
   const router = useRouter();
   const reduced = useReducedMotion();
   const overlayPage = pathname === '/';
+  const cosmetics = pathname.startsWith('/cosmetica');
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   // Mientras pasa la secuencia de la portada, la cabecera va sobre ella.
@@ -95,8 +96,17 @@ export function Header({
   return (
     <>
       <header
-        // Sobre la portada, claro de noche y tinta al amanecer.
-        data-tone={transparent && film !== 'dawn' ? 'dark' : undefined}
+        // Sobre la portada, claro de noche y tinta al amanecer; en la cosmética,
+        // los semánticos de su tono (§209).
+        data-tone={
+          transparent
+            ? film !== 'dawn'
+              ? 'dark'
+              : undefined
+            : cosmetics
+              ? 'celadon'
+              : undefined
+        }
         className={`text-fg fixed inset-x-0 top-0 z-40 border-b transition-[background-color,color,border-color,backdrop-filter] duration-700 ease-(--ease-luxe) ${
           transparent
             ? 'from-surface/70 border-transparent bg-linear-to-b to-transparent bg-no-repeat'
@@ -106,7 +116,9 @@ export function Header({
         <div className="mx-auto grid h-18 max-w-[90rem] grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-10">
           <nav
             aria-label={t('menu')}
-            className="flex items-center gap-6 lg:gap-8"
+            // Juntos y con espaciado corto: el logotipo va centrado y los enlaces
+            // tienen que caber a su izquierda en los tres idiomas.
+            className="flex items-center gap-5 whitespace-nowrap 2xl:gap-8"
           >
             <button
               type="button"
@@ -121,24 +133,31 @@ export function Header({
             </button>
             <Link
               href="/catalogo"
-              className="link-underline text-2xs tracking-caps-lg hidden uppercase lg:inline"
+              className="link-underline text-2xs tracking-caps hidden uppercase lg:inline"
               aria-current={pathname === '/catalogo' ? 'page' : undefined}
             >
               {t('collection')}
             </Link>
             <Link
+              href="/cosmetica"
+              className="link-underline text-2xs tracking-caps hidden uppercase lg:inline"
+              aria-current={cosmetics ? 'page' : undefined}
+            >
+              {t('cosmetics')}
+            </Link>
+            <Link
               href="/catalogo-olfativo"
-              className="link-underline text-2xs tracking-caps-lg hidden uppercase lg:inline"
+              className="link-underline text-2xs tracking-caps hidden uppercase lg:inline"
               aria-current={
                 pathname.startsWith('/catalogo-olfativo') ? 'page' : undefined
               }
             >
               {t('scentCatalog')}
             </Link>
-            {/* Desde 1280 px: a 1024 px, en catalán, no cabía junto al logotipo. */}
+            {/* Desde 1280 px: a 1024 px, el cuarto enlace toca el logotipo. */}
             <Link
               href={{ pathname: '/', hash: 'experiencia' }}
-              className="link-underline text-2xs tracking-caps-lg hidden uppercase xl:inline"
+              className="link-underline text-2xs tracking-caps hidden uppercase xl:inline"
             >
               {t('experience')}
             </Link>
@@ -220,6 +239,7 @@ export function Header({
                     label: t('scentCatalog'),
                   },
                   { href: '/casas' as const, label: t('houses') },
+                  { href: '/cosmetica' as const, label: t('cosmetics') },
                   ...(account
                     ? [{ href: '/cuenta' as const, label: t('accountLabel') }]
                     : []),

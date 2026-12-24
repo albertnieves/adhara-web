@@ -86,6 +86,16 @@ const config: NextConfig = {
           },
         ],
       },
+      // Vídeos de las entradas: la carpeta lleva la versión, así que un año.
+      {
+        source: '/media/film/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
       ...indexingHeaders(),
       // Vídeo de la portada: la carpeta lleva la versión, así que un año.
       {

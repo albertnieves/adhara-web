@@ -6,12 +6,13 @@
  * tienen exactamente los mismos tokens.
  */
 
-export type ToneId = 'light' | 'dark' | 'oud' | 'indigo' | 'forest' | 'console';
+export type ToneId =
+  'light' | 'celadon' | 'dark' | 'oud' | 'indigo' | 'forest' | 'console';
 
 export type Tone = { id: ToneId; label: string; use: string };
 
 /**
- * Tonos: el claro por defecto, los oscuros de la tienda y el de la consola
+ * Tonos: el claro por defecto, el celadón de la cosmética, los oscuros de la tienda y el de la consola
  * del titular, todos con `data-tone`.
  */
 export const TONES: readonly Tone[] = [
@@ -19,6 +20,11 @@ export const TONES: readonly Tone[] = [
     id: 'light',
     label: 'Claro',
     use: 'Tono por defecto de la tienda y el panel.',
+  },
+  {
+    id: 'celadon',
+    label: 'Celadón',
+    use: 'Claro de la cosmética coreana y japonesa (§209): su sección, sus fichas y su banda en la portada.',
   },
   {
     id: 'dark',
@@ -89,6 +95,36 @@ export const PALETTE_COLORS: readonly ColorToken[] = [
     role: 'Índigo nocturno. Fondo del tono índigo (D3).',
   },
   { name: 'forest', role: 'Verde muy oscuro. Fondo del tono bosque (D3).' },
+  { name: 'celadon', role: 'Celadón. Fondo de la cosmética.' },
+  {
+    name: 'celadon-raised',
+    role: 'Celadón claro. Tarjetas y campos de la cosmética.',
+  },
+  {
+    name: 'celadon-sunken',
+    role: 'Celadón hundido. Bandas de la cosmética.',
+  },
+  {
+    name: 'celadon-stage',
+    role: 'Escenario celadón. Fondo de las fotos de cosmética.',
+  },
+  { name: 'celadon-line', role: 'Línea celadón. Separadores.' },
+  {
+    name: 'celadon-line-strong',
+    role: 'Línea celadón marcada. Bordes de controles y ondas de la gota.',
+  },
+  {
+    name: 'celadon-smoke',
+    role: 'Humo celadón. Texto atenuado de la cosmética.',
+  },
+  {
+    name: 'celadon-glaze',
+    role: 'Esmalte. Acento de la cosmética: la onda del paso elegido.',
+  },
+  {
+    name: 'celadon-deep',
+    role: 'Esmalte profundo. Texto de acento y foco de la cosmética.',
+  },
   { name: 'graphite', role: 'Grafito. Fondo del tono consola.' },
   {
     name: 'graphite-raised',
@@ -144,10 +180,14 @@ export type ContrastPair = {
   kind: ContrastKind;
 };
 
-/** Fondos de la matriz: las tres superficies y, en claro, arena y escenario. */
+/**
+ * Fondos de la matriz: las tres superficies y, donde hay fotos de producto, el
+ * escenario; en el claro, también la arena.
+ */
 export function backgroundsFor(tone: ToneId): string[] {
   const surfaces = ['surface', 'surface-raised', 'surface-sunken'];
-  return tone === 'light' ? [...surfaces, 'stage', 'sand'] : surfaces;
+  if (tone === 'light') return [...surfaces, 'stage', 'sand'];
+  return tone === 'celadon' ? [...surfaces, 'stage'] : surfaces;
 }
 
 /** Texto: 4,5:1 (WCAG 1.4.3). */
@@ -190,7 +230,7 @@ export function matrixPairs(tone: ToneId): ContrastPair[] {
 
 /**
  * Combinaciones fijas: texto inverso; los estados sobre su fondo suave en el
- * claro y en la consola (que define sus fondos suaves oscuros); y, en claro,
+ * claro, en el celadón y en la consola (que define sus fondos suaves oscuros); y, en claro,
  * los botones.
  */
 export function fixedPairs(tone: ToneId): ContrastPair[] {
@@ -206,7 +246,7 @@ export function fixedPairs(tone: ToneId): ContrastPair[] {
     text('success', 'success-soft'),
     text('warning', 'warning-soft'),
   ];
-  if (tone === 'console') return [inverse, ...states];
+  if (tone === 'console' || tone === 'celadon') return [inverse, ...states];
   if (tone !== 'light') return [inverse];
   return [
     inverse,

@@ -1,4 +1,6 @@
 import type { Availability, ProductMedia, StorefrontProduct } from './product';
+import type { CosmeticType } from './cosmetics';
+import { COSMETIC_TYPE_NAMES, ORIGIN_NAMES } from './cosmetics';
 import { CONCENTRATION_NAMES, variantLabel } from './product';
 
 /**
@@ -16,6 +18,52 @@ import { CONCENTRATION_NAMES, variantLabel } from './product';
 
 /** Health & Beauty > Personal Care > Cosmetics > Perfume & Cologne. */
 export const GOOGLE_PERFUME_CATEGORY = '479';
+
+/**
+ * Categorías de Google para la cosmética (§209), de su taxonomía pública. Lo
+ * que no tiene una propia va a la de cuidado de la piel o a la general.
+ */
+const GOOGLE_COSMETIC_CATEGORY: Record<CosmeticType, string> = {
+  cleanser: '2526', // Facial Cleansers
+  exfoliant: '567', // Skin Care
+  toner: '5976', // Toners & Astringents
+  essence: '567',
+  serum: '567',
+  mask: '6262', // Skin Care Masks & Peels
+  eye_care: '567',
+  moisturizer: '2592', // Lotion & Moisturizer
+  sunscreen: '2844', // Sunscreen
+  lip_care: '482', // Lip Balms & Treatments
+  makeup: '477', // Makeup
+  body: '474', // Bath & Body
+  hair: '486', // Hair Care
+  set: '473', // Cosmetics
+};
+
+export function googleCategory(
+  product: Pick<StorefrontProduct, 'cosmetic'>,
+): string {
+  if (!product.cosmetic) return GOOGLE_PERFUME_CATEGORY;
+  return product.cosmetic.type
+    ? GOOGLE_COSMETIC_CATEGORY[product.cosmetic.type]
+    : '473';
+}
+
+/** «Perfumes > Lattafa» o «Cosmética > Corea > Sérum > Marca». */
+function productType({ brand, cosmetic }: StorefrontProduct): string {
+  return (
+    cosmetic
+      ? [
+          'Cosmética',
+          cosmetic.origin && ORIGIN_NAMES[cosmetic.origin],
+          cosmetic.type && COSMETIC_TYPE_NAMES[cosmetic.type],
+          brand.name,
+        ]
+      : ['Perfumes', brand.name]
+  )
+    .filter(Boolean)
+    .join(' > ');
+}
 
 /** Fotos que se pueden enseñar como el producto real. */
 const FEED_ORIGINS = new Set<ProductMedia['origin']>([
@@ -37,6 +85,8 @@ export type FeedItem = {
   price: string;
   salePrice: string | null;
   brand: string;
+  /** Categoría de la taxonomía de Google. */
+  googleCategory: string;
   productType: string;
 };
 
@@ -131,7 +181,8 @@ export function merchantFeedItems(
         price: amount(before ?? price),
         salePrice: before ? amount(price) : null,
         brand: product.brand.name,
-        productType: `Perfumes > ${product.brand.name}`,
+        googleCategory: googleCategory(product),
+        productType: productType(product),
       };
     });
   });
@@ -172,7 +223,7 @@ export function merchantFeedXml(
         tag('g:sale_price', item.salePrice),
         tag('g:brand', item.brand),
         tag('g:condition', 'new'),
-        tag('g:google_product_category', GOOGLE_PERFUME_CATEGORY),
+        tag('g:google_product_category', item.googleCategory),
         tag('g:product_type', item.productType),
         '</item>',
       ].join(''),

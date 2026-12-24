@@ -23,6 +23,8 @@ const QUESTIONS: [string, string][] = [
   ['necesito dar de alta una colonia nueva', 'crear-perfume'],
   ['añade un perfume nuevo', 'crear-perfume'],
   ['me ha llegado una marca nueva, ¿cómo la creo?', 'crear-perfume'],
+  ['¿cómo añado una cosmética coreana?', 'crear-cosmetica'],
+  ['quiero dar de alta un sérum', 'crear-cosmetica'],
   ['quiero cambiar el precio de un perfume', 'cambiar-precio'],
   ['cómo subo el precio', 'cambiar-precio'],
   ['baja el precio de un perfume a 30 euros', 'cambiar-precio'],

@@ -19,6 +19,12 @@ import {
 } from '@/modules/pricing';
 import { UNBOXING_SCENES } from '@/modules/unboxing';
 import {
+  COSMETIC_ORIGINS,
+  COSMETIC_TYPES,
+  PRODUCT_CATEGORIES,
+  SKIN_TYPES,
+} from '../domain/cosmetics';
+import {
   AUDIENCES,
   CONCENTRATIONS,
   MEDIA_ORIGINS,
@@ -63,6 +69,20 @@ const productFields = z.object({
   name: z.string().trim().min(1, 'El nombre es obligatorio.').max(120),
   brandId: z.string().trim(),
   newBrand: z.string().trim().max(80),
+  category: z.enum(PRODUCT_CATEGORIES),
+  origin: optionalEnum(COSMETIC_ORIGINS),
+  cosmeticType: optionalEnum(COSMETIC_TYPES),
+  skinTypes: z.array(z.enum(SKIN_TYPES)),
+  ingredients: optionalText(6000),
+  responsiblePerson: optionalText(500),
+  paoMonths: z
+    .string()
+    .trim()
+    .regex(/^\d{0,2}$/, 'Los meses una vez abierto van de 1 a 60.')
+    .transform((value) => (value ? Number(value) : null))
+    .refine((value) => value === null || (value >= 1 && value <= 60), {
+      message: 'Los meses una vez abierto van de 1 a 60.',
+    }),
   concentration: optionalEnum(CONCENTRATIONS),
   audience: optionalEnum(AUDIENCES),
   unboxingScene: optionalEnum(UNBOXING_SCENES),
@@ -76,6 +96,13 @@ function readProduct(formData: FormData) {
     name: formData.get('name') ?? '',
     brandId: formData.get('brandId') ?? '',
     newBrand: formData.get('newBrand') ?? '',
+    category: formData.get('category') || 'perfume',
+    origin: formData.get('origin') ?? '',
+    cosmeticType: formData.get('cosmeticType') ?? '',
+    skinTypes: formData.getAll('skinTypes'),
+    ingredients: formData.get('ingredients') ?? '',
+    responsiblePerson: formData.get('responsiblePerson') ?? '',
+    paoMonths: formData.get('paoMonths') ?? '',
     concentration: formData.get('concentration') ?? '',
     audience: formData.get('audience') ?? '',
     unboxingScene: formData.get('unboxingScene') ?? '',
@@ -83,6 +110,26 @@ function readProduct(formData: FormData) {
     featured: formData.get('featured') === 'on',
     position: formData.get('position') || 0,
   });
+}
+
+/**
+ * Columnas propias de cada tipo de producto: las del otro van vacías, que es
+ * lo que exige la base (§209) y lo que pasa al cambiar de tipo.
+ */
+function categoryColumns(input: z.output<typeof productFields>) {
+  const cosmetic = input.category === 'cosmetic';
+  return {
+    category: input.category,
+    concentration: cosmetic ? null : input.concentration,
+    audience: cosmetic ? null : input.audience,
+    unboxing_scene: cosmetic ? null : input.unboxingScene,
+    origin: cosmetic ? input.origin : null,
+    cosmetic_type: cosmetic ? input.cosmeticType : null,
+    skin_types: cosmetic ? input.skinTypes : [],
+    ingredients: cosmetic ? input.ingredients : null,
+    responsible_person: cosmetic ? input.responsiblePerson : null,
+    pao_months: cosmetic ? input.paoMonths : null,
+  };
 }
 
 type Supabase = Awaited<ReturnType<typeof requirePermission>>['supabase'];
@@ -175,9 +222,7 @@ export async function createProduct(
       brand_id: brand.id,
       slug,
       name: input.name,
-      concentration: input.concentration,
-      audience: input.audience,
-      unboxing_scene: input.unboxingScene,
+      ...categoryColumns(input),
       featured: input.featured,
       position: input.position,
     })
@@ -220,9 +265,7 @@ export async function updateProduct(
     .update({
       brand_id: brand.id,
       name: input.name,
-      concentration: input.concentration,
-      audience: input.audience,
-      unboxing_scene: input.unboxingScene,
+      ...categoryColumns(input),
       featured: input.featured,
       position: input.position,
     })
@@ -548,6 +591,9 @@ const translationInput = z.object({
   locale: z.enum(LOCALES),
   tagline: optionalText(200),
   description: optionalText(4000),
+  // Solo los trae el formulario de una cosmética (§209).
+  usage: optionalText(4000).optional(),
+  warnings: optionalText(4000).optional(),
 });
 
 export async function saveTranslation(
@@ -560,6 +606,8 @@ export async function saveTranslation(
     locale: formData.get('locale'),
     tagline: formData.get('tagline') ?? '',
     description: formData.get('description') ?? '',
+    usage: formData.get('usage') ?? undefined,
+    warnings: formData.get('warnings') ?? undefined,
   });
   if (!parsed.success) return fail('Texto no válido.');
   const t = parsed.data;
@@ -568,6 +616,8 @@ export async function saveTranslation(
     locale: t.locale,
     tagline: t.tagline,
     description: t.description,
+    ...(t.usage !== undefined && { usage: t.usage }),
+    ...(t.warnings !== undefined && { warnings: t.warnings }),
   });
   if (error) return fail(describeDbError(error));
   refreshStorefront(t.productId);

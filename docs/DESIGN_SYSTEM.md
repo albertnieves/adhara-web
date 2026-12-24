@@ -36,7 +36,7 @@ Todos están en `src/app/globals.css` con `@theme static` (Tailwind los publica 
 
 ### 2.2 Tonos
 
-`data-tone` redefine los semánticos dentro de su contenedor. Hay seis tonos: el claro por defecto; `dark` (momentos editoriales: portada, pie, menú móvil, menú del panel, banner de vista previa, informe del inicio y resumen del asistente); los oscuros de colección `oud`, `indigo` y `forest` (D3, para la tienda a partir de la F5); y `console`, solo para la consola del titular (`/admin/control`, §2.7). No hay tema oscuro global ni automático (D2).
+`data-tone` redefine los semánticos dentro de su contenedor. Hay siete tonos: el claro por defecto; `dark` (momentos editoriales: portada, pie, menú móvil, menú del panel, banner de vista previa, informe del inicio y resumen del asistente); los oscuros de colección `oud`, `indigo` y `forest` (D3, para la tienda a partir de la F5); `celadon`, claro y verde grisáceo, solo para la cosmética (DECISIONS §209); y `console`, solo para la consola del titular (`/admin/control`, §2.7). No hay tema oscuro global ni automático (D2).
 
 ```tsx
 <section data-tone="dark" className="bg-surface text-fg">
@@ -47,7 +47,7 @@ Todos están en `src/app/globals.css` con `@theme static` (Tailwind los publica 
 
 ### 2.3 Contraste
 
-La matriz permitida está en `matrixPairs()` (`src/modules/design/domain/tokens.ts`) y la prueba la recorre en los seis tonos:
+La matriz permitida está en `matrixPairs()` (`src/modules/design/domain/tokens.ts`) y la prueba la recorre en los siete tonos:
 
 - texto (`fg`, `fg-muted`, `accent-fg`, `danger`, `success`, `warning`) ≥ 4,5:1 sobre las tres superficies y, en claro, sobre arena y escenario;
 - bordes de controles (`border-strong`) y foco ≥ 3:1 sobre los mismos fondos;
@@ -79,6 +79,7 @@ Una combinación que no está en la matriz no está permitida. Para añadir una,
 - **Galería de casas** (DECISIONS §192): una fila de nichos que el visitante desplaza con el dedo, el teclado o las flechas. No se mueve sola, así que no lleva pausa; la foto se acerca un poco al pasar el cursor y, con «reducir movimiento», el salto de las flechas es instantáneo.
 - **Secuencia de la portada** (DECISIONS §206–208): `HeroFilm` es el único movimiento con contenido que empieza sin pedirlo. En ordenador la gota se forma sola y un scroll de 1,3 pantallas hace el resto; en móvil y tableta se reproduce sola una vez, con su botón («Pausar», «Reproducir», «Ver otra vez»; iconos `pause` y `play`) y se para fuera de la pantalla. Los textos entran y salen con el vídeo (`data-cue-in` y `data-cue-out`, en segundos) y van en claro sobre la noche y en tinta sobre el amanecer (`data-tone="light"` devuelve los semánticos claros dentro de una sección oscura). Con «reducir movimiento» o sin JavaScript no hay vídeo: la noche con el titular, los textos seguidos y el frasco terminado. La cabecera va transparente encima y cambia de tono con el cielo.
 - **«La experiencia»** (`SkinStory`, §206): el fondo pasa de arena a `oud` y a `indigo` con la hora elegida. Es el único sitio donde el tono de una sección cambia, y solo cuando el visitante mueve el control.
+- **La gota de sérum** (DECISIONS §210): `SerumFilm` abre la cosmética con un vídeo mudo que se ve una vez y acaba en imagen quieta. Pausa visible siempre; con «reducir movimiento», solo la imagen final. `DropRings` son sus cinco ondas, una por paso, en tarjetas, ficha y portada (SVG y CSS, `.drop-ripple`).
 - Con `prefers-reduced-motion` todo pasa al estado final: lo garantiza la regla global de `globals.css` y lo comprueba el E2E.
 
 ### 2.7 Consola del titular
@@ -130,7 +131,7 @@ Todos se importan de `@/components/ui`. `className` es solo para colocación (m�
 | Sin colores de paleta fuera de los tokens (salvo `stage`)                    | `tests/unit/design-guard.test.ts`                                                                        |
 | Sin `.btn`, `.panel-btn`, `.input`, `.panel-card`, `.field` ni `.eyebrow`    | `tests/unit/design-guard.test.ts`                                                                        |
 | Escala tipográfica cerrada                                                   | `tests/unit/design-guard.test.ts` y la auditoría E2E (11 px)                                             |
-| Contraste AA en seis tonos; bloques de cada tono                             | `tests/unit/design-tokens.test.ts`                                                                       |
+| Contraste AA en siete tonos; bloques de cada tono                            | `tests/unit/design-tokens.test.ts`                                                                       |
 | Componentes                                                                  | `tests/unit/{typography,icons,button,forms,overlays,data}.test.*`                                        |
 | Maquetación (solapes, desbordes, objetivos) a 390, 768, 1280 y 1440 px y axe | `tests/e2e/layout-audit.spec.ts` (tienda) y `tests/integration/layout-audit.spec.ts` (panel, con sesión) |
 | Consola a 1280 y 1440 px, y su aviso a 390 y 768 px, con axe                 | `tests/integration/layout-audit.spec.ts` (titular con MFA)                                               |

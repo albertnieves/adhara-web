@@ -50,6 +50,11 @@ export async function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/cosmetica" className="link-underline">
+                {nav('cosmetics')}
+              </Link>
+            </li>
+            <li>
               <Link href="/recorrido-olfativo" className="link-underline">
                 {nav('journey')}
               </Link>

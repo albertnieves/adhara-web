@@ -54,6 +54,13 @@ export const routing = defineRouting({
       ca: '/perfum/[slug]',
       en: '/fragrance/[slug]',
     },
+    // Cosmética coreana y japonesa (§209).
+    '/cosmetica': { es: '/cosmetica', ca: '/cosmetica', en: '/cosmetics' },
+    '/cosmetica/[slug]': {
+      es: '/cosmetica/[slug]',
+      ca: '/cosmetica/[slug]',
+      en: '/cosmetics/[slug]',
+    },
     // Cesta, checkout (P03) y vuelta del banco (P04): 404 mientras
     // WEB_CHECKOUT no esté encendido.
     '/cesta': { es: '/cesta', ca: '/cistella', en: '/basket' },

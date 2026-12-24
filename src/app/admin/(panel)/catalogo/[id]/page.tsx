@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { PageHeader, StatusBadge } from '@/modules/admin';
 import { isAllowed } from '@/modules/auth';
 import { requirePermission } from '@/modules/auth/server';
+import { missingCosmeticData, productHref } from '@/modules/catalog';
 import { updateProduct } from '@/modules/catalog/server/actions';
 import {
   getAdminProduct,
@@ -19,6 +20,7 @@ import {
   TranslationEditor,
   VariantEditor,
 } from '@/modules/catalog/ui';
+import { getPathname } from '@/modules/i18n';
 import { MOVEMENT_PERMISSIONS, MOVEMENT_TYPES } from '@/modules/inventory';
 import {
   getDefaultLocation,
@@ -28,7 +30,7 @@ import {
 import { ProductStock } from '@/modules/inventory/ui';
 import { enterStorefrontPreview } from '@/modules/storefront/server/preview';
 
-export const metadata: Metadata = { title: 'Editar perfume' };
+export const metadata: Metadata = { title: 'Editar producto' };
 
 function Section({
   id,
@@ -84,6 +86,15 @@ export default async function EditProduct({
       .maybeSingle(),
   ]);
   if (!product) notFound();
+  const cosmetic = product.category === 'cosmetic';
+  const missing =
+    cosmetic && product.status !== 'archived'
+      ? missingCosmeticData(product)
+      : [];
+  const storePath = getPathname({
+    locale: 'es',
+    href: productHref({ slug: product.slug, cosmetic }),
+  });
   const can = (p: Parameters<typeof isAllowed>[1]) =>
     isAllowed({ role: staff.role, aal: 'aal2' }, p);
   // Los costes solo se piden (y viajan al navegador) con pricing.view_cost.
@@ -143,21 +154,13 @@ export default async function EditProduct({
           Etiquetas de precio
         </Link>
         {product.status === 'published' && (
-          <Link
-            href={`/es/perfume/${product.slug}`}
-            target="_blank"
-            className="link-underline"
-          >
+          <Link href={storePath} target="_blank" className="link-underline">
             Ver en la tienda ↗
           </Link>
         )}
         {product.status !== 'archived' && (
           <form action={enterStorefrontPreview}>
-            <input
-              type="hidden"
-              name="path"
-              value={`/es/perfume/${product.slug}`}
-            />
+            <input type="hidden" name="path" value={storePath} />
             <button type="submit" className="link-underline">
               Ver en la tienda con borradores
             </button>
@@ -172,6 +175,13 @@ export default async function EditProduct({
         </p>
       )}
 
+      {missing.length > 0 && (
+        <p className="border-border bg-surface-raised mb-4 border p-4 text-sm leading-relaxed">
+          <strong className="font-semibold">Falta para publicar:</strong>{' '}
+          {missing.join(' · ')}.
+        </p>
+      )}
+
       <nav
         aria-label="Secciones de la ficha"
         className="border-border bg-surface/95 sticky top-0 z-20 -mx-5 mb-2 flex gap-1 overflow-x-auto border-b px-5 py-2 backdrop-blur sm:-mx-10 sm:px-10 print:hidden"
@@ -182,7 +192,7 @@ export default async function EditProduct({
           ['datos', 'Datos'],
           ['imagenes', 'Imágenes'],
           ['textos', 'Textos'],
-          ['perfil-olfativo', 'Perfil olfativo'],
+          ...(cosmetic ? [] : [['perfil-olfativo', 'Perfil olfativo']]),
         ].map(([anchor, label]) => (
           <a
             key={anchor}
@@ -231,7 +241,11 @@ export default async function EditProduct({
       <Section
         id="datos"
         title="Datos"
-        description="Nombre, marca y clasificación."
+        description={
+          cosmetic
+            ? 'Nombre, marca, país, tipo, ingredientes y persona responsable. El tipo decide el paso de la rutina.'
+            : 'Nombre, marca y clasificación.'
+        }
       >
         <ProductForm
           action={updateProduct}
@@ -241,6 +255,13 @@ export default async function EditProduct({
             id: product.id,
             name: product.name,
             brandId: product.brand.id,
+            category: cosmetic ? 'cosmetic' : 'perfume',
+            origin: product.origin,
+            cosmeticType: product.cosmetic_type,
+            skinTypes: product.skin_types,
+            ingredients: product.ingredients,
+            responsiblePerson: product.responsible_person,
+            paoMonths: product.pao_months,
             concentration: product.concentration,
             audience: product.audience,
             unboxingScene: product.unboxing_scene,
@@ -267,21 +288,28 @@ export default async function EditProduct({
       <Section
         id="textos"
         title="Textos"
-        description="Frase corta y descripción en cada idioma. Si falta un idioma, la ficha no muestra texto."
+        description={
+          cosmetic
+            ? 'Frase corta, descripción, modo de empleo y advertencias en cada idioma. En español, todo menos la frase corta es obligatorio para publicar.'
+            : 'Frase corta y descripción en cada idioma. Si falta un idioma, la ficha no muestra texto.'
+        }
       >
         <TranslationEditor
           productId={product.id}
           translations={product.translations}
+          cosmetic={cosmetic}
         />
       </Section>
 
-      <Section
-        id="perfil-olfativo"
-        title="Perfil olfativo"
-        description="Notas, familias, estaciones y momento del catálogo olfativo de la tienda. Solo con una fuente oficial: sin fuente, el perfume se muestra sin perfil."
-      >
-        <ScentProfileEditor productId={product.id} value={scent.data} />
-      </Section>
+      {!cosmetic && (
+        <Section
+          id="perfil-olfativo"
+          title="Perfil olfativo"
+          description="Notas, familias, estaciones y momento del catálogo olfativo de la tienda. Solo con una fuente oficial: sin fuente, el perfume se muestra sin perfil."
+        >
+          <ScentProfileEditor productId={product.id} value={scent.data} />
+        </Section>
+      )}
 
       {product.status === 'draft' && (
         <Section id="eliminar" title="Eliminar">

@@ -1,4 +1,19 @@
-# Estado real — 22/12/2026
+# Estado real — 23/12/2026
+
+## Cosmética coreana y japonesa (23/12)
+
+Rama `claude/wonderful-gauss-8pv6xl` (PR 78). La portada nueva (PR 77) se fusionó el 24/12. Decisiones §209 y §210. La sección está hecha y no tiene productos todavía: pone «Próximamente… ven a descubrirlos a nuestra tienda», con cómo llegar, hasta que se publique el primero.
+
+- **Tienda:** `/es/cosmetica` (`/ca/cosmetica`, `/en/cosmetics`) con un vídeo realista de entrada (una gota de sérum cae del cuentagotas sobre la piel), los cinco pasos de la rutina como filtro, tarjetas y ficha propias en tono celadón; banda en la portada, enlace en el menú y el pie, buscador, sitemap y feed.
+- **Datos del envase:** ingredientes, persona responsable en la UE, modo de empleo y advertencias en la ficha. Sin ellos no se publica, y el panel dice lo que falta.
+- **Panel:** «Nueva cosmética», campos propios, filtro del catálogo y guía nueva en el manual (70 páginas, 3,9 MB; el límite son 4).
+- **Migración `20261223192300_cosmetics.sql`: aplicada en `atelier-dev` el 23/12**, a petición del usuario. Comprobado después: los 560 productos siguen siendo perfumes, 151 publicados, y la tienda en vivo, que aún no tiene este código, responde igual. Sin avisos nuevos del asesor de seguridad.
+- **Vídeo de entrada (§210):** aprobado por el usuario. Calculado con `scripts/serum-film`; cuentagotas genérico, sin marca. 241 imágenes a 1440 × 810, 8 segundos; 1,0 MB en ordenador y 0,6 MB en móvil. En el móvil va encima del título: debajo, las barras del navegador tapaban la caída.
+- **Los dos vídeos de entrada** (este y el de la portada) esperan en la primera visita a que se conteste el aviso de cookies: en el móvil, el de la portada se reproducía detrás.
+- **Comprobado en local, ya con la PR 77 dentro:** lint, tipos, formato, secretos, 1488 unitarias en 94 archivos y build; pgTAP, 1223; tienda pública entera, 377 correctas y 81 omitidas; panel con sesión, 77 (76 en la pasada completa; la de la cosmética, tras corregir la propia prueba, aparte); auditoría de diseño y axe sin infracciones en 49 pantallas; Lighthouse, las 12 medidas dentro de presupuesto (cosmética: 85 en móvil y 91 en ordenador; portada: 91 y 100). Capturas a 320, 390 y 1440 px revisadas. **Sin comprobar:** la fluidez de los vídeos en un teléfono real.
+- **Para publicar:** fusionar la PR 78. La base ya está lista.
+- **Visto de paso, sin tocar:** a 320 px de ancho, «CESTA» se corta en la cabecera de toda la tienda (ya pasaba). `atelier-dev` tiene aplicada `20261209120000_control_milestones`, de la PR 74, que sigue abierta.
+- **Para el titular:** los productos, con los datos de su envase y sus fotos; las condiciones de venta, que hoy hablan solo de perfumes (LEGAL.md); y ver los dos vídeos en un teléfono real.
 
 ## Portada nueva: del alambique al frasco (22/12)
 
@@ -10,7 +25,6 @@ Rama `claude/beautiful-cori-f45mt5`. A petición del usuario: quitar el carrusel
 - **Retirado:** carrusel 3D (`HeroCarousel`, `modules/unboxing/carousel`), sus textos y pruebas. La vista 3D de la ficha sigue igual.
 - **Sin cambios** en datos, migraciones ni variables. Contra `atelier-dev`, solo lecturas.
 - **Comprobado en local** (Node 22, build contra `atelier-dev`, solo lecturas), con los vídeos definitivos y `main` incorporado: tipos, lint, build y 1460 unitarias, correctos. Tienda pública: 129 E2E correctas y un fallo, el filtro de `catalog-motion`, que necesita la marca de prueba de la CI. Lighthouse de la portada, dentro de presupuesto: móvil LCP 2,4 s, TBT 545 ms, CLS 0, 780 KB; escritorio LCP 0,3 s, 837 KB más 4,2 MB de vídeo, que se piden con la página ya cargada; accesibilidad 100 en los dos. Sin ejecutar: pgTAP, E2E del panel (sin Docker aquí) y las que envían formularios (la base es la real).
-- **Pendiente:** el manual (`modules/manual/domain/chapters/contenido.ts`) dice que la imagen editorial no se ve «mientras la portada enseñe el carrusel 3D»; ahora es el vídeo. Cambiarlo junto con `pnpm manual`, que necesita Supabase local.
 - **Para el titular:** ver la portada en un móvil real (fluidez). Khamrah, confirmado como protagonista (22/12).
 
 ## Fotos reales de los que faltaban (22/12)

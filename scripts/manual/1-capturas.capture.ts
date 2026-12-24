@@ -209,6 +209,22 @@ test('capturas', async ({ page }) => {
   });
 
   await part(async () => {
+    await open(page, '/catalogo/nuevo?tipo=cosmetica');
+    await field(main, 'Nombre').fill('Sérum de ejemplo');
+    await shoot(page, 'nueva-cosmetica', main, [
+      [2, field(main, 'Nombre')],
+      [3, field(main, 'País de origen')],
+      [3, field(main, 'Tipo de cosmética')],
+      [4, field(main, 'Meses una vez abierto')],
+      [4, field(main, 'Ingredientes (INCI)')],
+      [4, field(main, 'Persona responsable en la UE')],
+      [5, main.getByRole('group', { name: 'Tipo de piel' })],
+      [6, field(main, 'Procedencia de los datos')],
+      [6, button(main, 'Crear borrador')],
+    ]);
+  });
+
+  await part(async () => {
     await open(page, '/catalogo/nuevo');
     await field(main, 'Nombre').fill('Secret Garden');
     await shoot(page, 'nuevo', main, [

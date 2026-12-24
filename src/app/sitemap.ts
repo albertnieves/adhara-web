@@ -41,19 +41,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/casas',
   ] as const)
     add(href, routing.locales);
-  const products = await listSitemapProducts();
+  const all = await listSitemapProducts();
+  const isCosmetic = (product: (typeof all)[number]) =>
+    product.category === 'cosmetic';
+  const products = all.filter((product) => !isCosmetic(product));
   // Una página por casa con algún perfume publicado, en los tres idiomas.
   const brands = new Set(products.map((product) => product.brand.slug));
   for (const brand of [...brands].sort())
     add('/casas/[slug]', routing.locales, brand);
-  for (const product of products) {
+  // La sección de cosmética, cuando ya hay algo que enseñar (§209).
+  if (all.some(isCosmetic)) add('/cosmetica', routing.locales);
+  for (const product of all) {
     const locales = [
       'es',
       ...product.translations
         .filter((t) => t.tagline || t.description)
         .map((t) => t.locale),
     ];
-    add('/perfume/[slug]', locales, product.slug);
+    add(
+      isCosmetic(product) ? '/cosmetica/[slug]' : '/perfume/[slug]',
+      locales,
+      product.slug,
+    );
   }
   return entries;
 }

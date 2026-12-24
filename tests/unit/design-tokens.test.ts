@@ -64,6 +64,7 @@ const ownTone = (id: ToneId) => colors(block(`[data-tone='${id}'] {`));
 const consoleTone = ownTone('console');
 const TONE_COLORS: Record<ToneId, Map<string, string>> = {
   light: new Map(),
+  celadon: ownTone('celadon'),
   dark: darkTones,
   oud: new Map([...darkTones, ...ownTone('oud')]),
   indigo: new Map([...darkTones, ...ownTone('indigo')]),

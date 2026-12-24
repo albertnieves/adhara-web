@@ -42,6 +42,9 @@ const PAGES: Page[] = [
   // Perfume con escena 3D (tests/fixtures/lighthouse.sql): three.js no se
   // descarga hasta pulsar «Abrir la caja en 3D».
   { name: 'Ficha con 3D', path: '/es/perfume/perfume-escena-3d' },
+  // Abre con un vídeo que se pide con la página ya cargada (§210): su peso
+  // tiene un límite propio.
+  { name: 'Cosmética', path: '/es/cosmetica' },
   // Sin consulta: con ?q= los resultados se pintan en el navegador (§181).
   { name: 'Búsqueda', path: '/es/buscar' },
   { name: 'Recorrido olfativo', path: '/es/recorrido-olfativo' },
@@ -168,10 +171,22 @@ try {
     .first()
     .click();
   await page.waitForFunction(() => document.cookie.includes('='));
-  const cookie = (await context.cookies())
-    .map(({ name, value }) => `${name}=${value}`)
-    .join('; ');
+  // En el navegador y no en una cabecera: la página también las lee desde
+  // JavaScript, y con el aviso abierto el vídeo de la cosmética no empieza.
+  // Lighthouse abre su pestaña en el perfil por defecto y no borra cookies.
+  const cookies = (await context.cookies()).map(
+    ({ name, value, domain, path, expires, secure }) => ({
+      name,
+      value,
+      domain,
+      path,
+      expires,
+      secure,
+    }),
+  );
   await context.close();
+  const session = await browser.newBrowserCDPSession();
+  await session.send('Storage.setCookies', { cookies });
 
   const flags: Flags = {
     port,
@@ -179,11 +194,14 @@ try {
     logLevel: 'error',
     throttlingMethod: 'devtools',
     onlyCategories: ['performance', 'accessibility', 'best-practices'],
-    extraHeaders: { Cookie: cookie },
   };
 
   const measure = async (path: string, config?: Config): Promise<Measure> => {
-    const result = await lighthouse(base + path, flags, config);
+    let result = await lighthouse(base + path, flags, config);
+    // A veces Chrome no graba el inicio de la traza: no hay medida que juzgar,
+    // así que se repite una vez.
+    if (result?.lhr.runtimeError?.code === 'NO_NAVSTART')
+      result = await lighthouse(base + path, flags, config);
     if (!result) throw new Error(`Lighthouse no devolvió nada: ${path}`);
     const { lhr } = result;
     if (lhr.runtimeError)
@@ -228,7 +246,7 @@ try {
       const pct = (id: string) =>
         Math.round((m.lhr.categories[id]?.score ?? 0) * 100);
       rows.push(
-        `| ${name} | ${factor.name} | ${pct('performance')} | ${pct('accessibility')} | ${pct('best-practices')} | ${(m.lcp / 1000).toFixed(2)} s | ${Math.round(m.tbt)} ms | ${m.cls.toFixed(3)} | ${Math.round(m.script)} KB | ${Math.round(m.total)} KB | ${problems.length ? 'fuera' : 'dentro'} |`,
+        `| ${name} | ${factor.name} | ${pct('performance')} | ${pct('accessibility')} | ${pct('best-practices')} | ${(m.lcp / 1000).toFixed(2)} s | ${Math.round(m.tbt)} ms | ${m.cls.toFixed(3)} | ${Math.round(m.script)} KB | ${Math.round(m.total)} KB | ${Math.round(m.media)} KB | ${problems.length ? 'fuera' : 'dentro'} |`,
       );
       console.error(`${path} (${factor.name}) medido`);
     }
@@ -241,10 +259,10 @@ console.log(
   'Supabase local con los datos de prueba. Móvil con 4G lento y CPU 4 veces más lenta, aplicados de verdad; pesos transferidos (comprimidos) al cargar la página, sin pulsar nada. Informes completos en el artefacto `auditoria-visual`, carpeta `lighthouse`. SEO no se mide: la web local no se indexa.\n',
 );
 console.log(
-  '| Página | Dispositivo | Rendimiento | Accesibilidad | Buenas prácticas | LCP | TBT | CLS | JavaScript | Total | Presupuesto |',
+  '| Página | Dispositivo | Rendimiento | Accesibilidad | Buenas prácticas | LCP | TBT | CLS | JavaScript | Total | Vídeo | Presupuesto |',
 );
 console.log(
-  '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+  '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
 );
 for (const row of rows) console.log(row);
 if (failures.length > 0) {

@@ -20,6 +20,8 @@ const MESSAGES: Record<string, string> = {
     'Cambiar precios exige el permiso de precios y la verificación en dos pasos.',
   publish_requires_priced_variant:
     'Para publicar, el perfume necesita al menos un formato activo con PVP.',
+  publish_requires_cosmetic_data:
+    'A la cosmética le faltan datos obligatorios. Mira «Falta para publicar» en su ficha; una publicada tampoco puede quedarse sin ellos.',
   negative_on_hand: 'No hay unidades suficientes para este movimiento.',
   insufficient_available: 'Esas unidades están reservadas para pedidos.',
   insufficient_reserved: 'No hay tantas unidades reservadas.',

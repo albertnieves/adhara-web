@@ -36,6 +36,7 @@ function product(over: Partial<StorefrontProduct> = {}): StorefrontProduct {
     featured: false,
     position: 0,
     unboxingScene: null,
+    cosmetic: null,
     tagline: 'Especiado y ambarado.',
     description: null,
     translatedLocales: [],
@@ -81,7 +82,33 @@ describe('merchantFeedItems', () => {
       price: '32.90 EUR',
       salePrice: null,
       brand: 'Lattafa',
+      googleCategory: '479',
       productType: 'Perfumes > Lattafa',
+    });
+  });
+
+  it('una cosmética lleva su categoría de Google y su tipo, no los de perfume', () => {
+    const [item] = merchantFeedItems(
+      [
+        product({
+          concentration: null,
+          cosmetic: {
+            origin: 'korea',
+            type: 'sunscreen',
+            skinTypes: [],
+            ingredients: null,
+            paoMonths: null,
+          },
+        }),
+      ],
+      { v100: 'low_stock' },
+      link,
+      ORIGIN,
+    );
+    expect(item).toMatchObject({
+      title: 'Lattafa Asad 100 ml',
+      googleCategory: '2844',
+      productType: 'Cosmética > Corea > Protector solar > Lattafa',
     });
   });
 
