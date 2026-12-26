@@ -26,8 +26,6 @@ export const LEGAL_ENTITY: Record<
   /** Domicilio de la actividad (el de la tienda). */
   registeredAddress:
     'Carrer de Pompeu Fabra, 1, 08860 Castelldefels (Barcelona)',
-  /** Registro Mercantil: no aplica a un autónomo, la línea no se publica. */
-  registry: null,
   /** Dominio definitivo de la web. */
   domain: 'www.latelierdudesert.com',
   /**
