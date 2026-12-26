@@ -2,20 +2,29 @@
 
 ## Panel: fotos, fluidez y solapes (24/12)
 
-Rama `claude/blissful-lamport-hp2wou`, sobre `main` con la portada (PR 77) y la cosmética (PR 78) ya dentro. Decisiones §211 y §212. Sin migraciones, variables ni librerías nuevas; contra `atelier-dev`, solo lecturas.
+Rama `claude/blissful-lamport-hp2wou`, sobre `main` con la portada (PR 77), la cosmética (PR 78) y la página 404 (PR 80) ya dentro. Decisiones §212 y §213. Sin migraciones, variables ni librerías nuevas; contra `atelier-dev`, solo lecturas.
 
 - **Fotos** junto al nombre en Inventario, Catálogo (también en el móvil), Mostrador, Movimientos, Reposición, Pedidos, Cambiar precios, buscadores de perfumes e Inicio. Contenido enseña los «Perfumes de la portada».
 - **Fluidez:** Catálogo e Inventario van de 50 en 50; Catálogo pasa de 3,2 MB a 0,2 MB de página con los 560 productos. Aviso de carga en menú, filtros y páginas.
 - **Solapes corregidos:** el panel lateral se vaciaba al cerrarse, los avisos quedaban detrás de lo abierto, la página se movía por debajo, la tabla de Inventario cortaba sus botones entre 768 y 1279 px, y en el móvil una casilla de Lotes de descuento pisaba su ayuda. La cabecera del panel queda fija en móvil y tableta.
 - **Búsqueda** por palabras sueltas, en cualquier orden y sin tildes, en Catálogo e Inventario.
 - **Manual** regenerado (3,9 MB; el límite son 4).
-- **Comprobado en local** (Node 22): lint, tipos, formato, secretos, 1511 unitarias y build; pgTAP, 1223; tienda pública, 377 correctas y 81 omitidas; panel con sesión, 81 de 81. **Sin comprobar:** un teléfono real y la velocidad ya desplegado.
+- **Comprobado en local** (Node 22): lint, tipos, formato, secretos, 1513 unitarias y build; pgTAP, 1223; tienda pública, 377 correctas y 81 omitidas; panel con sesión, 81 de 81. **Sin comprobar:** un teléfono real y la velocidad ya desplegado.
 - **Para publicar:** fusionar la rama. No necesita nada en la base.
 - **PR abiertas:** la 74 y la 39 tienen conflictos con `main` desde antes, y esta rama no añade archivos a la lista.
 
+## Página 404 y página de fallo (24/12)
+
+Rama `claude/wonderful-gauss-8pv6xl`, sin publicar. Decisión §211.
+
+- **404:** la página de la tienda sale ya con cualquier dirección que no exista, en es/ca/en, con buscador y salidas. Antes solo salía con un producto inexistente.
+- **Fallo interno:** página propia con «Volver a intentarlo» y «Volver al inicio». Antes salía la genérica de Next.
+- **Sin cambios** en la base de datos ni en variables.
+- **Comprobado en local:** lint, tipos, formato, secretos, 1492 unitarias y build; tienda pública, 399 correctas en la pasada completa y dos fallos por perfumes ficticios de más en la base local, que pasan con la base limpia; diseño y axe en la 404 (es y ca); el fallo interno y su reintento, con páginas de prueba temporales; sin bucle de precargas. **Sin repetir:** la batería del panel (la pasa la CI) y Lighthouse; el código de cada página crece unos 2 KB.
+
 ## Cosmética coreana y japonesa (23/12)
 
-Rama `claude/wonderful-gauss-8pv6xl` (PR 78). La portada nueva (PR 77) se fusionó el 24/12. Decisiones §209 y §210. La sección está hecha y no tiene productos todavía: pone «Próximamente… ven a descubrirlos a nuestra tienda», con cómo llegar, hasta que se publique el primero.
+Publicada el 24/12 (PR 78), igual que la portada nueva (PR 77). Decisiones §209 y §210. La sección está hecha y no tiene productos todavía: pone «Próximamente… ven a descubrirlos a nuestra tienda», con cómo llegar, hasta que se publique el primero.
 
 - **Tienda:** `/es/cosmetica` (`/ca/cosmetica`, `/en/cosmetics`) con un vídeo realista de entrada (una gota de sérum cae del cuentagotas sobre la piel), los cinco pasos de la rutina como filtro, tarjetas y ficha propias en tono celadón; banda en la portada, enlace en el menú y el pie, buscador, sitemap y feed.
 - **Datos del envase:** ingredientes, persona responsable en la UE, modo de empleo y advertencias en la ficha. Sin ellos no se publica, y el panel dice lo que falta.
@@ -24,7 +33,6 @@ Rama `claude/wonderful-gauss-8pv6xl` (PR 78). La portada nueva (PR 77) se fusion
 - **Vídeo de entrada (§210):** aprobado por el usuario. Calculado con `scripts/serum-film`; cuentagotas genérico, sin marca. 241 imágenes a 1440 × 810, 8 segundos; 1,0 MB en ordenador y 0,6 MB en móvil. En el móvil va encima del título: debajo, las barras del navegador tapaban la caída.
 - **Los dos vídeos de entrada** (este y el de la portada) esperan en la primera visita a que se conteste el aviso de cookies: en el móvil, el de la portada se reproducía detrás.
 - **Comprobado en local, ya con la PR 77 dentro:** lint, tipos, formato, secretos, 1488 unitarias en 94 archivos y build; pgTAP, 1223; tienda pública entera, 377 correctas y 81 omitidas; panel con sesión, 77 (76 en la pasada completa; la de la cosmética, tras corregir la propia prueba, aparte); auditoría de diseño y axe sin infracciones en 49 pantallas; Lighthouse, las 12 medidas dentro de presupuesto (cosmética: 85 en móvil y 91 en ordenador; portada: 91 y 100). Capturas a 320, 390 y 1440 px revisadas. **Sin comprobar:** la fluidez de los vídeos en un teléfono real.
-- **Para publicar:** fusionar la PR 78. La base ya está lista.
 - **Visto de paso, sin tocar:** a 320 px de ancho, «CESTA» se corta en la cabecera de toda la tienda (ya pasaba). `atelier-dev` tiene aplicada `20261209120000_control_milestones`, de la PR 74, que sigue abierta.
 - **Para el titular:** los productos, con los datos de su envase y sus fotos; las condiciones de venta, que hoy hablan solo de perfumes (LEGAL.md); y ver los dos vídeos en un teléfono real.
 

@@ -40,7 +40,7 @@ flowchart LR
 
 ## Capas y módulos
 
-- `src/app/` solo compone rutas: páginas, layouts, Server Actions finas y Route Handlers.
+- `src/app/` solo compone rutas: páginas, layouts, Server Actions finas y Route Handlers. El documento de la tienda está en `store-document.tsx`: lo comparten el layout de cada idioma y la 404 global (DECISIONS §211).
 - `src/modules/<dominio>/` contiene la lógica:
   - `domain/`: reglas puras y probadas, sin E/S;
   - `server/`: acceso a datos y casos de uso, con `import 'server-only'`;

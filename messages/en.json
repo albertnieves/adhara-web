@@ -212,7 +212,20 @@
   },
   "notFound": {
     "title": "This page does not exist",
-    "cta": "Back to home"
+    "lead": "The link may be out of date, or there may be a typo in the address. Search for what you wanted or carry on from here.",
+    "exits": "Carry on through the shop",
+    "exit": {
+      "collection": "Every fragrance, with its price",
+      "scentCatalog": "By notes, families and time of day",
+      "cosmetics": "From Korea and Japan",
+      "home": "Start from the beginning"
+    }
+  },
+  "pageError": {
+    "title": "Something went wrong",
+    "body": "We could not load this page. It is usually temporary: please try again in a few seconds.",
+    "retry": "Try again",
+    "home": "Back to home"
   },
   "scent": {
     "eyebrow": "Scent catalogue",

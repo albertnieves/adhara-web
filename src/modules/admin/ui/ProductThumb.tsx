@@ -10,7 +10,7 @@ const SIZES = {
 } as const;
 
 /**
- * Foto pequeña de un producto en las listas del panel (DECISIONS §211). Es de
+ * Foto pequeña de un producto en las listas del panel (DECISIONS §212). Es de
  * apoyo: el nombre va siempre al lado, así que no se anuncia. Sin foto, o si
  * no se puede cargar, queda la estrella de la casa y nunca un icono roto.
  */

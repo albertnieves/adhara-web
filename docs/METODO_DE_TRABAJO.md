@@ -48,7 +48,7 @@ Cómo trabajamos Claude (Fable, Opus, Sonnet) y Codex en este repositorio. Compl
 | Fecha | Qué pasó                                                                                                  | Qué hacemos ahora                                                                     |
 | ----- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | 24/12 | «Fallan 72 fotos en producción»: era el proxy del entorno de pruebas, que rechazaba conexiones (429).     | Antes de culpar a producción, mirar sus propias métricas y repetir de a poco.         |
-| 24/12 | Un `loading.tsx` dentro de una sección anuló los enlaces a un apartado (`#imagenes`) del ayudante.        | Un solo `loading.tsx` en la raíz del panel (§212); no añadir otros por debajo.        |
+| 24/12 | Un `loading.tsx` dentro de una sección anuló los enlaces a un apartado (`#imagenes`) del ayudante.        | Un solo `loading.tsx` en la raíz del panel (§213); no añadir otros por debajo.        |
 | 24/12 | Las pruebas del panel usan pocos perfumes: nadie vio que con 560 la página pesaba 3 MB.                   | Mirar las listas con el tamaño real del catálogo, no solo con la base de pruebas.     |
 | 22/12 | Cambiar la foto principal de un perfume fallaba y ninguna prueba subía una segunda.                       | Hacer cada tarea del manual como la clienta, no solo la primera vez de cada una.      |
 | 13/11 | Una cifra de control escrita de memoria en una carga de costes.                                           | Las cifras de control las calcula el script que genera los datos (§2).                |

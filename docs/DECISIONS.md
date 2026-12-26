@@ -1225,9 +1225,15 @@ A petición del usuario: «agregar la futura cosmética coreana y japonesa en la
      - **Los pasos siguen siendo el índice** de la sección y filtran. El dibujo de los surcos se conserva en tarjetas, ficha y portada como las ondas de la gota (`DropRings`).
      - **Lighthouse** mide el vídeo aparte del resto, con límite propio. La respuesta al aviso de cookies se pone ahora en el navegador y no en una cabecera: el servidor la veía, pero la página no, así que todas las medidas se hacían con el aviso abierto y la gota no empezaba. En móvil la red simulada es lenta, el vídeo no se descarga y se mide la imagen final.
 
+211. **La 404 de la tienda sale con cualquier dirección que no exista, y hay página para los fallos internos.** A petición del usuario (24/12): con una dirección mal escrita salía la genérica de Next, en inglés y sin salida. Completa la decisión 37.
+     - **`src/app/global-not-found.tsx`**, con `experimental.globalNotFound`. Es el archivo que Next prevé para una web cuyo layout raíz lleva el idioma en la ruta. No vuelve la ruta comodín: causaba el bucle de prefetch de §37. El indicador es experimental; si una versión de Next lo cambia, las pruebas de `setup.spec.ts` fallan.
+     - **Mismo documento que la tienda:** cabecera, pie, avisos y etiquetas están en `src/app/store-document.tsx`, que usan el layout y la 404. El idioma lo pone el proxy; una dirección con punto (`/x.php`) no pasa por él y sale en español. Se genera en cada petición, porque depende del idioma.
+     - **Salidas:** buscador, colección, catálogo olfativo, cosmética e inicio. El buscador es un formulario normal, sin JavaScript propio. En una dirección desconocida, el cambio de idioma lleva a la portada de ese idioma.
+     - **Fallo interno:** `[locale]/error.tsx` mantiene la cabecera y el pie; `global-error.tsx` cubre el fallo del documento entero, con textos propios (una prueba comprueba que son los de `messages`). Ninguna enseña el error; el código para buscarlo en los registros queda en la consola. El panel sigue con la suya.
+
 ## Panel: fotos, fluidez y superposiciones — 24/12/2026
 
-211. **Todo producto que sale en una lista del panel lleva su foto al lado del nombre, y lo que se abre encima no tapa ni se vacía.** Encargo del usuario: «los perfumes no salen con foto cuando vemos el inventario o los productos o la portada» y «hay cosas que se solapan al interactuar».
+212. **Todo producto que sale en una lista del panel lleva su foto al lado del nombre, y lo que se abre encima no tapa ni se vacía.** Encargo del usuario: «los perfumes no salen con foto cuando vemos el inventario o los productos o la portada» y «hay cosas que se solapan al interactuar».
      - **Causa de las fotos:** no era de datos (151 de 151 publicados tienen foto principal). Inventario, Mostrador, Movimientos, Reposición, Pedidos, Cambiar precios e Inicio nunca la pedían, y Catálogo la escondía en el móvil.
      - **Una sola miniatura** (`ProductThumb`) y una sola regla para elegir la foto (`mainMedia`: la principal o, si no hay, la primera). Sin foto, o si no carga, sale la estrella de la casa: nunca un icono roto ni una imagen de otro producto. Va dentro de la celda del nombre, no en una columna aparte: en el móvil la tabla se apila y la columna suelta era lo que se perdía.
      - **Contenido** enseña arriba los «Perfumes de la portada» que ve cualquiera ahora mismo (protagonista del vídeo y selección), con enlace a su ficha. Usa la misma función que la portada (`homeSelection`), así que no pueden decir cosas distintas. Solo informa: se eligen con «Destacado en la portada», como siempre.
@@ -1239,7 +1245,7 @@ A petición del usuario: «agregar la futura cosmética coreana y japonesa en la
      - **Ayudante:** las sugerencias van en una fila que se desplaza; en varias empujaban la caja mientras se escribía.
      - **Casillas y opciones:** una etiqueta de tres líneas pisaba su texto de ayuda en el móvil (Lotes de descuento). Corregido en el componente, no en la pantalla.
 
-212. **Las listas largas del panel van de 50 en 50.** Catálogo pintaba los 560 perfumes de golpe: 3,2 MB de página y 544 fotos.
+213. **Las listas largas del panel van de 50 en 50.** Catálogo pintaba los 560 perfumes de golpe: 3,2 MB de página y 544 fotos.
      - **Páginas numeradas en la URL** (`?pagina=2`), no carga al desplazarse: se puede volver atrás, compartir y usar sin JavaScript. Cambiar de filtro o de búsqueda vuelve a la primera; una página que ya no existe lleva a la última.
      - **Los recuentos de los filtros siguen siendo del total.** El filtro se hace en el servidor sobre la lectura completa, como antes: con unos cientos de filas, lo lento era pintarlas. Si el catálogo pasa de unos miles, tocará paginar en la base.
      - **Buscar por palabras sueltas, en cualquier orden y sin tildes**, en Catálogo e Inventario: «lattafa khamrah» y «khamrah lattafa» encuentran lo mismo.

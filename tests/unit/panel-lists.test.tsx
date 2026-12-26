@@ -10,7 +10,7 @@ import {
 import { mainMedia } from '@/modules/catalog';
 
 /*
- * Listas del panel (DECISIONS §211 y §212): foto junto al nombre, páginas y
+ * Listas del panel (DECISIONS §212 y §213): foto junto al nombre, páginas y
  * búsqueda por palabras.
  */
 

@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 export const EXIT_MS = 450;
 
 /**
- * Presencia de una superposición (DECISIONS §211): el contenido sigue montado
+ * Presencia de una superposición (DECISIONS §212): el contenido sigue montado
  * mientras dura la salida, para que no se deslice un panel vacío, y se
  * desmonta después. `round` cambia en cada apertura: con él como `key`, un
  * formulario reabierto empieza limpio aunque se abra a media salida.

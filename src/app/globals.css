@@ -884,7 +884,7 @@
 
   /*
    * Panel: con una superposición abierta, la página de detrás no se mueve
-   * (DECISIONS §211). El hueco de la barra se conserva para no dar un salto.
+   * (DECISIONS §212). El hueco de la barra se conserva para no dar un salto.
    */
   html:has([data-panel] :is(.sheet, .dialog)[open]) {
     overflow: hidden;

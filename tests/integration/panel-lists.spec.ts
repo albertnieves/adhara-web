@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { login, psql, user } from './support';
 
-/* Listas y superposiciones del panel (DECISIONS §211 y §212). */
+/* Listas y superposiciones del panel (DECISIONS §212 y §213). */
 
 const PHOTO_FILE = '/media/generated-products/2026-11-03/al-qasr-rouge.webp';
 const id = randomUUID().slice(0, 8);

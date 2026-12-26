@@ -49,6 +49,30 @@ test('un perfume inexistente devuelve 404 con la página de la tienda', async ({
   );
 });
 
+for (const [lang, path, title, search] of [
+  ['es', '/es/no-existe', 'Esta página no existe', '/es/buscar?q=rosa'],
+  ['ca', '/ca/no/existeix', 'Aquesta pàgina no existeix', '/ca/cercar?q=rosa'],
+  ['en', '/en/nope', 'This page does not exist', '/en/search?q=rosa'],
+] as const) {
+  test(`una dirección desconocida lleva a la tienda: ${lang}`, async ({
+    page,
+  }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page).toHaveTitle(new RegExp(title));
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(main.getByRole('navigation').getByRole('link')).toHaveCount(4);
+    // El menú y el pie de la tienda, para seguir.
+    await expect(page.getByRole('banner')).toBeVisible();
+    await expect(page.getByRole('contentinfo')).toBeVisible();
+    await main.getByRole('searchbox').fill('rosa');
+    await main.getByRole('searchbox').press('Enter');
+    await expect(page).toHaveURL(new RegExp(search.replace('?', '\\?')));
+  });
+}
+
 test('la colección en inglés responde con su título', async ({ page }) => {
   const response = await page.goto('/en/catalog');
   expect(response?.status()).toBe(200);

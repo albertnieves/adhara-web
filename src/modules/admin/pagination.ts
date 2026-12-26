@@ -1,4 +1,4 @@
-/** Filas por página en las listas largas del panel (DECISIONS §212). */
+/** Filas por página en las listas largas del panel (DECISIONS §213). */
 export const PAGE_SIZE = 50;
 
 /** Nombre del parámetro de la URL. */

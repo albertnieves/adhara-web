@@ -27,13 +27,15 @@ function LanguageLinks({
 }) {
   const locale = useLocale();
   const params = useParams();
+  // En una dirección que no existe (404), a la portada de cada idioma.
+  const target = pathname in routing.pathnames ? pathname : '/';
   return (
     <ul className={className}>
       {routing.locales.map((code) => (
         <li key={code}>
           <Link
             // Los parámetros (slug) son los de la ruta actual.
-            href={{ pathname, params } as never}
+            href={{ pathname: target, params } as never}
             locale={code}
             onClick={onNavigate}
             aria-current={code === locale ? 'true' : undefined}

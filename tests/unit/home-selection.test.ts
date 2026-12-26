@@ -3,7 +3,7 @@ import type { StorefrontProduct } from '@/modules/catalog';
 import { HERO_FILM } from '@/modules/storefront/domain/hero-film';
 import { homeSelection } from '@/modules/storefront/domain/home-selection';
 
-/* La portada y Contenido enseñan los mismos perfumes (DECISIONS §211). */
+/* La portada y Contenido enseñan los mismos perfumes (DECISIONS §212). */
 
 const product = (id: string, featured = false, slug = id) =>
   ({ id, slug, featured }) as StorefrontProduct;

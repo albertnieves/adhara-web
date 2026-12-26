@@ -76,6 +76,8 @@ const ROUTES: Route[] = [
   ['/en/cosmetics', 'cosmetica-en'],
   ['/es/cosmetica/no-existe', 'cosmetica-404', 404],
   ['/es/perfume/no-existe', 'ficha-404', 404],
+  ['/es/no-existe', 'direccion-404-es', 404],
+  ['/ca/no-existeix', 'direccion-404-ca', 404],
   ['/es/aviso-legal', 'aviso-legal-es'],
   ['/es/condiciones-de-venta', 'condiciones-de-venta-es'],
   ['/ca/privacitat', 'privacidad-ca'],

@@ -38,7 +38,7 @@ export function Toaster({
     // Un panel lateral o un diálogo se pintan en la capa superior del
     // navegador, por encima de cualquier z-index. La zona entra también en
     // esa capa con cada aviso, así que queda delante aunque haya uno abierto
-    // o cerrándose (DECISIONS §211).
+    // o cerrándose (DECISIONS §212).
     const raise = () => {
       const element = zone.current;
       if (!element?.showPopover) return;
