@@ -89,7 +89,7 @@ export function StockActions(props: Props) {
 
   return (
     <div className="flex justify-end">
-      <div className="flex flex-wrap justify-end gap-1">
+      <div className="flex flex-wrap justify-end gap-1 md:flex-nowrap">
         {tabs
           .filter((tab) => tab.show)
           .map((tab) => (
@@ -104,7 +104,7 @@ export function StockActions(props: Props) {
               className={buttonClass(
                 open === tab.id ? 'primary' : 'outline',
                 'md',
-                'px-3!',
+                'px-3! md:max-xl:px-2.5!',
               )}
             >
               {tab.label}

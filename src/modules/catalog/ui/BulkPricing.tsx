@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { startTransition, useActionState, useState } from 'react';
 import { formatEuros } from '@/lib/money';
+import { ProductThumb } from '@/modules/admin';
 import { MAX_BULK_ROWS, PRICE_ISSUE_LABELS } from '@/modules/pricing';
 import type { BulkRowView, BulkState } from '../server/bulk-pricing';
 import { bulkChangePrices } from '../server/bulk-pricing';
@@ -270,16 +271,21 @@ export function BulkPricing({
                       )}
                     </td>
                     <td className="text-sm">
-                      <Link
-                        href={`/admin/catalogo/${row.productId}`}
-                        className="link-underline"
-                      >
-                        {row.productName}
-                      </Link>
-                      <span className="text-fg-muted">
-                        {' '}
-                        · {row.brandName} · {row.variantLabel}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <ProductThumb src={row.imageUrl} size="sm" />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/admin/catalogo/${row.productId}`}
+                            className="link-underline"
+                          >
+                            {row.productName}
+                          </Link>
+                          <span className="text-fg-muted">
+                            {' '}
+                            · {row.brandName} · {row.variantLabel}
+                          </span>
+                        </div>
+                      </div>
                     </td>
                     <td className="text-right tabular-nums">
                       {row.retailCents === null

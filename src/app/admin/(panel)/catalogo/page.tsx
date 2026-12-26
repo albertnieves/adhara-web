@@ -1,8 +1,16 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { formatEuros } from '@/lib/money';
-import { PageHeader, StatusBadge } from '@/modules/admin';
+import {
+  LinkPending,
+  PageHeader,
+  Pagination,
+  ProductThumb,
+  StatusBadge,
+  matchesSearch,
+  pageHref,
+  paginate,
+} from '@/modules/admin';
 import { SearchField } from '@/modules/admin/ui/SearchField';
 import { isAllowed } from '@/modules/auth';
 import { requirePermission } from '@/modules/auth/server';
@@ -28,10 +36,6 @@ const CATEGORIES = [
   { value: 'cosmetica', label: 'Cosmética', category: 'cosmetic' },
 ];
 
-function normalize(text: string) {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
-
 export default async function CatalogAdmin({
   searchParams,
 }: {
@@ -40,10 +44,17 @@ export default async function CatalogAdmin({
     q?: string;
     pendiente?: string;
     tipo?: string;
+    pagina?: string;
   }>;
 }) {
   const staff = await requirePermission('catalog.edit');
-  const { estado = '', q = '', pendiente = '', tipo = '' } = await searchParams;
+  const {
+    estado = '',
+    q = '',
+    pendiente = '',
+    tipo = '',
+    pagina,
+  } = await searchParams;
   const canStock = isAllowed(
     { role: staff.role, aal: 'aal2' },
     'inventory.view',
@@ -65,7 +76,6 @@ export default async function CatalogAdmin({
           all.flatMap((p) => p.variants.map((v) => v.id)),
         )
       : null;
-  const needle = normalize(q.trim());
   const products = all
     .filter((p) => !estado || p.status === estado)
     .filter(
@@ -84,9 +94,8 @@ export default async function CatalogAdmin({
                     p.variants.some((v) => v.active && !costs.has(v.id))
                   : true)),
     )
-    .filter(
-      (p) => !needle || normalize(`${p.name} ${p.brandName}`).includes(needle),
-    );
+    .filter((p) => matchesSearch(`${p.brandName} ${p.name}`, q));
+  const page = paginate(products, pagina);
 
   return (
     <main>
@@ -133,27 +142,32 @@ export default async function CatalogAdmin({
           className="mb-4 flex flex-wrap gap-2"
         >
           {CATEGORIES.map((option) => {
-            const params = new URLSearchParams();
-            if (option.value) params.set('tipo', option.value);
-            if (estado) params.set('estado', estado);
-            if (q) params.set('q', q);
-            if (pendiente) params.set('pendiente', pendiente);
             const active = tipo === option.value;
             return (
               <Link
                 key={option.value}
-                href={`/admin/catalogo${params.size ? `?${params}` : ''}`}
+                href={pageHref('/admin/catalogo', {
+                  tipo: option.value,
+                  estado,
+                  q,
+                  pendiente,
+                })}
                 aria-current={active ? 'page' : undefined}
-                className={buttonClass(active ? 'primary' : 'outline')}
+                className={buttonClass(
+                  active ? 'primary' : 'outline',
+                  'md',
+                  'relative',
+                )}
               >
                 {option.label}
+                <LinkPending />
               </Link>
             );
           })}
         </nav>
       )}
 
-      <form className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <form className="mb-8 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         {pendiente && (
           <>
             <input type="hidden" name="pendiente" value={pendiente} />
@@ -171,23 +185,24 @@ export default async function CatalogAdmin({
               ? all.filter((p) => p.status === filter.value).length
               : all.length;
             const active = estado === filter.value;
-            const params = new URLSearchParams();
-            if (filter.value) params.set('estado', filter.value);
-            if (q) params.set('q', q);
-            if (pendiente) params.set('pendiente', pendiente);
-            if (tipo) params.set('tipo', tipo);
             return (
               <Link
                 key={filter.value}
-                href={`/admin/catalogo${params.size ? `?${params}` : ''}`}
+                href={pageHref('/admin/catalogo', {
+                  estado: filter.value,
+                  q,
+                  pendiente,
+                  tipo,
+                })}
                 aria-current={active ? 'page' : undefined}
                 className={buttonClass(
                   active ? 'primary' : 'outline',
                   'md',
-                  'gap-1.5',
+                  'relative gap-1.5',
                 )}
               >
                 {filter.label} <span className="opacity-75">{count}</span>
+                <LinkPending />
               </Link>
             );
           })}
@@ -198,7 +213,7 @@ export default async function CatalogAdmin({
           defaultValue={q}
           placeholder="Buscar perfume o marca"
           label="Buscar en el catálogo"
-          className="w-full sm:max-w-xs"
+          className="w-full xl:max-w-xs"
         />
       </form>
 
@@ -210,10 +225,9 @@ export default async function CatalogAdmin({
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <Table caption="Perfumes del catálogo" className="md:min-w-[44rem]">
+          <Table caption="Perfumes del catálogo" className="md:min-w-[40rem]">
             <thead>
               <tr>
-                <th className="w-16" />
                 <th>Perfume</th>
                 <th>Estado</th>
                 <th>Formatos y PVP</th>
@@ -221,35 +235,28 @@ export default async function CatalogAdmin({
               </tr>
             </thead>
             <tbody>
-              {products.map((p) => (
+              {page.rows.map((p) => (
                 <tr key={p.id}>
-                  <td className="max-md:hidden">
-                    <div className="bg-stage relative size-12">
-                      {p.heroUrl && (
-                        <Image
-                          src={p.heroUrl}
-                          alt=""
-                          fill
-                          sizes="48px"
-                          className="object-contain p-1 mix-blend-multiply brightness-[1.04]"
-                        />
-                      )}
-                    </div>
-                  </td>
                   <td data-primary>
-                    <Link
-                      href={`/admin/catalogo/${p.id}`}
-                      className="link-underline font-display text-lg"
-                    >
-                      {p.name}
-                    </Link>
-                    <p className="text-fg-muted text-xs">
-                      {p.brandName}
-                      {p.category === 'cosmetic' && ' · cosmética'}
-                      {p.featured && (
-                        <span className="text-accent-fg"> · destacado</span>
-                      )}
-                    </p>
+                    <div className="flex items-center gap-3">
+                      <ProductThumb src={p.heroUrl} />
+                      <div className="min-w-0">
+                        <Link
+                          href={`/admin/catalogo/${p.id}`}
+                          className="link-underline font-display relative text-lg"
+                        >
+                          {p.name}
+                          <LinkPending />
+                        </Link>
+                        <p className="text-fg-muted text-xs">
+                          {p.brandName}
+                          {p.category === 'cosmetic' && ' · cosmética'}
+                          {p.featured && (
+                            <span className="text-accent-fg"> · destacado</span>
+                          )}
+                        </p>
+                      </div>
+                    </div>
                   </td>
                   <td data-label="Estado">
                     <StatusBadge status={p.status} />
@@ -284,6 +291,12 @@ export default async function CatalogAdmin({
               ))}
             </tbody>
           </Table>
+          <Pagination
+            page={page}
+            path="/admin/catalogo"
+            filters={{ estado, q, pendiente, tipo }}
+            noun={hasCosmetics ? 'productos' : 'perfumes'}
+          />
         </div>
       )}
     </main>

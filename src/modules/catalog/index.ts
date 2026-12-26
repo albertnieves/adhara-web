@@ -36,6 +36,7 @@ export {
   availableFirst,
   groupByBrand,
   heroMedia,
+  mainMedia,
   isAudience,
   isConcentration,
   lowestPrice,

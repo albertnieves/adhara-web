@@ -7,6 +7,7 @@ export { FAQ_ANCHOR, Faq } from './ui/Faq';
 export { Footer } from './ui/Footer';
 export { Header } from './ui/Header';
 export { HERO_FILM } from './domain/hero-film';
+export { homeSelection } from './domain/home-selection';
 export { familyCounts, skinPicks } from './domain/skin-story';
 export { Hero, RisingWords } from './ui/Hero';
 export { HeroFilm } from './ui/HeroFilm';
