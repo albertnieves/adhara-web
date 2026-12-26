@@ -16,6 +16,7 @@ export type AdminProductRow = {
   status: string;
   featured: boolean;
   concentration: string | null;
+  category: string;
   brandName: string;
   heroUrl: string | null;
   missingTranslations: string[];
@@ -43,7 +44,7 @@ export async function listAdminProducts(
     supabase
       .from('products')
       .select(
-        'id, slug, name, status, featured, concentration, position, updated_at, brand:brands!inner(name), variants:product_variants(id, label, size_ml, retail_price_cents, active, position), media:product_media(url, role, position), translations:product_translations(locale, description)',
+        'id, slug, name, status, featured, concentration, category, position, updated_at, brand:brands!inner(name), variants:product_variants(id, label, size_ml, retail_price_cents, active, position), media:product_media(url, role, position), translations:product_translations(locale, description)',
       )
       .order('position')
       .order('name')
@@ -80,6 +81,7 @@ export async function listAdminProducts(
       status: row.status,
       featured: row.featured,
       concentration: row.concentration,
+      category: row.category,
       brandName: row.brand.name,
       heroUrl: hero?.url ?? null,
       missingTranslations: ['es', 'ca', 'en'].filter(

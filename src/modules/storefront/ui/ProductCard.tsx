@@ -1,7 +1,12 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Eyebrow, Heading, Price } from '@/components/ui';
 import type { StorefrontProduct } from '@/modules/catalog';
-import { heroMedia, lowestPrice, variantLabel } from '@/modules/catalog';
+import {
+  heroMedia,
+  lowestPrice,
+  productHref,
+  variantLabel,
+} from '@/modules/catalog';
 import { Link } from '@/modules/i18n';
 import { findSceneSlug } from '@/modules/unboxing';
 import { CardStage } from './CardStage';
@@ -36,10 +41,7 @@ export function ProductCard({
   const imageSizes = `(min-width: 1024px) 25vw, (min-width: 640px) 45vw, ${compact ? '45vw' : '90vw'}`;
 
   return (
-    <Link
-      href={{ pathname: '/perfume/[slug]', params: { slug: product.slug } }}
-      className="group block min-w-0"
-    >
+    <Link href={productHref(product)} className="group block min-w-0">
       <CardStage
         media={media}
         alternate={alternate}

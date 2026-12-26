@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
+import { productHref } from '@/modules/catalog';
 import type { DemandKind, Grain, SeriesBucket } from '@/modules/control';
 import {
   FORECAST_DAYS,
@@ -30,6 +31,7 @@ import {
   weekStart,
   xyzClass,
 } from '@/modules/control';
+import { getPathname } from '@/modules/i18n';
 import {
   listAttention,
   listVariantEvents,
@@ -100,7 +102,7 @@ export default async function ProductPage({
     await Promise.all([
       supabase
         .from('products')
-        .select('id, slug, name, status, brand:brands!inner(name)')
+        .select('id, slug, name, status, category, brand:brands!inner(name)')
         .eq('id', id)
         .maybeSingle(),
       listAllVariants(supabase),
@@ -212,7 +214,13 @@ export default async function ProductPage({
         </Link>
         {product.status === 'published' && (
           <Link
-            href={`/es/perfume/${product.slug}`}
+            href={getPathname({
+              locale: 'es',
+              href: productHref({
+                slug: product.slug,
+                cosmetic: product.category === 'cosmetic',
+              }),
+            })}
             target="_blank"
             className={buttonClass('outline', 'md')}
           >

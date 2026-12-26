@@ -21,6 +21,7 @@ import {
 } from '../domain/hero-film';
 import { sentenceCase, type SkinPhase } from '../domain/skin-story';
 import { startFilm, type FilmPlayer, type FilmState } from './film-player';
+import { savesData } from './film-start';
 import { startFilmScroll } from './film-scroll';
 import { RisingWords } from './Hero';
 
@@ -48,17 +49,6 @@ function useMedia(query: string): boolean {
     },
     () => window.matchMedia(query).matches,
     () => false,
-  );
-}
-
-/** Conexión con ahorro de datos o muy lenta (no todos los navegadores lo dicen). */
-function savesData(): boolean {
-  const { connection } = navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string };
-  };
-  return (
-    connection?.saveData === true ||
-    /(^|-)2g|3g/.test(connection?.effectiveType ?? '')
   );
 }
 

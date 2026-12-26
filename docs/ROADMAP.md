@@ -99,6 +99,13 @@ Ampliar a más productos destacados (los que quedan necesitan moldes nuevos: Ody
 
 **Cierre:** comparación móvil y escritorio con carga bajo demanda, movimiento reducido y presupuestos comprobados (hecho para los cuatro pilotos); más perfumes cuando haya medidas.
 
+## 8. Cosmética coreana y japonesa — sección hecha, sin productos (23/12, §209)
+
+- Fusionar la PR 78 (la migración ya está aplicada).
+- Titular: al recibir cada producto, comprobar que el envase lleva la persona responsable en la UE y la etiqueta en español (LEGAL).
+- Asesoría: condiciones de venta y desistimiento, que hoy hablan solo de perfumes.
+- Dar de alta los productos con los datos del envase y fotos propias u oficiales. Si son muchos, ampliar la importación CSV, hoy solo de perfumes.
+
 ## Pendientes que continúan
 
 - **Inventario del 13/11:** verificar la hoja contra las estanterías, fotografiar las tres páginas que faltan, confirmar si los costes del albarán llevan IVA y decidir qué no se vende en la web (ambientadores, packs).

@@ -76,6 +76,7 @@ function product(
     featured: false,
     position,
     unboxingScene: options.scene ?? null,
+    cosmetic: null,
     tagline: null,
     description: null,
     translatedLocales: [],

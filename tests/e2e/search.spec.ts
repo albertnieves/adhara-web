@@ -46,7 +46,7 @@ test('desde la cabecera: busca por nombre y guarda la búsqueda en la URL', asyn
   await box.fill('centinela');
   await expect(page).toHaveURL(/\/es\/buscar\?q=centinela$/);
   await expect(page.getByRole('main').getByRole('status')).toHaveText(
-    /1 perfume para «centinela»/i,
+    /1 resultado para «centinela»/i,
   );
   await expect(
     page.getByRole('link', { name: /Perfume centinela \(prueba\)/ }),

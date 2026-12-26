@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
-import { EmptyState, Heading } from '@/components/ui';
+import { EmptyState, Heading, buttonClass } from '@/components/ui';
 import {
   availableFirst,
   groupByBrand,
@@ -11,6 +11,7 @@ import {
 import {
   getAvailability,
   listScentProfiles,
+  listCosmetics,
   listStorefrontProducts,
 } from '@/modules/catalog/server';
 import { checkoutEnabled } from '@/modules/checkout/server';
@@ -29,6 +30,7 @@ import {
   HouseGallery,
   ProductCard,
   Reveal,
+  DropRings,
   SkinStory,
   StoreVisit,
   familyCounts,
@@ -57,16 +59,17 @@ export default async function Home({
   params: Promise<{ locale: string }>;
 }) {
   const locale = requireLocale((await params).locale);
-  const [t, tCatalog, products, profiles, editorial, store] = await Promise.all(
-    [
+  const [t, tCatalog, products, cosmetics, profiles, editorial, store] =
+    await Promise.all([
       getTranslations('home'),
       getTranslations('catalog'),
       listStorefrontProducts(locale),
+      listCosmetics(locale),
       listScentProfiles(),
       readStoreContent('home', locale),
       readStoreContent('store', 'es'),
-    ],
-  );
+    ]);
+  const hasCosmetics = cosmetics.length > 0;
   const content = editorial ? homeContent.parse(editorial.payload) : null;
   const details = store ? storeContent.parse(store.payload) : STORE_DEFAULTS;
   // Con la venta encendida, lo agotado no abre la portada (§195): la selección
@@ -210,8 +213,36 @@ export default async function Home({
           </section>
         )}
 
+        {/* La cosmética (§209), en su tono y con sus ondas. */}
+        <section
+          data-tone="celadon"
+          className="bg-surface text-fg relative isolate overflow-hidden"
+        >
+          <DropRings
+            step={null}
+            className="absolute top-full left-1/2 -z-10 w-[150vw] max-w-none -translate-x-1/2 -translate-y-1/2 sm:top-1/2 sm:left-[82%] sm:w-[84vw] xl:w-[76rem]"
+          />
+          <Reveal className="mx-auto max-w-[90rem] px-5 pt-24 pb-48 sm:px-10 sm:py-32">
+            <div className="max-w-md">
+              <Heading level={2} size="h1">
+                {t('cosmeticsTitle')}
+              </Heading>
+              <p className="text-fg-muted mt-6 text-lg leading-relaxed">
+                {t(hasCosmetics ? 'cosmeticsBody' : 'cosmeticsSoon')}
+              </p>
+              <Link
+                href="/cosmetica"
+                className={buttonClass('outline', 'lg', 'mt-10')}
+              >
+                {t('cosmeticsCta')}
+              </Link>
+            </div>
+          </Reveal>
+        </section>
+
         <StoreVisit
           store={details}
+          title={t('storeTitle')}
           body={content?.storeBody ?? t('storeBody')}
         />
 

@@ -45,13 +45,13 @@ test.describe('con el formulario encendido', () => {
     );
     // El número de pedido solo se pide si la consulta es sobre un pedido.
     await expect(page.getByLabel('Número de pedido (opcional)')).toBeVisible();
-    await page.getByRole('radio', { name: 'Un perfume' }).check();
+    await page.getByRole('radio', { name: 'Un producto' }).check();
     await expect(page.getByLabel('Número de pedido (opcional)')).toHaveCount(0);
   });
 
   test('envía una consulta y da su número', async ({ page }) => {
     await page.goto('/en/contact');
-    await page.getByRole('radio', { name: 'A fragrance' }).check();
+    await page.getByRole('radio', { name: 'A product' }).check();
     await page.getByLabel('Name', { exact: true }).fill('Visitor');
     await page
       .getByLabel('Email', { exact: true })

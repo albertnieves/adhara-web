@@ -87,6 +87,53 @@ export const CATALOGO: Chapter = {
       ],
     },
     {
+      id: 'crear-cosmetica',
+      title: 'Dar de alta una cosmética',
+      summary:
+        'La cosmética coreana y japonesa tiene su propia sección en la tienda. Se crea como un perfume, con unos datos distintos.',
+      place: 'Catálogo → Nueva cosmética',
+      href: '/admin/catalogo/nuevo?tipo=cosmetica',
+      permission: 'catalog.edit',
+      steps: [
+        'En Catálogo, pulsa «Nueva cosmética».',
+        'Escribe el «Nombre» tal como sale en el envase, sin la marca, y elige la «Marca».',
+        'Elige el «País de origen» y el «Tipo de cosmética». El tipo decide en qué paso de la rutina sale: limpiar, preparar, tratar, hidratar o proteger.',
+        'Copia del envase los «Meses una vez abierto» (el número del tarro abierto), los «Ingredientes (INCI)» y la «Persona responsable en la UE», con su dirección.',
+        'Marca el «Tipo de piel» solo si lo dice la marca.',
+        'En «Procedencia de los datos», apunta de dónde los has sacado y pulsa «Crear borrador».',
+        'En «Textos», escribe la «Descripción» y copia del envase el «Modo de empleo» y las «Advertencias». Pulsa «Guardar texto».',
+      ],
+      figures: [
+        {
+          shot: 'nueva-cosmetica',
+          caption: 'Formulario de una cosmética nueva.',
+          after: 6,
+        },
+      ],
+      tips: [
+        'El formato, el precio, las fotos, los textos y las unidades se ponen igual que en un perfume. Si el tamaño va en gramos o en unidades, escríbelo en la «Etiqueta»: 50 g, 10 mascarillas.',
+        'La ficha dice arriba lo que «Falta para publicar». Cuando no falta nada, el aviso desaparece.',
+        'Si no hay advertencias en catalán o en inglés, la tienda enseña las de español.',
+        'Antes de vender la primera, el responsable de la tienda tiene que confirmar que el producto se puede vender en la Unión Europea y que la etiqueta está en español.',
+      ],
+      problems: [
+        {
+          message:
+            'A la cosmética le faltan datos obligatorios. Mira «Falta para publicar» en su ficha; una publicada tampoco puede quedarse sin ellos.',
+          solution:
+            'Abre la ficha, rellena lo que dice «Falta para publicar» en «Datos» y en «Textos», guarda y vuelve a publicar.',
+        },
+      ],
+      next: ['anadir-formato', 'cambiar-precio', 'anadir-foto', 'publicar'],
+      asks: [
+        'añadir una cosmética',
+        'crear una cosmética nueva',
+        'dar de alta una crema',
+        'subir un sérum coreano',
+        'añadir cosmética japonesa',
+      ],
+    },
+    {
       id: 'anadir-formato',
       title: 'Añadir un formato (tamaño)',
       summary:

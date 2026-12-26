@@ -1,6 +1,7 @@
 import { HERO_FILM, cueMoment, type FilmShot } from '../domain/hero-film';
 import { setFilmTone } from '../domain/film-tone';
 import { filmStage, isPast, loadFilm } from './film-stage';
+import { whenClear } from './film-start';
 
 export type FilmState = 'idle' | 'playing' | 'paused' | 'ended';
 
@@ -127,8 +128,7 @@ export function startFilm({
   };
   stage();
   if (seen) finish();
-  else if (document.readyState === 'complete') begin();
-  else window.addEventListener('load', begin, { once: true, signal });
+  else whenClear(begin, signal);
 
   return {
     toggle: () => {

@@ -71,7 +71,7 @@ const LEGACY_CLASSES = [
  * (grafito, tiza, señal…) tampoco: la consola usa los semánticos de su tono.
  */
 const PALETTE_TOKENS =
-  'ivory|paper|sand|ink|ink-soft|night|night-raised|smoke|mist|line|line-strong|line-dark|line-strong-dark|gold|gold-deep|gold-soft|oud|indigo-night|forest|graphite|graphite-raised|graphite-sunken|chalk|pewter|wire|wire-strong|signal|signal-soft';
+  'ivory|paper|sand|ink|ink-soft|night|night-raised|smoke|mist|line|line-strong|line-dark|line-strong-dark|gold|gold-deep|gold-soft|oud|indigo-night|forest|celadon|celadon-raised|celadon-sunken|celadon-stage|celadon-line|celadon-line-strong|celadon-smoke|celadon-glaze|celadon-deep|graphite|graphite-raised|graphite-sunken|chalk|pewter|wire|wire-strong|signal|signal-soft';
 const PALETTE_UTILITY = new RegExp(
   `(?<![\\w-])(?:[a-z0-9-]+:)*(?:bg|text|border|border-[tblrxy]|ring|fill|stroke|from|to|via|outline|decoration|divide|placeholder|shadow|accent|caret)-(?:${PALETTE_TOKENS})(?:/\\d+)?(?![\\w-])`,
   'g',

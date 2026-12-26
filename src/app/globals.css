@@ -37,6 +37,19 @@
   --color-indigo-night: #151a2e;
   --color-forest: #13211a;
   /*
+   * Celadón (DECISIONS §209): el esmalte verde grisáceo que comparten la
+   * cerámica coreana y la japonesa. Solo para el tono de la cosmética.
+   */
+  --color-celadon: #e4ebe5;
+  --color-celadon-raised: #f3f7f3;
+  --color-celadon-sunken: #d3dfd6;
+  --color-celadon-stage: #dbe6de;
+  --color-celadon-line: #bfcec4;
+  --color-celadon-line-strong: #61756a;
+  --color-celadon-smoke: #4a5a51;
+  --color-celadon-glaze: #4d7d69;
+  --color-celadon-deep: #2f5a49;
+  /*
    * Consola del titular (/admin/control): grafito frío con un acento de
    * señal. Solo para su tono; no es parte del lenguaje de la tienda.
    */
@@ -203,6 +216,24 @@
   }
   [data-tone='forest'] {
     --color-surface: var(--color-forest);
+  }
+
+  /*
+   * Celadón: el tono claro de la cosmética coreana y japonesa (§209). Las
+   * mismas primitivas con otro esmalte; los estados son los del claro.
+   */
+  [data-tone='celadon'] {
+    --color-surface: var(--color-celadon);
+    --color-surface-raised: var(--color-celadon-raised);
+    --color-surface-sunken: var(--color-celadon-sunken);
+    --color-stage: var(--color-celadon-stage);
+    --color-fg-muted: var(--color-celadon-smoke);
+    --color-fg-inverse: var(--color-celadon-raised);
+    --color-border: var(--color-celadon-line);
+    --color-border-strong: var(--color-celadon-line-strong);
+    --color-accent: var(--color-celadon-glaze);
+    --color-accent-fg: var(--color-celadon-deep);
+    --color-focus: var(--color-celadon-deep);
   }
 
   /*
@@ -649,6 +680,31 @@
         );
       }
     }
+  }
+}
+
+/*
+ * Entrada de la cosmética (DECISIONS §210): un vídeo mudo en el que una gota de
+ * sérum cae del cuentagotas sobre la piel. Se ve una imagen quieta hasta que el
+ * vídeo puede empezar; con «reducir movimiento», la gota ya sobre la piel.
+ */
+@layer components {
+  .serum-video {
+    opacity: 0;
+  }
+  .serum-video[data-ready] {
+    opacity: 1;
+  }
+  .cosmetics-rise {
+    animation: hero-rise 0.9s var(--ease-luxe) both;
+  }
+  /* En las tarjetas, las ondas se abren al pasar el cursor, de dentro afuera. */
+  .drop-ripple {
+    transition: transform 1.2s var(--ease-luxe);
+  }
+  .group:hover .drop-ripple,
+  .group:focus-visible .drop-ripple {
+    transform: scale(1.09);
   }
 }
 

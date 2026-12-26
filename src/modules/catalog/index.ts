@@ -4,6 +4,7 @@ export {
 } from './domain/structured-data';
 export {
   GOOGLE_PERFUME_CATEGORY,
+  googleCategory,
   merchantFeedItems,
   merchantFeedXml,
 } from './domain/merchant-feed';
@@ -41,6 +42,7 @@ export {
   slugify,
   soldOutProductIds,
   productDetails,
+  productHref,
   variantLabel,
 } from './domain/product';
 export type {
@@ -80,3 +82,35 @@ export type {
   Season,
   TimeOfDay,
 } from './domain/scent';
+export {
+  CATEGORY_NAMES,
+  COSMETIC_ORIGINS,
+  COSMETIC_TYPES,
+  COSMETIC_TYPE_NAMES,
+  ORIGIN_NAMES,
+  PRODUCT_CATEGORIES,
+  ROUTINE_STEPS,
+  ROUTINE_STEP_NAMES,
+  SKIN_TYPES,
+  SKIN_TYPE_NAMES,
+  isCosmetic,
+  isCosmeticOrigin,
+  isCosmeticType,
+  missingCosmeticData,
+  isSkinType,
+  matchesRoutine,
+  routineCompanions,
+  routineStep,
+  toCosmeticProfile,
+} from './domain/cosmetics';
+export type {
+  Cosmetic,
+  CosmeticOrigin,
+  CosmeticProfile,
+  LabelText,
+  CosmeticType,
+  ProductCategory,
+  RoutineFilter,
+  RoutineStep,
+  SkinType,
+} from './domain/cosmetics';

@@ -1,4 +1,5 @@
 import type { Cents } from '@/lib/money';
+import type { CosmeticProfile } from './cosmetics';
 
 export const CONCENTRATIONS = [
   'EDC',
@@ -68,6 +69,8 @@ export type StorefrontProduct = {
   featured: boolean;
   position: number;
   unboxingScene: string | null;
+  /** Datos de la cosmética (§209); null en los perfumes. */
+  cosmetic: CosmeticProfile | null;
   tagline: string | null;
   description: string | null;
   /** Idiomas con texto propio (frase o descripción). */
@@ -75,6 +78,17 @@ export type StorefrontProduct = {
   variants: ProductVariant[];
   media: ProductMedia[];
 };
+
+/** Ficha de un producto: cada sección tiene su URL (§209). */
+export function productHref(product: {
+  slug: string;
+  cosmetic: CosmeticProfile | boolean | null;
+}) {
+  const params = { slug: product.slug };
+  return product.cosmetic
+    ? { pathname: '/cosmetica/[slug]' as const, params }
+    : { pathname: '/perfume/[slug]' as const, params };
+}
 
 /** PVP más bajo entre los formatos con precio; null si ninguno lo tiene aún. */
 export function lowestPrice(product: StorefrontProduct): Cents | null {

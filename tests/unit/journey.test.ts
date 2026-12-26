@@ -26,6 +26,7 @@ function product(slug: string): StorefrontProduct {
     featured: false,
     position: 0,
     unboxingScene: null,
+    cosmetic: null,
     tagline: null,
     description: null,
     translatedLocales: [],

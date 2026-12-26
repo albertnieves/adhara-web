@@ -6,11 +6,19 @@ import { createProduct } from '@/modules/catalog/server/actions';
 import { listBrands } from '@/modules/catalog/server/admin';
 import { ProductForm } from '@/modules/catalog/ui';
 
-export const metadata: Metadata = { title: 'Nuevo perfume' };
+export const metadata: Metadata = { title: 'Nuevo producto' };
 
-export default async function NewProduct() {
+export default async function NewProduct({
+  searchParams,
+}: {
+  searchParams: Promise<{ tipo?: string }>;
+}) {
   const { supabase } = await requirePermission('catalog.edit');
-  const brands = await listBrands(supabase);
+  const [brands, { tipo }] = await Promise.all([
+    listBrands(supabase),
+    searchParams,
+  ]);
+  const cosmetic = tipo === 'cosmetica';
   return (
     <main className="max-w-3xl">
       <Link
@@ -20,7 +28,10 @@ export default async function NewProduct() {
         ← Catálogo
       </Link>
       <div className="mt-6">
-        <PageHeader eyebrow="Catálogo" title="Nuevo perfume" />
+        <PageHeader
+          eyebrow="Catálogo"
+          title={cosmetic ? 'Nueva cosmética' : 'Nuevo perfume'}
+        />
       </div>
       <p className="text-fg-muted mb-8 text-sm leading-relaxed">
         Se crea como borrador. Después podrás añadir formatos, PVP, imágenes y
@@ -33,6 +44,13 @@ export default async function NewProduct() {
         values={{
           name: '',
           brandId: '',
+          category: cosmetic ? 'cosmetic' : 'perfume',
+          origin: null,
+          cosmeticType: null,
+          skinTypes: [],
+          ingredients: null,
+          responsiblePerson: null,
+          paoMonths: null,
           concentration: null,
           audience: null,
           unboxingScene: null,
