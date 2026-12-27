@@ -104,7 +104,7 @@ export function StockActions(props: Props) {
               className={buttonClass(
                 open === tab.id ? 'primary' : 'outline',
                 'md',
-                'px-3! md:max-xl:px-2.5!',
+                'px-3! md:max-lg:px-2! lg:max-xl:px-2.5!',
               )}
             >
               {tab.label}

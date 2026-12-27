@@ -114,7 +114,7 @@ export default async function Inventory({
           <Table caption="Stock de la tienda">
             <thead>
               <tr>
-                <th>Perfume</th>
+                <th className="md:max-xl:w-full">Perfume</th>
                 <th className="md:max-xl:hidden">Formato</th>
                 <th className="text-right">En tienda</th>
                 <th className="text-right md:max-xl:hidden">Reservado</th>
@@ -130,7 +130,8 @@ export default async function Inventory({
                     <td data-primary>
                       <div className="flex items-center gap-3">
                         <ProductThumb src={r.imageUrl} />
-                        <div className="min-w-0">
+                        {/* Una palabra larga se parte antes que cortar los botones. */}
+                        <div className="min-w-0 md:max-xl:wrap-anywhere">
                           <Link
                             href={`/admin/catalogo/${r.productId}`}
                             className="link-underline relative"

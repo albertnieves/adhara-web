@@ -7,7 +7,10 @@ import { login, psql, user } from './support';
 const PHOTO_FILE = '/media/generated-products/2026-11-03/al-qasr-rouge.webp';
 const id = randomUUID().slice(0, 8);
 const name = `Lista ${id}`;
-/** Una página entera y tres más. */
+/**
+ * Una página entera y tres más. El cuarto lleva una palabra muy larga: ensanchaba
+ * la tabla de Inventario a 768 px y cortaba sus botones.
+ */
 const COUNT = 53;
 
 test.beforeAll(() => {
@@ -18,7 +21,8 @@ test.beforeAll(() => {
      ), p as (
        insert into public.products (brand_id, slug, name)
        select b.id, 'lista-' || :'id' || '-' || n,
-              :'name' || ' ' || lpad(n::text, 2, '0')
+              :'name' || ' ' || lpad(n::text, 2, '0') ||
+                case when n = 4 then ' Interdimensional' else '' end
        from b, generate_series(1, :'count'::int) n
        returning id, name
      ), v as (

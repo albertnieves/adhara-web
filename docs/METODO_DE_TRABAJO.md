@@ -45,14 +45,15 @@ Cómo trabajamos Claude (Fable, Opus, Sonnet) y Codex en este repositorio. Compl
 
 ## 6. Errores que ya hemos cometido
 
-| Fecha | Qué pasó                                                                                                  | Qué hacemos ahora                                                                     |
-| ----- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| 24/12 | «Fallan 72 fotos en producción»: era el proxy del entorno de pruebas, que rechazaba conexiones (429).     | Antes de culpar a producción, mirar sus propias métricas y repetir de a poco.         |
-| 24/12 | Un `loading.tsx` dentro de una sección anuló los enlaces a un apartado (`#imagenes`) del ayudante.        | Un solo `loading.tsx` en la raíz del panel (§213); no añadir otros por debajo.        |
-| 24/12 | Las pruebas del panel usan pocos perfumes: nadie vio que con 560 la página pesaba 3 MB.                   | Mirar las listas con el tamaño real del catálogo, no solo con la base de pruebas.     |
-| 22/12 | Cambiar la foto principal de un perfume fallaba y ninguna prueba subía una segunda.                       | Hacer cada tarea del manual como la clienta, no solo la primera vez de cada una.      |
-| 13/11 | Una cifra de control escrita de memoria en una carga de costes.                                           | Las cifras de control las calcula el script que genera los datos (§2).                |
-| 13/11 | El borrado de la tabla de trabajo pidió confirmación al titular y caducó; los costes quedaron sin cargar. | Separar lo que pide confirmación de lo que no, y dejar lo destructivo para el final.  |
-| 13/11 | El recuento dejó a cero los tres destacados de la portada.                                                | Tras un cambio de datos, mirar qué enseña la portada, no solo si la cifra cuadra.     |
-| 11/11 | Un publicado sin foto en la base (Miss Sakura) enseñaba la imagen de reserva; el banco lo vio.            | Antes de enseñar la web a un tercero, contar publicados sin imagen y sin existencias. |
-| 25/10 | Una Preview conectada a la base real para probar el TPV.                                                  | El build lo impide (#48); las excepciones, con interruptor explícito (§193).          |
+| Fecha | Qué pasó                                                                                                  | Qué hacemos ahora                                                                                     |
+| ----- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 24/12 | «Fallan 72 fotos en producción»: era el proxy del entorno de pruebas, que rechazaba conexiones (429).     | Antes de culpar a producción, mirar sus propias métricas y repetir de a poco.                         |
+| 27/12 | Una prueba falló en `main` y no en la PR: su nombre al azar era más ancho y destapó un desborde real.     | Los casos extremos van fijos en la prueba (palabra larga); no llamarlo «inestable» sin mirar por qué. |
+| 24/12 | Un `loading.tsx` dentro de una sección anuló los enlaces a un apartado (`#imagenes`) del ayudante.        | Un solo `loading.tsx` en la raíz del panel (§213); no añadir otros por debajo.                        |
+| 24/12 | Las pruebas del panel usan pocos perfumes: nadie vio que con 560 la página pesaba 3 MB.                   | Mirar las listas con el tamaño real del catálogo, no solo con la base de pruebas.                     |
+| 22/12 | Cambiar la foto principal de un perfume fallaba y ninguna prueba subía una segunda.                       | Hacer cada tarea del manual como la clienta, no solo la primera vez de cada una.                      |
+| 13/11 | Una cifra de control escrita de memoria en una carga de costes.                                           | Las cifras de control las calcula el script que genera los datos (§2).                                |
+| 13/11 | El borrado de la tabla de trabajo pidió confirmación al titular y caducó; los costes quedaron sin cargar. | Separar lo que pide confirmación de lo que no, y dejar lo destructivo para el final.                  |
+| 13/11 | El recuento dejó a cero los tres destacados de la portada.                                                | Tras un cambio de datos, mirar qué enseña la portada, no solo si la cifra cuadra.                     |
+| 11/11 | Un publicado sin foto en la base (Miss Sakura) enseñaba la imagen de reserva; el banco lo vio.            | Antes de enseñar la web a un tercero, contar publicados sin imagen y sin existencias.                 |
+| 25/10 | Una Preview conectada a la base real para probar el TPV.                                                  | El build lo impide (#48); las excepciones, con interruptor explícito (§193).                          |
