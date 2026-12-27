@@ -4,6 +4,7 @@ import { useCallback, useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from './Button';
 import { Icon } from './Icon';
+import { Frozen, useExit } from './useExit';
 import { useModal } from './useModal';
 
 /**
@@ -63,9 +64,11 @@ export function Dialog({
   const ref = useModal(open);
   const titleId = useId();
   const descriptionId = useId();
+  const { present, round } = useExit(open);
   return (
     <dialog
       ref={ref}
+      inert={!open}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       data-tone={tone === 'light' ? undefined : tone}
@@ -75,31 +78,36 @@ export function Dialog({
         if (event.target === ref.current) onClose();
       }}
     >
-      {open && (
-        <div className="flex flex-col gap-5 p-6">
-          <header className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <h2
-                id={titleId}
-                className="font-display text-2xl leading-tight font-light"
-              >
-                {title}
-              </h2>
-              {description && (
-                <div id={descriptionId} className="text-fg-muted mt-2 text-sm">
-                  {description}
-                </div>
-              )}
-            </div>
-            <CloseButton label={closeLabel} onClick={onClose} />
-          </header>
-          {children && <div className="text-sm">{children}</div>}
-          {actions && (
-            <footer className="flex flex-wrap justify-end gap-3">
-              {actions}
-            </footer>
-          )}
-        </div>
+      {present && (
+        <Frozen key={round} frozen={!open}>
+          <div className="flex flex-col gap-5 p-6">
+            <header className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h2
+                  id={titleId}
+                  className="font-display text-2xl leading-tight font-light"
+                >
+                  {title}
+                </h2>
+                {description && (
+                  <div
+                    id={descriptionId}
+                    className="text-fg-muted mt-2 text-sm"
+                  >
+                    {description}
+                  </div>
+                )}
+              </div>
+              <CloseButton label={closeLabel} onClick={onClose} />
+            </header>
+            {children && <div className="text-sm">{children}</div>}
+            {actions && (
+              <footer className="flex flex-wrap justify-end gap-3">
+                {actions}
+              </footer>
+            )}
+          </div>
+        </Frozen>
       )}
     </dialog>
   );

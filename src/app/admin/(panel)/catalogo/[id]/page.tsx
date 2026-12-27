@@ -47,7 +47,7 @@ function Section({
     <section
       id={id}
       aria-labelledby={`${id}-titulo`}
-      className="border-border grid scroll-mt-16 gap-6 border-t py-10 sm:gap-8 sm:py-12 xl:grid-cols-[16rem_1fr]"
+      className="border-border grid scroll-mt-32 gap-6 border-t py-10 sm:gap-8 sm:py-12 lg:scroll-mt-16 xl:grid-cols-[16rem_1fr]"
     >
       <div>
         <h2 id={`${id}-titulo`} className="text-2xl font-light">
@@ -184,7 +184,7 @@ export default async function EditProduct({
 
       <nav
         aria-label="Secciones de la ficha"
-        className="border-border bg-surface/95 sticky top-0 z-20 -mx-5 mb-2 flex gap-1 overflow-x-auto border-b px-5 py-2 backdrop-blur sm:-mx-10 sm:px-10 print:hidden"
+        className="border-border bg-surface/95 sticky top-17 z-20 -mx-5 mb-2 flex gap-1 overflow-x-auto border-b px-5 py-2 backdrop-blur sm:-mx-10 sm:px-10 lg:top-0 print:hidden"
       >
         {[
           ['formatos', 'Formatos y PVP'],

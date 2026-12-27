@@ -27,6 +27,8 @@ export type SearchableVariant = {
   variantLabel: string;
   sku: string | null;
   ean: string | null;
+  /** Foto principal del producto, si tiene. */
+  imageUrl?: string | null;
 };
 
 export type CounterItem = SearchableVariant & {

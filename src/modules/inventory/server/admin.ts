@@ -1,6 +1,7 @@
 import 'server-only';
 import { fetchAll } from '@/lib/supabase/paginate';
 import type { StaffContext } from '@/modules/auth/server';
+import { mainMedia } from '@/modules/catalog';
 
 type Supabase = StaffContext['supabase'];
 
@@ -9,6 +10,8 @@ export type StockRow = {
   productId: string;
   productName: string;
   brandName: string;
+  /** Foto principal del producto, si tiene. */
+  imageUrl: string | null;
   variantLabel: string;
   sku: string | null;
   active: boolean;
@@ -40,7 +43,7 @@ export async function listStock(
       let query = supabase
         .from('product_variants')
         .select(
-          'id, label, size_ml, sku, active, position, product:products!inner(id, name, status, brand:brands!inner(name))',
+          'id, label, size_ml, sku, active, position, product:products!inner(id, name, status, brand:brands!inner(name), media:product_media(url, role, position))',
         )
         .neq('product.status', 'archived')
         .order('id');
@@ -65,6 +68,7 @@ export async function listStock(
         productId: v.product.id,
         productName: v.product.name,
         brandName: v.product.brand.name,
+        imageUrl: mainMedia(v.product.media)?.url ?? null,
         variantLabel: v.label?.trim() || (v.size_ml ? `${v.size_ml} ml` : '—'),
         sku: v.sku,
         active: v.active,
@@ -94,6 +98,8 @@ export type MovementRow = {
   productId: string;
   productName: string;
   brandName: string;
+  /** Foto principal del producto, si tiene. */
+  imageUrl: string | null;
   variantLabel: string;
   sku: string | null;
 };
@@ -119,7 +125,7 @@ export async function listMovements(
     let query = supabase
       .from('inventory_movements')
       .select(
-        'id, created_at, type, quantity, delta_on_hand, on_hand_after, reason, reference, variant_id, variant:product_variants!inner(label, size_ml, sku, product_id, product:products!inner(name, brand:brands!inner(name)))',
+        'id, created_at, type, quantity, delta_on_hand, on_hand_after, reason, reference, variant_id, variant:product_variants!inner(label, size_ml, sku, product_id, product:products!inner(name, brand:brands!inner(name), media:product_media(url, role, position)))',
       )
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
@@ -153,6 +159,7 @@ export async function listMovements(
     productId: m.variant.product_id,
     productName: m.variant.product.name,
     brandName: m.variant.product.brand.name,
+    imageUrl: mainMedia(m.variant.product.media)?.url ?? null,
     sku: m.variant.sku,
     variantLabel:
       m.variant.label?.trim() ||

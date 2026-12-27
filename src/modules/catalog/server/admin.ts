@@ -1,6 +1,7 @@
 import 'server-only';
 import { chunk, fetchAll } from '@/lib/supabase/paginate';
 import type { StaffContext } from '@/modules/auth/server';
+import { mainMedia } from '../domain/product';
 
 /*
  * Lecturas del panel con la sesión del personal: RLS deja ver todos los
@@ -71,8 +72,6 @@ export async function listAdminProducts(
   }
 
   return data.map((row) => {
-    const media = [...row.media].sort((a, b) => a.position - b.position);
-    const hero = media.find((m) => m.role === 'hero') ?? media[0];
     const variants = [...row.variants].sort((a, b) => a.position - b.position);
     return {
       id: row.id,
@@ -83,7 +82,7 @@ export async function listAdminProducts(
       concentration: row.concentration,
       category: row.category,
       brandName: row.brand.name,
-      heroUrl: hero?.url ?? null,
+      heroUrl: mainMedia(row.media)?.url ?? null,
       missingTranslations: ['es', 'ca', 'en'].filter(
         (locale) =>
           !row.translations.some(
@@ -102,6 +101,28 @@ export async function listAdminProducts(
       updatedAt: row.updated_at,
     };
   });
+}
+
+/** Foto principal de cada formato, para las listas que solo tienen su id. */
+export async function getVariantImages(
+  supabase: Supabase,
+  variantIds: readonly string[],
+): Promise<Map<string, string>> {
+  const images = new Map<string, string>();
+  for (const ids of chunk([...new Set(variantIds)], 100)) {
+    const { data, error } = await supabase
+      .from('product_variants')
+      .select(
+        'id, product:products!inner(media:product_media(url, role, position))',
+      )
+      .in('id', ids);
+    if (error) throw new Error(error.message);
+    for (const row of data) {
+      const url = mainMedia(row.product.media)?.url;
+      if (url) images.set(row.id, url);
+    }
+  }
+  return images;
 }
 
 export async function listBrands(supabase: Supabase) {

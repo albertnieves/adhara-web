@@ -30,6 +30,7 @@ export const CATALOGO: Chapter = {
       ],
       tips: [
         'En la ficha, la barra de arriba salta a cada apartado: «Formatos y PVP», «Stock», «Datos», «Imágenes», «Textos» y «Perfil olfativo».',
+        'La lista va de 50 en 50. Para ver más, pulsa «Siguiente» al final.',
         'Más rápido: pulsa «Pedir ayuda» y escribe el nombre del perfume.',
       ],
       asks: [

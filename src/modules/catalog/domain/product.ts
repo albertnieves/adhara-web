@@ -158,9 +158,15 @@ export function availableFirst<T extends { id: string }>(
 }
 
 /** Imagen principal: la marcada como «hero»; si no, la primera por posición. */
+export function mainMedia<T extends { role: string; position: number }>(
+  media: readonly T[],
+): T | null {
+  const sorted = [...media].sort((a, b) => a.position - b.position);
+  return sorted.find((item) => item.role === 'hero') ?? sorted[0] ?? null;
+}
+
 export function heroMedia(product: StorefrontProduct): ProductMedia | null {
-  const sorted = [...product.media].sort((a, b) => a.position - b.position);
-  return sorted.find((media) => media.role === 'hero') ?? sorted[0] ?? null;
+  return mainMedia(product.media);
 }
 
 /** Etiqueta del formato: la escrita a mano o «100 ml». */

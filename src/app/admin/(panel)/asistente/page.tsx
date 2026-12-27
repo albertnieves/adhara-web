@@ -136,7 +136,10 @@ export default async function AssistantPage({
           aria-labelledby="ayudante"
           className="xl:sticky xl:top-8 xl:self-start"
         >
-          <h2 id="ayudante" className="mb-4 scroll-mt-6 text-2xl font-light">
+          <h2
+            id="ayudante"
+            className="mb-4 scroll-mt-22 text-2xl font-light lg:scroll-mt-6"
+          >
             Pide algo al ayudante
           </h2>
           <AssistantPanel examples={examples} />

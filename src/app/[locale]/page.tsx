@@ -2,7 +2,6 @@ import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { EmptyState, Heading, buttonClass } from '@/components/ui';
 import {
-  availableFirst,
   groupByBrand,
   heroMedia,
   lowestPrice,
@@ -24,7 +23,6 @@ import { NewsletterSection } from '@/modules/newsletter/server';
 import {
   Faq,
   FamilyIndex,
-  HERO_FILM,
   Hero,
   HeroFilm,
   HouseGallery,
@@ -34,11 +32,11 @@ import {
   SkinStory,
   StoreVisit,
   familyCounts,
+  homeSelection,
   skinPicks,
 } from '@/modules/storefront';
 
-/** Perfumes de la selección y familias que se enseñan. */
-const SELECTION = 6;
+/** Familias que se enseñan. */
 const FAMILIES = 8;
 
 /** La tienda se regenera cada 5 minutos o al publicar desde el panel. */
@@ -81,18 +79,12 @@ export default async function Home({
       )
     : new Set<string>();
   // Protagonista de la secuencia; si no está publicado, la portada fija.
-  const star = products.find((product) => product.slug === HERO_FILM.slug);
+  const { star, featured } = homeSelection(products, soldOut);
   const picks = skinPicks(products, profiles, locale, {
     first: star?.slug,
     soldOut,
   });
   const starNotes = picks.find((pick) => pick.id === star?.id)?.notes ?? null;
-  const featured = availableFirst(
-    products.some((p) => p.featured)
-      ? products.filter((p) => p.featured)
-      : products.filter((p) => p !== star),
-    soldOut,
-  ).slice(0, SELECTION);
   // Un nicho por casa, con el primero de sus perfumes que tenga imagen.
   const houses = groupByBrand(products).map((brand) => ({
     slug: brand.slug,

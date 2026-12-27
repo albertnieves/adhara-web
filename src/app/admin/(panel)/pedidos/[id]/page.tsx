@@ -4,9 +4,10 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { z } from 'zod';
 import { formatEuros } from '@/lib/money';
-import { PageHeader, PrintButton } from '@/modules/admin';
+import { PageHeader, PrintButton, ProductThumb } from '@/modules/admin';
 import { isAllowed } from '@/modules/auth';
 import { requirePermission } from '@/modules/auth/server';
+import { getVariantImages } from '@/modules/catalog/server/admin';
 import { customerKey } from '@/modules/customers/server';
 import { mailConfig } from '@/modules/mail/server';
 import { redsysConfig } from '@/modules/payments/server/config';
@@ -87,7 +88,7 @@ function Section({
   return (
     <section
       id={id}
-      className={`border-border scroll-mt-6 border-t py-10 ${className}`}
+      className={`border-border scroll-mt-22 border-t py-10 lg:scroll-mt-6 ${className}`}
     >
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 className="text-2xl font-light">{title}</h2>
@@ -143,6 +144,14 @@ export default async function WebOrderPage({
   if (!detail) notFound();
   const { order, lines, contact, attempts, payments, refunds, emails, events } =
     detail;
+  // La foto ayuda a preparar el pedido, pero no puede impedir verlo.
+  const images = await getVariantImages(
+    staff.supabase,
+    lines.map((line) => line.variantId),
+  ).catch((error: unknown) => {
+    console.error('[admin] fotos del pedido', error);
+    return new Map<string, string>();
+  });
   // Envío (DECISIONS §171–176): etiquetas, servicios y ajustes.
   const shippingOrder = order.fulfillment === 'shipping';
   const canFulfill = isAllowed(session, 'orders.fulfill');
@@ -316,14 +325,19 @@ export default async function WebOrderPage({
             {lines.map((line) => (
               <tr key={line.variantId}>
                 <td data-primary className="text-sm">
-                  <span className="text-fg-muted">{line.brandName} · </span>
-                  {line.productName}
-                  {(line.sizeMl || line.variantLabel) && (
-                    <span className="text-fg-muted">
-                      {' '}
-                      · {line.variantLabel ?? `${line.sizeMl} ml`}
+                  <div className="flex items-center gap-3">
+                    <ProductThumb src={images.get(line.variantId)} />
+                    <span className="min-w-0">
+                      <span className="text-fg-muted">{line.brandName} · </span>
+                      {line.productName}
+                      {(line.sizeMl || line.variantLabel) && (
+                        <span className="text-fg-muted">
+                          {' '}
+                          · {line.variantLabel ?? `${line.sizeMl} ml`}
+                        </span>
+                      )}
                     </span>
-                  )}
+                  </div>
                 </td>
                 <td data-label="SKU" className="text-fg-muted text-sm">
                   {line.sku ?? '—'}

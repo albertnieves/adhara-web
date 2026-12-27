@@ -22,6 +22,7 @@ import {
 import type { CounterResult } from '../server/counter';
 import { recordCounterTicket } from '../server/counter';
 import { VariantSearch } from './VariantSearch';
+import { ProductThumb } from '@/modules/admin';
 import { buttonClass, Card, Input } from '@/components/ui';
 
 type Pending = { requestId: string; signature: string };
@@ -208,19 +209,22 @@ export function Counter({
                   key={line.variantId}
                   className={`space-y-2 py-3 ${short || failed || badPrice ? 'text-danger' : ''}`}
                 >
-                  <div className="min-w-0 text-sm">
-                    <p>
-                      <span className="text-fg-muted">
-                        {item?.brandName ?? '—'} ·{' '}
-                      </span>
-                      {item?.productName ?? line.variantId}
-                    </p>
-                    <p className="text-fg-muted text-xs">
-                      {item?.variantLabel}
-                      {item?.priceCents != null &&
-                        ` · PVP ${formatEuros(item.priceCents, 'es')}`}
-                      {` · ${item?.available ?? 0} disp.`}
-                    </p>
+                  <div className="flex items-center gap-3 text-sm">
+                    <ProductThumb src={item?.imageUrl} size="sm" />
+                    <div className="min-w-0">
+                      <p>
+                        <span className="text-fg-muted">
+                          {item?.brandName ?? '—'} ·{' '}
+                        </span>
+                        {item?.productName ?? line.variantId}
+                      </p>
+                      <p className="text-fg-muted text-xs">
+                        {item?.variantLabel}
+                        {item?.priceCents != null &&
+                          ` · PVP ${formatEuros(item.priceCents, 'es')}`}
+                        {` · ${item?.available ?? 0} disp.`}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-1">
                     <button

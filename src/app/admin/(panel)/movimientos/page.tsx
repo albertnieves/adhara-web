@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PageHeader } from '@/modules/admin';
+import { PageHeader, ProductThumb } from '@/modules/admin';
 import { requirePermission } from '@/modules/auth/server';
 import {
   MOVEMENT_LABELS,
@@ -117,7 +117,7 @@ export default async function Movements({
         <div className="overflow-x-auto">
           <Table
             caption="Historial de movimientos"
-            className="md:min-w-[48rem]"
+            className="md:min-w-[42rem]"
           >
             <thead>
               <tr>
@@ -142,15 +142,20 @@ export default async function Movements({
                     {MOVEMENT_LABELS[m.type as MovementType] ?? m.type}
                   </td>
                   <td data-primary className="text-sm">
-                    <Link
-                      href={`/admin/catalogo/${m.productId}`}
-                      className="link-underline"
-                    >
-                      {m.productName}
-                    </Link>{' '}
-                    <span className="text-fg-muted">
-                      · {m.brandName} · {m.variantLabel}
-                    </span>
+                    <div className="flex items-center gap-3">
+                      <ProductThumb src={m.imageUrl} size="sm" />
+                      <div className="min-w-0">
+                        <Link
+                          href={`/admin/catalogo/${m.productId}`}
+                          className="link-underline"
+                        >
+                          {m.productName}
+                        </Link>{' '}
+                        <span className="text-fg-muted">
+                          · {m.brandName} · {m.variantLabel}
+                        </span>
+                      </div>
+                    </div>
                   </td>
                   <td
                     data-label="Cambio"

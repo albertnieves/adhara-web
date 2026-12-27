@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Sheet } from '@/components/ui';
+import { LinkPending } from './LinkPending';
 
 export type NavItem = {
   href: string;
@@ -64,13 +65,14 @@ function NavList({
                     href={item.href}
                     onClick={onNavigate}
                     aria-current={isActive(pathname, item) ? 'page' : undefined}
-                    className={`ease-luxe flex min-h-11 items-center border-l-2 px-3 text-sm transition-colors duration-(--duration-base) ${
+                    className={`ease-luxe relative flex min-h-11 items-center border-l-2 px-3 text-sm transition-colors duration-(--duration-base) ${
                       isActive(pathname, item)
                         ? 'bg-surface-raised text-fg border-accent'
                         : 'text-fg-muted hover:text-fg hover:bg-surface-raised border-transparent'
                     }`}
                   >
                     {item.label}
+                    <LinkPending />
                   </Link>
                 </li>
               ),

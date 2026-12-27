@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useTransition } from 'react';
 import { SearchField as SearchInput } from '@/components/ui';
+import { PAGE_PARAM } from '../pagination';
 
 /**
  * Búsqueda que filtra mientras se escribe (actualiza la URL sin recargar).
@@ -34,6 +35,8 @@ export function SearchField({
       const next = new URLSearchParams(params);
       if (value.trim()) next.set(name, value.trim());
       else next.delete(name);
+      // Otra búsqueda empieza por la primera página.
+      next.delete(PAGE_PARAM);
       startTransition(() => {
         router.replace(`${pathname}${next.size ? `?${next}` : ''}`, {
           scroll: false,

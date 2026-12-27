@@ -882,6 +882,36 @@
     }
   }
 
+  /*
+   * Panel: con una superposición abierta, la página de detrás no se mueve
+   * (DECISIONS §212). El hueco de la barra se conserva para no dar un salto.
+   */
+  html:has([data-panel] :is(.sheet, .dialog)[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  /* Enlace pulsado que aún carga (LinkPending): espera 120 ms para no parpadear. */
+  .link-pending {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--color-accent);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .link-pending[data-pending] {
+    animation: link-pending 1.2s var(--ease-luxe) 120ms infinite alternate;
+  }
+  @keyframes link-pending {
+    from {
+      opacity: 0.35;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
   .toast {
     animation: toast-in var(--duration-base) var(--ease-luxe);
   }

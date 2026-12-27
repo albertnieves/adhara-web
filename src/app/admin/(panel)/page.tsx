@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { formatEuros } from '@/lib/money';
-import { PageHeader } from '@/modules/admin';
+import { PageHeader, ProductThumb } from '@/modules/admin';
 import { isAllowed } from '@/modules/auth';
 import { requireStaff } from '@/modules/auth/server';
 import {
@@ -365,13 +365,14 @@ export default async function AdminHome() {
                 <li key={p.id}>
                   <Link
                     href={`/admin/catalogo/${p.id}`}
-                    className="hover:bg-surface-raised/60 flex items-center justify-between gap-4 py-3 text-sm"
+                    className="hover:bg-surface-raised/60 flex items-center gap-3 py-2 text-sm"
                   >
-                    <span>
+                    <ProductThumb src={p.heroUrl} size="sm" />
+                    <span className="min-w-0 flex-1">
                       <span className="text-fg-muted">{p.brandName} · </span>
                       {p.name}
                     </span>
-                    <span className="text-fg-muted text-xs">
+                    <span className="text-fg-muted max-w-1/2 text-right text-xs">
                       {p.variants.length === 0
                         ? 'Sin formatos'
                         : p.variants
@@ -410,9 +411,10 @@ export default async function AdminHome() {
                 {movements.map((m) => (
                   <li
                     key={m.id}
-                    className="flex items-center justify-between gap-4 py-3 text-sm"
+                    className="flex items-center gap-3 py-2 text-sm"
                   >
-                    <span>
+                    <ProductThumb src={m.imageUrl} size="sm" />
+                    <span className="min-w-0 flex-1">
                       {MOVEMENT_LABELS[m.type as MovementType] ?? m.type}
                       <span className="text-fg-muted">
                         {' '}

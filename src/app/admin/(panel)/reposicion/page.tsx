@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PageHeader } from '@/modules/admin';
+import { PageHeader, ProductThumb } from '@/modules/admin';
 import { isAllowed } from '@/modules/auth';
 import { requirePermission } from '@/modules/auth/server';
 import type { FindingSeverity, StockFinding } from '@/modules/inventory';
@@ -234,13 +234,21 @@ export default async function Replenishment() {
                           className="align-top"
                         >
                           <td className="text-sm">
-                            {href ? (
-                              <Link href={href} className="link-underline">
-                                {label(f.variantId)}
-                              </Link>
-                            ) : (
-                              label(f.variantId)
-                            )}
+                            <div className="flex items-center gap-3">
+                              <ProductThumb
+                                src={watch.directory.get(f.variantId)?.imageUrl}
+                                size="sm"
+                              />
+                              <span className="min-w-0">
+                                {href ? (
+                                  <Link href={href} className="link-underline">
+                                    {label(f.variantId)}
+                                  </Link>
+                                ) : (
+                                  label(f.variantId)
+                                )}
+                              </span>
+                            </div>
                           </td>
                           <td className="text-sm">
                             {FINDING_LABELS[f.kind]}

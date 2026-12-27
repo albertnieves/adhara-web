@@ -454,13 +454,18 @@ export function AssistantPanel({
         }}
       >
         {(phraseHints.length > 0 || nameHints.length > 0) && (
-          <div className="flex flex-wrap gap-2" aria-label="Sugerencias">
+          // En una sola fila que se desplaza: así escribir no mueve la caja.
+          <div
+            role="group"
+            className="-mx-3 flex gap-2 overflow-x-auto overscroll-x-contain px-3 pb-1"
+            aria-label="Sugerencias"
+          >
             {phraseHints.map((s) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => setDraft(s)}
-                className="border-border hover:border-fg min-h-11 border px-3 text-left text-xs transition-colors"
+                className="border-border hover:border-fg min-h-11 shrink-0 border px-3 text-left text-xs whitespace-nowrap transition-colors"
               >
                 {s}
               </button>
@@ -470,7 +475,7 @@ export function AssistantPanel({
                 key={n}
                 type="button"
                 onClick={() => replaceLastWord(n)}
-                className="border-border hover:border-fg bg-surface-sunken min-h-11 border px-3 text-left text-xs transition-colors"
+                className="border-border hover:border-fg bg-surface-sunken min-h-11 shrink-0 border px-3 text-left text-xs whitespace-nowrap transition-colors"
               >
                 {n}
               </button>

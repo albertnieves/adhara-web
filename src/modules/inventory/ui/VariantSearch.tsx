@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import type { SearchableVariant } from '../domain/counter';
 import { findByCode, searchVariants } from '../domain/counter';
 import { CONTROL_CLASSES, Eyebrow } from '@/components/ui';
+import { ProductThumb } from '@/modules/admin';
 
 /**
  * Buscador de formatos para pantallas táctiles. Un lector de códigos USB o
@@ -85,9 +86,10 @@ export function VariantSearch<T extends SearchableVariant>({
                   type="button"
                   disabled={disabled}
                   onClick={() => pick(item)}
-                  className="hover:bg-surface-raised flex min-h-12 w-full items-center justify-between gap-4 px-4 py-2 text-left text-sm transition-colors disabled:opacity-40"
+                  className="hover:bg-surface-raised flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors disabled:opacity-40"
                 >
-                  <span>
+                  <ProductThumb src={item.imageUrl} size="sm" />
+                  <span className="min-w-0 flex-1">
                     <span className="text-fg-muted">{item.brandName} · </span>
                     {item.productName}
                     <span className="text-fg-muted">
@@ -101,7 +103,7 @@ export function VariantSearch<T extends SearchableVariant>({
                     )}
                   </span>
                   {renderMeta && (
-                    <span className="shrink-0 text-xs tabular-nums">
+                    <span className="shrink-0 text-right text-xs tabular-nums">
                       {renderMeta(item)}
                     </span>
                   )}
