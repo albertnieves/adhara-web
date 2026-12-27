@@ -28,7 +28,7 @@ Enlazados en la barra inferior del pie de todas las páginas, en pequeño junto 
 
 ## Datos del titular (recibidos el 10/10/2026, §116)
 
-- Titular: Patricia Adriana Pecora (autónoma; sin Registro Mercantil).
+- Titular: Patricia Adriana Pecora (autónoma; sin Registro Mercantil). Desde el 26/12 el aviso legal ya no lleva la línea «Datos registrales»: no aplica a una autónoma y en la vista previa parecía un dato pendiente. Si algún día se constituye una sociedad, hay que volver a añadirla (LSSI, art. 10.1.b).
 - NIF (NIE): X8044791N.
 - Domicilio: Carrer de Pompeu Fabra, 1, 08860 Castelldefels (Barcelona).
 - Email: latelierdudesert@gmail.com (`LEGAL_CONTACT_EMAIL`; conviene ponerlo también en Panel → Configuración).

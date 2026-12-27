@@ -19,7 +19,6 @@ export const LEGAL_FIELDS = [
   'holder',
   'taxId',
   'registeredAddress',
-  'registry',
   'email',
   'phone',
   'domain',
