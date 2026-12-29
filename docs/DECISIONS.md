@@ -1251,3 +1251,7 @@ A petición del usuario: «agregar la futura cosmética coreana y japonesa en la
      - **Buscar por palabras sueltas, en cualquier orden y sin tildes**, en Catálogo e Inventario: «lattafa khamrah» y «khamrah lattafa» encuentran lo mismo.
      - **Aviso de que algo carga:** una línea en el enlace o filtro pulsado y un esqueleto con forma de lista o de ficha según a dónde se va, en lugar de cuatro tarjetas que daban un salto. Hay un solo `loading.tsx`, en la raíz del panel: con uno por sección, los enlaces del ayudante a un apartado de la ficha dejaban la página arriba.
      - **Fuera:** etiquetas, que se imprimen todas juntas, y Reposición, que es una lista de tareas.
+
+## Cesta con icono — 29/12/2026
+
+214. **La cesta de la cabecera es la bolsa del juego propio (`Icon name="cart"`, §97), no la palabra.** A petición del usuario. El número de artículos va en un círculo sobre la bolsa, con los colores semánticos (`fg` y `fg-inverse`), así que cambia con el tono de la cabecera; con la cesta vacía no sale. Los lectores de pantalla siguen oyendo «Cesta, 3 artículos» (`cart.linkLabel`) y la zona de toque es de 44 × 44 px. La clave `cart.link` se retira de los tres idiomas.

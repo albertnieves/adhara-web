@@ -327,7 +327,6 @@
   },
   "cart": {
     "title": "Tu cesta",
-    "link": "Cesta",
     "linkLabel": "Cesta, {count, plural, =0 {vacía} one {# artículo} other {# artículos}}",
     "add": "Añadir a la cesta",
     "adding": "Añadiendo…",

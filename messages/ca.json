@@ -327,7 +327,6 @@
   },
   "cart": {
     "title": "La teva cistella",
-    "link": "Cistella",
     "linkLabel": "Cistella, {count, plural, =0 {buida} one {# article} other {# articles}}",
     "add": "Afegeix a la cistella",
     "adding": "Afegint…",
