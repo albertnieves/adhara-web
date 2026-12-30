@@ -327,7 +327,6 @@
   },
   "cart": {
     "title": "Your basket",
-    "link": "Basket",
     "linkLabel": "Basket, {count, plural, =0 {empty} one {# item} other {# items}}",
     "add": "Add to basket",
     "adding": "Adding…",
